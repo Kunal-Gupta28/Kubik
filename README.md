@@ -1,6 +1,6 @@
 <div align="center">
 
-  <h1>🚗 Kubik</h1>
+  <h1> Kubik</h1>
   <p><b>Full-Stack Real-Time Ride Booking Platform</b></p>
 
   <p>
@@ -16,22 +16,22 @@
 
 ---
 
-## 📌 Overview
+##  Overview
 
 **Kubik** is a high-performance full-stack ride booking platform built on the **MERN stack** and powered by **Socket.IO** for ultra-low latency real-time communication. The platform bridges riders and captains (drivers) with instantaneous dispatching, live turn-by-turn map updates, transparent fare calculations, and interactive trip status flows.
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
-### 👤 Rider Experience
+###  Rider Experience
 - **Smart Geolocation & Routing**: Pickup and drop-off location autocomplete with Google Maps API.
 - **Dynamic Fare Estimates**: Instant calculation of route distance, travel time, and multi-vehicle pricing (Auto, Car, Moto).
 - **Live Driver Tracking**: Real-time vehicle location streaming onto the map using Socket.IO.
 - **OTP-Verified Ride Start**: Secure ride verification with 4-digit generated OTP.
 - **Trip History & Digital Invoicing**: Access historical rides, timestamps, and receipt details.
 
-### 🚖 Captain (Driver) Experience
+###  Captain (Driver) Experience
 - **Real-Time Ride Broadcasts**: Instant ride request cards with pickup distance and payout amount.
 - **Accept/Reject Workflows**: Synchronized state management preventing duplicate ride claims.
 - **Live Location Broadcasting**: Continuous GPS coordinate emissions to matched riders.
@@ -39,7 +39,7 @@
 
 ---
 
-## 🛠️ Architecture & Tech Stack
+##  Architecture & Tech Stack
 
 ```mermaid
 sequenceDiagram
@@ -77,7 +77,7 @@ sequenceDiagram
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```text
 kubik/
@@ -100,7 +100,7 @@ kubik/
 
 ---
 
-## 🚀 Quickstart & Local Setup
+##  Quickstart & Local Setup
 
 ### 1. Prerequisites
 - **Node.js**: v18.0 or higher
@@ -148,13 +148,13 @@ Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
 ---
 
-## 🌐 Live Demo
+##  Live Demo
 
 * **Live Frontend**: [https://kuber-tau.vercel.app](https://kuber-tau.vercel.app)
 
 ---
 
-## 👤 Author
+##  Author
 
 **Kunal Gupta**
 * Website: [Portfolio](https://portfolio-website-chi-gilt.vercel.app)
