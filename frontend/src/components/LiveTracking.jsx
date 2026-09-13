@@ -22,7 +22,7 @@ const MyMap = (props) => {
 
   const [pickupCoords, setPickupCoords] = useState(null);
   const [destinationCoords, setDestinationCoords] = useState(null);
-  const [currentPosition, setCurrentPosition] = useState(null);
+  const [currentPosition, setCurrentPosition] = useState({ lat: 28.6139, lng: 77.2090 });
   const [routePath, setRoutePath] = useState(null);
 
   const mapRef = useRef(null);
@@ -88,15 +88,23 @@ const MyMap = (props) => {
     }
   }, [pickup_1, destination_1, coordinates, isLoaded]);
 
-  // Get user location on mount
+  // Get user location on mount with fallback to default position
   useEffect(() => {
+    const defaultLoc = { lat: 28.6139, lng: 77.2090 };
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
           const userLoc = { lat: coords.latitude, lng: coords.longitude };
           setCurrentPosition(userLoc);
         },
-        (error) => console.error("Geolocation error:", error));
+        (error) => {
+          console.warn("Geolocation error/denied, using default location:", error);
+          setCurrentPosition(defaultLoc);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    } else {
+      setCurrentPosition(defaultLoc);
     }
   }, []);
 
@@ -127,6 +135,66 @@ const MyMap = (props) => {
     }
   }, [pickupCoords, destinationCoords, isLoaded]);
 
+const getMarkerHTML = (type, titleText) => {
+  if (type === "user") {
+    return `
+      <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: translateY(-10px);">
+        <div style="position: absolute; width: 44px; height: 44px; border-radius: 50%; background: rgba(6, 193, 103, 0.35); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; top: 18px; pointer-events: none;"></div>
+        <div style="background: rgba(11, 15, 23, 0.92); border: 1.5px solid #06C167; color: #FFFFFF; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(12px); white-space: nowrap; margin-bottom: 5px; font-family: system-ui, sans-serif;">
+          ${titleText || "YOU ARE HERE"}
+        </div>
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #06C167, #038044); border: 3px solid #FFFFFF; box-shadow: 0 10px 25px rgba(6, 193, 103, 0.6); display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 16px;">
+          <i class="ri-user-3-fill"></i>
+        </div>
+        <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #038044; margin-top: -1px;"></div>
+      </div>
+    `;
+  }
+
+  if (type === "captain") {
+    return `
+      <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: translateY(-10px);">
+        <div style="position: absolute; width: 48px; height: 48px; border-radius: 50%; background: rgba(6, 193, 103, 0.3); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; top: 18px; pointer-events: none;"></div>
+        <div style="background: rgba(11, 15, 23, 0.92); border: 1.5px solid #06C167; color: #06C167; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(12px); white-space: nowrap; margin-bottom: 5px; font-family: system-ui, sans-serif;">
+          ${titleText || "CAPTAIN ON WAY"}
+        </div>
+        <div style="width: 38px; height: 38px; border-radius: 12px; background: #0B0F17; border: 2.5px solid #06C167; box-shadow: 0 10px 25px rgba(6, 193, 103, 0.5); display: flex; align-items: center; justify-content: center; color: #06C167; font-size: 20px;">
+          <i class="ri-car-fill"></i>
+        </div>
+        <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #0B0F17; margin-top: -1px;"></div>
+      </div>
+    `;
+  }
+
+  if (type === "pickup") {
+    return `
+      <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: translateY(-10px);">
+        <div style="background: rgba(11, 15, 23, 0.92); border: 1px solid rgba(6, 193, 103, 0.4); color: #06C167; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(12px); white-space: nowrap; margin-bottom: 5px; font-family: system-ui, sans-serif;">
+          ${titleText || "PICKUP POINT"}
+        </div>
+        <div style="width: 34px; height: 34px; border-radius: 10px; background: #000000; border: 2.5px solid #06C167; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; color: #06C167; font-size: 18px;">
+          <i class="ri-map-pin-2-fill"></i>
+        </div>
+        <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #000000; margin-top: -1px;"></div>
+      </div>
+    `;
+  }
+
+  if (type === "destination") {
+    return `
+      <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: translateY(-10px);">
+        <div style="background: rgba(11, 15, 23, 0.92); border: 1px solid rgba(239, 68, 68, 0.4); color: #F87171; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(12px); white-space: nowrap; margin-bottom: 5px; font-family: system-ui, sans-serif;">
+          ${titleText || "DESTINATION"}
+        </div>
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #EF4444, #991B1B); border: 3px solid #FFFFFF; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.6); display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 16px;">
+          <i class="ri-flag-fill"></i>
+        </div>
+        <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #991B1B; margin-top: -1px;"></div>
+      </div>
+    `;
+  }
+};
+
   // Map load handler
   const handleMapLoad = (map) => {
     mapRef.current = map;
@@ -138,17 +206,7 @@ const MyMap = (props) => {
     // Create user/captain marker
     if (currentPosition) {
       const userMarkerEl = document.createElement("div");
-      userMarkerEl.innerHTML = userType === "captain" 
-        ? `<i class="ri-car-fill"></i>`
-        : `<i class="ri-map-pin-user-fill"></i>`;
-
-      Object.assign(userMarkerEl.style, {
-        fontSize: "36px",
-        color: "#000000",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      });
+      userMarkerEl.innerHTML = getMarkerHTML(userType === "captain" ? "captain" : "user", userType === "captain" ? "YOU (CAPTAIN)" : "YOU ARE HERE");
 
       markerRef.current = new AdvancedMarkerElement({
         map,
@@ -161,15 +219,7 @@ const MyMap = (props) => {
     // Create pickup marker
     if (pickupCoords) {
       const pickupMarkerEl = document.createElement("div");
-      pickupMarkerEl.innerHTML = `<i class="ri-map-pin-fill"></i>`;
-
-      Object.assign(pickupMarkerEl.style, {
-        fontSize: "36px",
-        color: "#000000",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      });
+      pickupMarkerEl.innerHTML = getMarkerHTML("pickup", "PICKUP POINT");
 
       pickupMarkerRef.current = new AdvancedMarkerElement({
         map,
@@ -182,15 +232,7 @@ const MyMap = (props) => {
     // Create destination marker
     if (destinationCoords) {
       const destMarkerEl = document.createElement("div");
-      destMarkerEl.innerHTML = `<i class="ri-flag-fill"></i>`;
-
-      Object.assign(destMarkerEl.style, {
-        fontSize: "36px",
-        color: "#000000",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      });
+      destMarkerEl.innerHTML = getMarkerHTML("destination", "DESTINATION");
 
       destinationMarkerRef.current = new AdvancedMarkerElement({
         map,
@@ -219,16 +261,7 @@ const MyMap = (props) => {
     if (currentPosition) {
       if (!markerRef.current) {
         const userMarkerEl = document.createElement("div");
-        userMarkerEl.innerHTML = userType === "captain" 
-          ? `<i class="ri-car-fill"></i>`
-          : `<i class="ri-map-pin-user-fill"></i>`;
-        Object.assign(userMarkerEl.style, {
-          fontSize: "36px",
-          color: "#000000",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        });
+        userMarkerEl.innerHTML = getMarkerHTML(userType === "captain" ? "captain" : "user", userType === "captain" ? "YOU (CAPTAIN)" : "YOU ARE HERE");
         markerRef.current = new AdvancedMarkerElement({
           map: mapRef.current,
           position: currentPosition,
@@ -244,14 +277,7 @@ const MyMap = (props) => {
     if (pickupCoords) {
       if (!pickupMarkerRef.current) {
         const pickupMarkerEl = document.createElement("div");
-        pickupMarkerEl.innerHTML = `<i class="ri-map-pin-fill"></i>`;
-        Object.assign(pickupMarkerEl.style, {
-          fontSize: "36px",
-          color: "#000000",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        });
+        pickupMarkerEl.innerHTML = getMarkerHTML("pickup", "PICKUP POINT");
         pickupMarkerRef.current = new AdvancedMarkerElement({
           map: mapRef.current,
           position: pickupCoords,
@@ -267,14 +293,7 @@ const MyMap = (props) => {
     if (destinationCoords) {
       if (!destinationMarkerRef.current) {
         const destMarkerEl = document.createElement("div");
-        destMarkerEl.innerHTML = `<i class="ri-flag-fill"></i>`;
-        Object.assign(destMarkerEl.style, {
-          fontSize: "36px",
-          color: "#000000",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        });
+        destMarkerEl.innerHTML = getMarkerHTML("destination", "DESTINATION");
         destinationMarkerRef.current = new AdvancedMarkerElement({
           map: mapRef.current,
           position: destinationCoords,
@@ -287,8 +306,8 @@ const MyMap = (props) => {
     }
   }, [currentPosition, pickupCoords, destinationCoords, userType]);
 
-  if (!isLoaded) return <div className="h-full w-full relative"><MapLoader message="Loading Map API... "/></div>;
-  if (!currentPosition) return <div className="h-full w-full relative"><MapLoader message="Getting your location... "/></div>;
+  if (!isLoaded) return <div className="h-full w-full relative bg-[#0B0F17] flex items-center justify-center"><MapLoader message="Loading Map API... "/></div>;
+  if (!currentPosition) return <div className="h-full w-full relative bg-[#0B0F17] flex items-center justify-center"><MapLoader message="Getting your location... "/></div>;
 
   return (
     <div style={containerStyle}>
@@ -306,9 +325,9 @@ const MyMap = (props) => {
           <Polyline
             path={routePath}
             options={{
-              strokeColor: "#000000",
-              strokeOpacity: 1.0,
-              strokeWeight: 5,
+              strokeColor: "#06C167",
+              strokeOpacity: 0.9,
+              strokeWeight: 6,
             }}
           />
         )}
@@ -316,9 +335,10 @@ const MyMap = (props) => {
 
       <button
         onClick={recenterMap}
-        className="h-[50px] w-[50px] absolute bottom-[60px] xl:bottom-[80px] xl:right-[40px] right-[20px] bg-white border-none rounded-full p-3 shadow-md cursor-pointer"
+        className="w-12 h-12 absolute bottom-6 right-6 bg-[#0B0F17]/90 text-[#06C167] border border-[#06C167]/30 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl hover:scale-110 hover:bg-[#06C167] hover:text-black transition-all active:scale-95 cursor-pointer flex items-center justify-center z-20"
+        title="Recenter Map"
       >
-        <i className="ri-focus-3-line text-[20px] text-black"></i>
+        <i className="ri-focus-3-line text-2xl font-bold"></i>
       </button>
     </div>
   );

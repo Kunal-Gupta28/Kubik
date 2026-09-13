@@ -5,9 +5,8 @@ import { useRideContext } from "../context/RideContext";
 const LookingForDriver = ({ setVehicleFound, setConfirmRidePanel }) => {
   const { vehicleInfo } = useRideContext();
   const containerRef = useRef(null);
-  const dotsRef = useRef(null);
+  const progressBarRef = useRef(null);
 
-  // Animate container entrance
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       if (containerRef.current) {
@@ -15,133 +14,78 @@ const LookingForDriver = ({ setVehicleFound, setConfirmRidePanel }) => {
           opacity: 0,
           y: 20,
           duration: 0.5,
-          ease: "power2.out",
+          ease: "power3.out",
+        });
+      }
+
+      if (progressBarRef.current) {
+        gsap.to(progressBarRef.current, {
+          width: "100%",
+          duration: 4,
+          repeat: -1,
+          ease: "power1.inOut",
         });
       }
     }, containerRef);
-    return () => ctx.revert();
-  }, []);
 
-  // Animate loading dots
-  useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      const dots = dotsRef.current?.children;
-      if (!dots || !Array.isArray(dots)) return;
-
-      const tl = gsap.timeline({ repeat: -1 });
-
-      Array.from(dots).forEach((dot, index) => {
-        gsap.set(dot, {
-          y: 0,
-          scale: 1,
-          opacity: 0.6,
-        });
-
-        tl.to(dot, {
-          y: -12,
-          scale: 1.3,
-          opacity: 1,
-          duration: 0.4,
-          ease: "back.out(1.2)",
-        }, index * 0.2)
-          .to(dot, {
-            duration: 0.1,
-            ease: "none",
-          })
-          .to(dot, {
-            y: 0,
-            scale: 1,
-            opacity: 0.6,
-            duration: 0.4,
-            ease: "power2.in",
-          }, ">-0.1");
-      });
-    }, dotsRef);
     return () => ctx.revert();
   }, []);
 
   if (!vehicleInfo) {
     return (
-      <div className="h-[50vh] w-full bg-white dark:bg-gray-900 text-black dark:text-white flex items-center justify-center">
-        <p className="text-gray-500 dark:text-gray-400" style={{ fontSize: "clamp(0.9rem, 2.5vw, 1rem)" }}>
-          Loading ride details...
-        </p>
+      <div className="h-[50vh] w-full bg-slate-900 text-white flex items-center justify-center">
+        <p className="text-zinc-400 text-sm">Loading ride details...</p>
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className="w-full bg-white dark:bg-gray-900 text-black dark:text-white">
-      <div className="h-full flex flex-col items-center justify-center p-2 xl:p-8">
-        {/* Vehicle Image */}
-        <div className="relative w-32 h-32 xl:w-40 xl:h-40 mb-4 xl:mb-8">
-          <div className="absolute inset-0 bg-blue-100 dark:bg-blue-900/20 rounded-full animate-pulse"></div>
-          <img
-            src={vehicleInfo.image || "/fallback.png"}
-            alt={vehicleInfo.vehicleType || "Vehicle"}
-            className="relative w-full h-full object-contain"
-          />
+    <div ref={containerRef} className="w-full p-6 text-current">
+      <div className="h-full flex flex-col items-center justify-center text-center">
+        
+        {/* Holographic Radar Pulse Scanner */}
+        <div className="relative w-44 h-44 mb-6 flex items-center justify-center">
+          {/* Outer Pulsing Wave 1 */}
+          <div className="absolute w-44 h-44 rounded-full bg-[#06C167]/15 animate-[ping_2.5s_cubic-bezier(0,0,0.2,1)_infinite] pointer-events-none" />
+          {/* Outer Pulsing Wave 2 */}
+          <div className="absolute w-36 h-36 rounded-full bg-[#06C167]/20 animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite_0.5s] pointer-events-none" />
+          
+          {/* Rotating Radar Sweep Line */}
+          <div className="absolute inset-2 rounded-full border border-[#06C167]/30 bg-gradient-to-tr from-[#06C167]/10 via-transparent to-transparent animate-spin duration-3000 pointer-events-none" />
+
+          {/* Center Glowing Card with Vehicle */}
+          <div className="relative z-10 w-28 h-28 p-3 rounded-3xl bg-zinc-950/90 border border-[#06C167]/40 backdrop-blur-2xl shadow-2xl shadow-[#06C167]/20 flex flex-col items-center justify-center group hover:scale-105 transition-transform">
+            <img
+              src={vehicleInfo.image || "/images/UberSelect-White.webp"}
+              alt={vehicleInfo.vehicleType || "Vehicle"}
+              className="w-full h-16 object-contain drop-shadow-[0_10px_10px_rgba(6,193,103,0.3)] animate-pulse"
+            />
+            <span className="text-[10px] font-black text-[#06C167] uppercase tracking-wider mt-1">
+              {vehicleInfo.vehicleType}
+            </span>
+          </div>
         </div>
 
-        {/* Loading Text */}
-        <div className="text-center mb-4 xl:mb-6">
-          <h2
-            className="font-bold mb-2 text-gray-800 dark:text-white"
-            style={{ fontSize: "clamp(1.25rem, 5vw, 2rem)" }}
-          >
-            Looking for a driver
+        {/* Status Header */}
+        <div className="mb-5 space-y-1.5">
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#06C167]/15 text-[#06C167] border border-[#06C167]/30">
+            <span className="w-2 h-2 rounded-full bg-[#06C167] animate-ping" />
+            <span className="uppercase tracking-widest text-[10px]">Dispatching Request</span>
+          </div>
+          <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            Searching Nearby Captains
           </h2>
-          <p
-            className="text-gray-600 dark:text-gray-400"
-            style={{ fontSize: "clamp(0.9rem, 3vw, 1.125rem)" }}
-          >
-            Please wait while we find the best match for you
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium max-w-xs mx-auto">
+            Connecting with top-rated driver partners in your area...
           </p>
         </div>
 
-        {/* Animated Loading Dots */}
-        <div ref={dotsRef} className="flex gap-4 mb-6 xl:mb-8">
-          <div className="rounded-full transform-gpu shadow-lg bg-blue-500 dark:bg-blue-400"
-               style={{ width: "clamp(0.5rem, 1.5vw, 0.75rem)", height: "clamp(0.5rem, 1.5vw, 0.75rem)" }} />
-          <div className="rounded-full transform-gpu shadow-lg bg-blue-500 dark:bg-blue-400"
-               style={{ width: "clamp(0.5rem, 1.5vw, 0.75rem)", height: "clamp(0.5rem, 1.5vw, 0.75rem)" }} />
-          <div className="rounded-full transform-gpu shadow-lg bg-blue-500 dark:bg-blue-400"
-               style={{ width: "clamp(0.5rem, 1.5vw, 0.75rem)", height: "clamp(0.5rem, 1.5vw, 0.75rem)" }} />
-        </div>
-
-        {/* Ride Details */}
-        <div className="w-full max-w-md space-y-4">
-          <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 flex-shrink-0">
-                <img
-                  src={vehicleInfo.image || "/fallback.png"}
-                  alt={vehicleInfo.vehicleType || "Vehicle"}
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div>
-                <h3 className="font-semibold" style={{ fontSize: "clamp(1rem, 4vw, 1.125rem)" }}>
-                  {vehicleInfo.vehicleType}
-                </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400" style={{ fontSize: "clamp(0.8rem, 3vw, 0.95rem)" }}>
-                  {vehicleInfo.capacity} seats
-                </p>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="font-bold text-blue-600 dark:text-blue-400" style={{ fontSize: "clamp(1rem, 4vw, 1.25rem)" }}>
-                ₹{vehicleInfo.fare || "--"}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-center gap-2 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-            <i className="ri-time-line text-blue-500 dark:text-blue-400" style={{ fontSize: "clamp(1rem, 4vw, 1.25rem)" }}></i>
-            <span className="text-gray-600 dark:text-gray-300" style={{ fontSize: "clamp(0.9rem, 3vw, 1rem)" }}>
-              Estimated arrival time: 2–5 minutes
-            </span>
-          </div>
+        {/* Shimmer Speed Progress Bar */}
+        <div className="w-full max-w-xs h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden mb-6 relative">
+          <div
+            ref={progressBarRef}
+            className="h-full bg-gradient-to-r from-[#06C167] via-teal-400 to-emerald-500 rounded-full w-0"
+          />
         </div>
 
         {/* Cancel Button */}
@@ -150,12 +94,9 @@ const LookingForDriver = ({ setVehicleFound, setConfirmRidePanel }) => {
             setVehicleFound(false);
             setConfirmRidePanel(true);
           }}
-          className="my-6 px-6 py-3 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 
-                   text-gray-700 dark:text-gray-300 rounded-xl transition-all duration-300 
-                   transform hover:scale-[1.02] active:scale-[0.98]"
-          style={{ fontSize: "clamp(0.95rem, 3vw, 1.1rem)" }}
+          className="w-full max-w-xs py-3 px-6 rounded-2xl font-bold text-xs bg-slate-100 dark:bg-zinc-800/80 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 transition-all border border-slate-200 dark:border-zinc-700/60 active:scale-95 cursor-pointer shadow-sm"
         >
-          Cancel Ride
+          Cancel Dispatch Request
         </button>
       </div>
     </div>

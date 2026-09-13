@@ -1,0 +1,16 @@
+# Ignore Handover files
+Handover.md
+handover.md
+[Hh]andover.md
+
+# Dependencies & Environment
+node_modules/
+.env
+*.log
+
+# Build output
+dist/
+build/
+
+# System files
+.DS_Store

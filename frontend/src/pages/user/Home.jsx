@@ -12,16 +12,18 @@ import Vehicle from "../../components/Vehicle";
 import ConfirmRide from "../../components/ConfirmRide";
 import LookingForDriver from "../../components/LookingForDriver";
 import WaitingForDriver from "../../components/WaitingForDriver";
-import NavBar from "../../components/Navbar";
+import SidebarHeader from "../../components/SidebarHeader";
 import Loader from "../../components/Loader";
 
 // Contexts
 import { SocketContext } from "../../context/socketContext";
 import { UserDataContext } from "../../context/UserContext";
 import { useRideContext } from "../../context/RideContext";
+import { useTheme } from "../../context/ThemeContext";
 
 const Home = () => {
   const navigate = useNavigate();
+  const { isDarkMode } = useTheme();
   
   // rideContext
   const { user } = useContext(UserDataContext);
@@ -54,7 +56,7 @@ const Home = () => {
   
   // handle for use my location
   const handleUseMyLocation = async () => {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           async ({ coords }) => {
@@ -73,20 +75,29 @@ const Home = () => {
                 setPickup(response.data.address);
                 resolve(response.data.address);
               } else {
-                reject(new Error("No address found"));
+                const fallbackAddress = `Current Location (${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)})`;
+                setPickup(fallbackAddress);
+                resolve(fallbackAddress);
               }
             } catch (error) {
               console.error("Error reverse geocoding:", error);
-              reject(error);
+              const fallbackAddress = `Current Location (${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)})`;
+              setPickup(fallbackAddress);
+              resolve(fallbackAddress);
             }
           },
           (err) => {
-            console.error("Geolocation error:", err);
-            reject(err);
-          }
+            console.warn("Geolocation error/denied:", err.message);
+            const defaultAddress = "Connaught Place, New Delhi";
+            setPickup(defaultAddress);
+            resolve(defaultAddress);
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
         );
       } else {
-        reject(new Error("Geolocation is not supported by this browser"));
+        const defaultAddress = "Connaught Place, New Delhi";
+        setPickup(defaultAddress);
+        resolve(defaultAddress);
       }
     });
   };
@@ -255,7 +266,7 @@ const Home = () => {
   
       gsap.to(panelOpenRef.current, {
         height: panelOpen ? targetHeight : "0dvh",
-        display: panelOpen ? "block" : "hidden",
+        display: panelOpen ? "block" : "none",
         duration: 0.5,
         ease: "power2.inOut",
         force3D: true,
@@ -273,39 +284,35 @@ const Home = () => {
     }
   }, [panelOpen]);
   
-  //  vehicle panel animation
+  // vehicle panel animation
   useGSAP(() => {
-    if (vehiclePanelOpenRef.current && vehiclePanelCloseRef.current) {
+    if (vehiclePanelOpenRef.current) {
       if (vehiclePanelOpen) {
-        // Show panel
-        gsap.set(vehiclePanelOpenRef.current, { display: 'block' });
-        gsap.to(vehiclePanelOpenRef.current, {
-          y: '0%',
-          opacity: 1,
-          duration: 0.8,
-          ease: "power2.inOut",
-          force3D: true,
-          willChange: "transform"
-        });
+        gsap.set(vehiclePanelOpenRef.current, { display: 'flex' });
+        gsap.fromTo(
+          vehiclePanelOpenRef.current,
+          { y: 70, opacity: 0, scale: 0.95 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.5,
+            ease: "back.out(1.2)",
+            force3D: true,
+          }
+        );
       } else {
-        // Hide panel
         gsap.to(vehiclePanelOpenRef.current, {
-          y: '100%',
+          y: 50,
           opacity: 0,
-          duration: 0.8,
-          ease: "power2.inOut",
-          force3D: true,
-          willChange: "transform",
+          scale: 0.95,
+          duration: 0.3,
+          ease: "power2.in",
           onComplete: () => {
             gsap.set(vehiclePanelOpenRef.current, { display: 'none' });
           }
         });
       }
-      
-      gsap.to(vehiclePanelCloseRef.current, {
-        opacity: vehiclePanelOpen ? 1 : 0,
-        duration: 0.5,
-      });
     }
   }, [vehiclePanelOpen]);
 
@@ -313,25 +320,26 @@ const Home = () => {
   useGSAP(() => {
     if (confirmRidePanelRef.current) {
       if (confirmRidePanel) {
-        // Show panel
-        gsap.set(confirmRidePanelRef.current, { display: 'block' });
-        gsap.to(confirmRidePanelRef.current, {
-          y: '0%',
-          opacity: 1,
-          duration: 1,
-          ease: "power2.inOut",
-          force3D: true,
-          willChange: "transform"
-        });
+        gsap.set(confirmRidePanelRef.current, { display: 'flex' });
+        gsap.fromTo(
+          confirmRidePanelRef.current,
+          { y: 70, opacity: 0, scale: 0.95 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.5,
+            ease: "back.out(1.2)",
+            force3D: true,
+          }
+        );
       } else {
-        // Hide panel
         gsap.to(confirmRidePanelRef.current, {
-          y: '100%',
+          y: 50,
           opacity: 0,
-          duration: 1,
-          ease: "power2.inOut",
-          force3D: true,
-          willChange: "transform",
+          scale: 0.95,
+          duration: 0.3,
+          ease: "power2.in",
           onComplete: () => {
             gsap.set(confirmRidePanelRef.current, { display: 'none' });
           }
@@ -344,25 +352,26 @@ const Home = () => {
   useGSAP(() => {
     if (vehicleFoundRef.current) {
       if (vehicleFound) {
-        // Show panel
-        gsap.set(vehicleFoundRef.current, { display: 'block' });
-        gsap.to(vehicleFoundRef.current, {
-          y: '0%',
-          opacity: 1,
-          duration: 0.5,
-          ease: "power2.inOut",
-          force3D: true,
-          willChange: "transform"
-        });
+        gsap.set(vehicleFoundRef.current, { display: 'flex' });
+        gsap.fromTo(
+          vehicleFoundRef.current,
+          { y: 70, opacity: 0, scale: 0.95 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.5,
+            ease: "back.out(1.2)",
+            force3D: true,
+          }
+        );
       } else {
-        // Hide panel
         gsap.to(vehicleFoundRef.current, {
-          y: '100%',
+          y: 50,
           opacity: 0,
-          duration: 0.5,
-          ease: "power2.inOut",
-          force3D: true,
-          willChange: "transform",
+          scale: 0.95,
+          duration: 0.3,
+          ease: "power2.in",
           onComplete: () => {
             gsap.set(vehicleFoundRef.current, { display: 'none' });
           }
@@ -375,25 +384,26 @@ const Home = () => {
   useGSAP(() => {
     if (waitingForDriverRef.current) {
       if (waitingForDriver) {
-        // Show panel
-        gsap.set(waitingForDriverRef.current, { display: 'block' });
-        gsap.to(waitingForDriverRef.current, {
-          y: '0%',
-          opacity: 1,
-          duration: 0.5,
-          ease: "power2.out",
-          force3D: true,
-          willChange: "transform"
-        });
+        gsap.set(waitingForDriverRef.current, { display: 'flex' });
+        gsap.fromTo(
+          waitingForDriverRef.current,
+          { y: 70, opacity: 0, scale: 0.95 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.5,
+            ease: "back.out(1.2)",
+            force3D: true,
+          }
+        );
       } else {
-        // Hide panel
         gsap.to(waitingForDriverRef.current, {
-          y: '100%',
+          y: 50,
           opacity: 0,
-          duration: 0.5,
+          scale: 0.95,
+          duration: 0.3,
           ease: "power2.in",
-          force3D: true,
-          willChange: "transform",
           onComplete: () => {
             gsap.set(waitingForDriverRef.current, { display: 'none' });
           }
@@ -405,30 +415,31 @@ const Home = () => {
  
 
   return (
-    <div className="h-[100dvh] w-full bg-white dark:bg-gray-900 text-black dark:text-white overflow-clip">
+    <div className={`h-[100dvh] w-full max-w-full overflow-hidden flex flex-col lg:flex-row relative font-sans transition-colors duration-300 ${
+      isDarkMode ? "bg-[#050505] text-white" : "bg-[#F8FAFC] text-[#0F172A]"
+    }`}>
       
-      {/* nav bar */}
-      <div ref={navbarRef} className="absolute top-0 left-0 right-0 z-50 backdrop-blur-sm bg-white/80 dark:bg-gray-900/80 shadow-sm">
-        <NavBar userType="user"/>
-      </div>
+      {/* Desktop Left Form Sidebar / Mobile Bottom Panels Container */}
+      <div className="order-2 lg:order-1 w-full lg:w-[440px] xl:w-[480px] h-[45dvh] lg:h-full flex flex-col justify-end lg:justify-start relative z-30 flex-shrink-0 lg:border-r lg:border-slate-200/80 dark:border-zinc-800/60 shadow-2xl overflow-hidden">
 
-      {/* map */}
-      <div className="h-[71%]  xl:h-[76%] 4k:h-[90%] w-full bg-gray-100 dark:bg-gray-800">
-        <LiveTracking
-          pickup={pickup}
-          destination={destination}
-          userType="user"
-        />
-      </div>
+        {/* Sidebar Top Header (Brand logo, Theme Switcher & Profile Dropdown) */}
+        <SidebarHeader userType="user" />
 
-      {/* panels container */}
-      <div className="h-[29%] xl:h-[24%]  4k:h-[10%] w-full flex flex-col justify-end relative">
-
-          {/* find a trip panel and suggests */}
-        <div className="bg-white dark:bg-gray-800 w-full pt-[clamp(1rem,2vw,1.5rem)] rounded-t-3xl shadow-lg absolute">
+        {/* find a trip panel and suggests */}
+        <div className={`w-full pt-3 pb-6 rounded-t-[2.5rem] lg:rounded-none shadow-2xl lg:shadow-none relative lg:h-full lg:overflow-y-auto no-scrollbar backdrop-blur-2xl border-t lg:border-t-0 transition-all duration-500 flex-1 ${
+          isDarkMode 
+            ? "bg-[#0B0F17]/95 border-emerald-500/20 text-white" 
+            : "bg-white/95 border-slate-200 text-slate-900"
+        }`}>
+          
+          {/* Top Drag Indicator Pill (Mobile only) */}
+          <div className="w-12 h-1.5 rounded-full bg-zinc-400/40 dark:bg-zinc-600/50 mx-auto mb-3 pointer-events-none lg:hidden" />
         
-          <div className="px-[clamp(1.25rem,3vw,2rem)] flex justify-between items-center">
-            <h4 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold text-black dark:text-white">Find a trip</h4>
+          <div className="px-6 sm:px-8 flex justify-between items-center mb-1">
+            <div className="flex items-center space-x-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#06C167] animate-pulse" />
+              <h4 className="text-xl sm:text-2xl font-black tracking-tight">Find a trip</h4>
+            </div>
             <i
               onClick={() => {
                 setPanelOpen(false);
@@ -436,93 +447,144 @@ const Home = () => {
                 setDestination("");
               }}
               ref={panelCloseRef}
-              className="ri-arrow-down-wide-fill text-[clamp(1.25rem,2vw,1.5rem)] text-gray-500 dark:text-gray-400 cursor-pointer opacity-0 transition-all duration-300 hover:text-gray-700 dark:hover:text-gray-300"
+              className="ri-arrow-down-wide-fill text-2xl text-zinc-400 hover:text-emerald-500 cursor-pointer opacity-0 transition-all duration-300 p-1"
             ></i>
           </div>
 
-          <form onSubmit={submitHandler} className="mt-[clamp(0.5rem,1.5vw,1rem)]">
-          {/* vertical line */}
-            <div
-              ref={lineRef}
-              id="line"
-              className="line absolute bg-gray-900 dark:bg-gray-100 h-[clamp(2.5rem,4vw,3.5rem)] w-1 rounded-full z-10"
-            ></div>
-
+          <form onSubmit={submitHandler} className="mt-2 space-y-3">
             {/* pickup input field */}
-            <div ref={pickupInputRef} className="px-[clamp(1rem,2vw,1.5rem)]">
-              <input
-                className="bg-gray-100 dark:bg-gray-700 px-[clamp(2.5rem,4vw,3.5rem)] py-[clamp(0.875rem,1.5vw,1.25rem)] text-[clamp(0.875rem,1.25vw,1.125rem)] rounded-xl w-full mt-[clamp(0.75rem,1.5vw,1.25rem)] relative focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 shadow-sm"
-                type="text"
-                onClick={() => {
-                  setPanelOpen(true);
-                  setIsPickupSelected(true);
-                }}
-                onChange={async (e) => {
-                  setPickup(e.target.value);
-                  if (e.target.value.length > 2) {
-                    try {
-                      const response = await axios.get(
-                        `${import.meta.env.VITE_BASE_URL}/maps/get-suggestion`,
-                        {
-                          params: { input: e.target.value },
-                          headers: {
-                            Authorization: `Bearer ${localStorage.getItem("token")}`,
-                          },
-                        }
-                      );
-                      setSuggestion(response.data);
-                    } catch (error) {
-                      console.error("Error fetching suggestions:", error);
+            <div ref={pickupInputRef} className="px-6 sm:px-8 relative">
+              <div className="relative flex items-center">
+                <div className="absolute left-4 z-10 w-8 h-8 rounded-xl bg-[#06C167]/15 border border-[#06C167]/30 flex items-center justify-center text-[#06C167]">
+                  <i className="ri-map-pin-user-fill text-base"></i>
+                </div>
+                <input
+                  className={`w-full pl-14 pr-10 py-3.5 text-sm sm:text-base font-medium rounded-2xl border transition-all duration-300 outline-none ${
+                    isDarkMode
+                      ? "bg-[#141923] border-zinc-800 text-white placeholder-zinc-500 focus:border-[#06C167] focus:ring-2 focus:ring-[#06C167]/20 shadow-inner"
+                      : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-[#06C167] focus:ring-2 focus:ring-[#06C167]/20 shadow-sm"
+                  }`}
+                  type="text"
+                  onClick={() => {
+                    setPanelOpen(true);
+                    setIsPickupSelected(true);
+                  }}
+                  onChange={async (e) => {
+                    setPickup(e.target.value);
+                    if (e.target.value.length > 2) {
+                      try {
+                        const response = await axios.get(
+                          `${import.meta.env.VITE_BASE_URL}/maps/get-suggestion`,
+                          {
+                            params: { input: e.target.value },
+                            headers: {
+                              Authorization: `Bearer ${localStorage.getItem("token")}`,
+                            },
+                          }
+                        );
+                        setSuggestion(response.data);
+                      } catch (error) {
+                        console.error("Error fetching suggestions:", error);
+                      }
                     }
-                  }
-                }}
-                value={pickup}
-                placeholder="Add a pick-up location"
-              />
+                  }}
+                  value={pickup}
+                  placeholder="Add a pick-up location"
+                />
+                {pickup ? (
+                  <button
+                    type="button"
+                    onClick={() => setPickup("")}
+                    className="absolute right-4 text-zinc-400 hover:text-white text-lg"
+                  >
+                    <i className="ri-close-circle-fill"></i>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleUseMyLocation()}
+                    title="Use Current Location"
+                    className="absolute right-3.5 p-1 rounded-lg bg-[#06C167]/15 text-[#06C167] hover:bg-[#06C167] hover:text-black transition-all text-xs font-bold flex items-center space-x-1"
+                  >
+                    <i className="ri-gps-line text-sm"></i>
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* destination input field */}
-            <div className="px-[clamp(1rem,2vw,1.5rem)]">
-            <input
-              className="bg-gray-100 dark:bg-gray-700 px-[clamp(2.5rem,4vw,3.5rem)] py-[clamp(0.875rem,1.5vw,1.25rem)] text-[clamp(0.875rem,1.25vw,1.125rem)] rounded-xl w-full mt-[clamp(0.5rem,1vw,0.75rem)] focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 text-black dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 transition-all duration-200 shadow-sm"
-              type="text"
-              onClick={() => {
-                setPanelOpen(true);
-                setIsPickupSelected(false);
-              }}
-              onChange={async (e) => {
-                setDestination(e.target.value);
-                if (e.target.value.length > 2) {
-                  try {
-                    const response = await axios.get(
-                      `${import.meta.env.VITE_BASE_URL}/maps/get-suggestion`,
-                      {
-                        params: { input: e.target.value },
-                        headers: {
-                          Authorization: `Bearer ${localStorage.getItem("token")}`,
-                        },
+            <div className="px-6 sm:px-8 relative">
+              <div className="relative flex items-center">
+                <div className="absolute left-4 z-10 w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                  <i className="ri-navigation-fill text-base"></i>
+                </div>
+                <input
+                  className={`w-full pl-14 pr-10 py-3.5 text-sm sm:text-base font-medium rounded-2xl border transition-all duration-300 outline-none ${
+                    isDarkMode
+                      ? "bg-[#141923] border-zinc-800 text-white placeholder-zinc-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-inner"
+                      : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm"
+                  }`}
+                  type="text"
+                  onClick={() => {
+                    setPanelOpen(true);
+                    setIsPickupSelected(false);
+                  }}
+                  onChange={async (e) => {
+                    setDestination(e.target.value);
+                    if (e.target.value.length > 2) {
+                      try {
+                        const response = await axios.get(
+                          `${import.meta.env.VITE_BASE_URL}/maps/get-suggestion`,
+                          {
+                            params: { input: e.target.value },
+                            headers: {
+                              Authorization: `Bearer ${localStorage.getItem("token")}`,
+                            },
+                          }
+                        );
+                        setSuggestion(response.data);
+                      } catch (error) {
+                        console.error("Error fetching suggestions:", error);
                       }
-                    );
-                    setSuggestion(response.data);
-                  } catch (error) {
-                    console.error("Error fetching suggestions:", error);
-                  }
-                }
-              }}
-              value={destination}
-              placeholder="Enter destination"
-            />
+                    }
+                  }}
+                  value={destination}
+                  placeholder="Enter destination"
+                />
+                {destination && (
+                  <button
+                    type="button"
+                    onClick={() => setDestination("")}
+                    className="absolute right-4 text-zinc-400 hover:text-white text-lg"
+                  >
+                    <i className="ri-close-circle-fill"></i>
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="flex justify-between px-[clamp(1.5rem,3vw,2rem)] 4k:px-[clamp(3rem,5vw,4rem)] pb-[clamp(0.75rem,1.5vw,1.25rem)] mt-[clamp(0.75rem,1.5vw,1.25rem)]">
+            {/* Action Buttons Bar */}
+            <div className="flex items-center justify-between gap-4 px-6 sm:px-8 pt-2">
               <button 
-                className="w-[clamp(7rem,15vw,12rem)] py-[clamp(0.75rem,1.25vw,1rem)] bg-blue-500 dark:bg-blue-600 text-white rounded-full font-semibold hover:bg-blue-600 dark:hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg active:shadow-sm text-[clamp(0.875rem,1.25vw,1.125rem)]"
+                type="button"
+                className={`flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 border shadow-md active:scale-95 cursor-pointer ${
+                  isDarkMode
+                    ? "bg-[#161B26] border-zinc-800 text-zinc-200 hover:bg-[#1E2536] hover:text-white"
+                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200 hover:text-slate-900"
+                }`}
                 onClick={() => handleUseMyLocation()}
               >
-                Leave Now
+                <i className="ri-gps-fill text-base text-[#06C167]"></i>
+                <span>Use My Location</span>
               </button>
+
               <button
-                className="w-[clamp(7rem,15vw,12rem)] py-[clamp(0.75rem,1.25vw,1rem)] bg-blue-500 dark:bg-blue-600 text-white rounded-full font-semibold hover:bg-blue-600 dark:hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg active:shadow-sm text-[clamp(0.875rem,1.25vw,1.125rem)]"
+                type="button"
+                className={`flex-1 py-3 px-4 rounded-2xl font-extrabold text-xs sm:text-sm text-white transition-all flex items-center justify-center space-x-2 shadow-lg active:scale-95 cursor-pointer ${
+                  pickup && destination
+                    ? "bg-gradient-to-r from-[#06C167] to-emerald-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/25 hover:shadow-emerald-500/40"
+                    : "bg-zinc-800 text-zinc-500 border border-zinc-700/50 cursor-not-allowed opacity-80"
+                }`}
                 onClick={() => {
                   if (pickup && destination) {
                     setPanelOpen(false);
@@ -530,85 +592,106 @@ const Home = () => {
                   }
                 }}
               >
-                Find Trip
+                <span>Find Trip</span>
+                <i className="ri-arrow-right-line text-base"></i>
               </button>
             </div>
           </form>
 
-           {/* Location search panel*/}
-           <div
-              ref={panelOpenRef}
-              className="overflow-hidden transition-all duration-500 ease-in-out hidden w-full bg-white dark:bg-gray-800"
-            >
-          <LocationSearchPanel
-            suggestion={suggestion}
-            isPickupSelected={isPickupSelected}
-            handleUseMyLocation={handleUseMyLocation}
-            setPanelOpen={setPanelOpen}
-            setSuggestion={setSuggestion}
-          />
-        </div>
+          {/* Location search panel*/}
+          <div
+            ref={panelOpenRef}
+            className="overflow-hidden transition-all duration-500 ease-in-out hidden w-full mt-3 border-t border-white/5"
+          >
+            <LocationSearchPanel
+              suggestion={suggestion}
+              isPickupSelected={isPickupSelected}
+              handleUseMyLocation={handleUseMyLocation}
+              setPanelOpen={setPanelOpen}
+              setSuggestion={setSuggestion}
+            />
+          </div>
         
         </div>
 
         {/* vehicle panel */}
         <div
           ref={vehiclePanelOpenRef}
-          className="px-[clamp(1.25rem,3vw,2rem)] w-full absolute bottom-0 bg-white dark:bg-gray-800 rounded-t-3xl shadow-lg z-10"
+          className="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 dark:bg-black/75 backdrop-blur-md"
         >
-          <div className="flex justify-between mt-[clamp(1rem,2vw,1.5rem)]">
-            <h3 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold text-black dark:text-white">Choose a Vehicle</h3>
-            <i
-              onClick={() => {
-                setPanelOpen(true);
-                setVehiclePanelOpen(false);
-                setPickup("");
-                setDestination("");
-              }}
-              ref={vehiclePanelCloseRef}
-              className="ri-arrow-down-wide-fill text-[clamp(1.25rem,2vw,1.5rem)] text-gray-500 dark:text-gray-400 cursor-pointer opacity-0 transition-all duration-300 hover:text-gray-700 dark:hover:text-gray-300"
-            ></i>
-          </div>
+          <div className="w-full max-w-md sm:max-w-lg max-h-[85dvh] overflow-y-auto no-scrollbar rounded-3xl bg-white dark:bg-[#0E131F] border border-slate-200 dark:border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.7)] p-4 sm:p-5 relative">
+            <div className="flex justify-between items-center px-1 mb-2 pb-2 border-b border-slate-100 dark:border-white/5">
+              <div className="flex items-center space-x-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#06C167] animate-pulse"></span>
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">Choose a Vehicle</h3>
+              </div>
+              <button
+                onClick={() => {
+                  setPanelOpen(true);
+                  setVehiclePanelOpen(false);
+                }}
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-emerald-500 flex items-center justify-center transition-colors"
+              >
+                <i className="ri-close-line text-xl"></i>
+              </button>
+            </div>
 
-          <Vehicle
-            vehiclePanelOpen={vehiclePanelOpen}
-            setConfirmRidePanel={setConfirmRidePanel}
-            setVehiclePanelOpen={setVehiclePanelOpen}
-          />
+            <Vehicle
+              vehiclePanelOpen={vehiclePanelOpen}
+              setConfirmRidePanel={setConfirmRidePanel}
+              setVehiclePanelOpen={setVehiclePanelOpen}
+            />
+          </div>
         </div>
 
         {/* confirm your ride panel */}
         <div
           ref={confirmRidePanelRef}
-          className="w-full z-10 fixed bottom-0 rounded-t-3xl overflow-hidden bg-white dark:bg-gray-800 shadow-lg"
+          className="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 dark:bg-black/75 backdrop-blur-md"
         >
-          <ConfirmRide
-            setConfirmRidePanel={setConfirmRidePanel}
-            setVehicleFound={setVehicleFound}
-            setPanelOpen={setPanelOpen}
-          />
+          <div className="w-full max-w-md sm:max-w-lg max-h-[85dvh] overflow-y-auto no-scrollbar rounded-3xl bg-white dark:bg-[#0E131F] border border-slate-200 dark:border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.7)] relative">
+            <ConfirmRide
+              setConfirmRidePanel={setConfirmRidePanel}
+              setVehicleFound={setVehicleFound}
+              setPanelOpen={setPanelOpen}
+            />
+          </div>
         </div>
 
         {/* looking for driver */}
         <div
           ref={vehicleFoundRef}
-          className="h-[75dvh] xl:h-[64dvh] 4k:h-[30%] w-full rounded-t-3xl overflow-hidden z-10 fixed bg-white dark:bg-gray-800 shadow-lg"
+          className="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 dark:bg-black/75 backdrop-blur-md"
         >
-          <LookingForDriver
-            setVehicleFound={setVehicleFound}
-            setConfirmRidePanel={setConfirmRidePanel}
-          />
+          <div className="w-full max-w-md sm:max-w-lg max-h-[85dvh] overflow-y-auto no-scrollbar rounded-3xl bg-white dark:bg-[#0E131F] border border-slate-200 dark:border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.7)] relative">
+            <LookingForDriver
+              setVehicleFound={setVehicleFound}
+              setConfirmRidePanel={setConfirmRidePanel}
+            />
+          </div>
         </div>
 
         {/* waiting for driver */}
         <div
           ref={waitingForDriverRef}
-          className="w-full z-10 fixed rounded-t-3xl overflow-hidden bg-white dark:bg-gray-800 shadow-lg"
+          className="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 dark:bg-black/75 backdrop-blur-md"
         >
-          <WaitingForDriver />
+          <div className="w-full max-w-md sm:max-w-lg max-h-[85dvh] overflow-y-auto no-scrollbar rounded-3xl bg-white dark:bg-[#0E131F] border border-slate-200 dark:border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.7)] relative">
+            <WaitingForDriver />
+          </div>
         </div>
 
       </div>
+
+      {/* Desktop Right Side Live Map Container */}
+      <div className="order-1 lg:order-2 h-[65%] lg:h-full flex-1 w-full bg-gray-100 dark:bg-gray-800 relative z-10 pt-16 lg:pt-0">
+        <LiveTracking
+          pickup={pickup}
+          destination={destination}
+          userType="user"
+        />
+      </div>
+
     </div>
   );
 };

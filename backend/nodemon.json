@@ -1,0 +1,20 @@
+{
+  "watch": [
+    "app.js",
+    "server.js",
+    "controllers",
+    "routes",
+    "models",
+    "services",
+    "middlewares",
+    "config",
+    "db",
+    ".env"
+  ],
+  "ext": "js,json",
+  "ignore": [
+    "node_modules",
+    "*.log",
+    "scratch*"
+  ]
+}

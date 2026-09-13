@@ -4,7 +4,7 @@ import { toast } from "react-hot-toast";
 import axios from "axios";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import NavBar from "../../components/Navbar";
+import SidebarHeader from "../../components/SidebarHeader";
 import LiveTracking from "../../components/LiveTracking";
 import CaptainDetails from "../../components/CaptainDetails";
 import RidePopUpPanel from "../../components/RidePopUpPanel";
@@ -134,8 +134,8 @@ const CaptainHome = () => {
 
   return (
     <div className="h-[100dvh] w-full max-w-full overflow-hidden flex flex-col bg-gray-100 dark:bg-gray-900 relative">
-      {/* Top Navigation */}
-      <NavBar userType="captain" isCaptain={true} />
+      {/* Top Header inside Captain Panel */}
+      <SidebarHeader userType="captain" />
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col h-full relative">

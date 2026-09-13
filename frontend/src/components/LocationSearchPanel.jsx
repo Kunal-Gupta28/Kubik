@@ -45,75 +45,62 @@ const LocationSearchPanel = ({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-900 text-black dark:text-white">
-      {/* Use My Location */}
-      {isPickupSelected && (
-        <div className="mx-5 py-6">
-          <button
-            onClick={handleUseMyLocationClick}
-            disabled={isLocating}
-            className={`w-full text-[clamp(0.875rem,2.5vw,1rem)] ${
-              isLocating
-                ? "bg-gray-400 dark:bg-gray-600"
-                : "bg-black dark:bg-blue-600 hover:bg-gray-800 dark:hover:bg-blue-700"
-            } text-white font-semibold py-2 px-4 rounded-xl transition-colors`}
-          >
-            {isLocating ? "Getting Location..." : "Use My Current Location"}
-          </button>
-        </div>
-      )}
-
+    <div className="w-full text-current transition-colors">
       {isLocating && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <Loader />
-        </div>
+        <Loader message="Getting your location..." />
       )}
 
       {/* Suggestions */}
       {suggestion.length > 0 && (
-        <div className="mt-0 xl:mt-4 pb-1">
-          <h3 className="text-[clamp(0.75rem,2vw,0.875rem)] text-gray-600 dark:text-gray-400 px-5 py-3">
-            Suggestions
+        <div className="px-6 py-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
+            Suggested Places
           </h3>
-          {suggestion.map((element, index) => (
-            <div
-              key={index}
-              onClick={() => handleSelect(element.label || element)}
-              role="button"
-              tabIndex="0"
-              className="mx-5 flex gap-4 my-2 xl:my-4 p-3 border-gray-50 dark:border-gray-700 rounded-xl items-center justify-start border-2 cursor-pointer 
-                transition-all duration-200 hover:shadow-md dark:hover:shadow-gray-800 focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 active:scale-95"
-            >
-              <div className="bg-[#eee] dark:bg-gray-700 h-10 flex justify-center items-center w-12 rounded-full">
-                <i className="ri-map-pin-line text-[clamp(1rem,3vw,1.25rem)]"></i>
+          <div className="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
+            {suggestion.map((element, index) => (
+              <div
+                key={index}
+                onClick={() => handleSelect(element.label || element)}
+                role="button"
+                tabIndex="0"
+                className="flex items-center gap-3 p-3 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 hover:bg-zinc-800/80 transition-all cursor-pointer group active:scale-[0.98]"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#06C167]/15 border border-[#06C167]/30 flex items-center justify-center text-[#06C167] group-hover:scale-110 transition-transform">
+                  <i className="ri-map-pin-2-fill text-lg"></i>
+                </div>
+                <h4 className="font-semibold text-sm text-zinc-100 group-hover:text-white line-clamp-1">
+                  {element.label || element}
+                </h4>
               </div>
-              <h4 className="font-medium text-[clamp(0.875rem,2.5vw,1rem)]">{element.label || element}</h4>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
 
       {/* Recent Searches */}
       {recentSearches.length > 0 && suggestion.length === 0 && (
-        <div className="mt-0 xl:mt-4 pb-1">
-          <h3 className="text-[clamp(0.75rem,2vw,0.875rem)] text-gray-600 dark:text-gray-400 px-5 xl:pt-5">
+        <div className="px-6 py-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
             Recent Searches
           </h3>
-          {recentSearches.map((item, index) => (
-            <div
-              key={index}
-              onClick={() => handleSelect(item)}
-              role="button"
-              tabIndex="0"
-              className="mx-5 flex gap-4 my-2 xl:my-4 p-3 border-gray-50 dark:border-gray-700 rounded-xl items-center justify-start border-2 cursor-pointer 
-                transition-all duration-200 hover:shadow-md dark:hover:shadow-gray-800 focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 active:scale-95"
-            >
-              <div className="bg-[#f5f5f5] dark:bg-gray-700 h-10 flex justify-center items-center w-12 rounded-full">
-                <i className="ri-history-line text-[clamp(1rem,3vw,1.25rem)]"></i>
+          <div className="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
+            {recentSearches.map((item, index) => (
+              <div
+                key={index}
+                onClick={() => handleSelect(item)}
+                role="button"
+                tabIndex="0"
+                className="flex items-center gap-3 p-3 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 hover:bg-zinc-800/80 transition-all cursor-pointer group active:scale-[0.98]"
+              >
+                <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
+                  <i className="ri-history-line text-lg"></i>
+                </div>
+                <h4 className="font-semibold text-sm text-zinc-100 group-hover:text-white line-clamp-1">
+                  {item}
+                </h4>
               </div>
-              <h4 className="font-medium text-[clamp(0.875rem,2.5vw,1rem)]">{item}</h4>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
     </div>

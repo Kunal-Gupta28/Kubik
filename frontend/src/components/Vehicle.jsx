@@ -18,28 +18,28 @@ const Vehicle = ({
       vehicleType: "KUberGo",
       capacity: 4,
       minsAway: 2,
-      description: "Affordable, compact rides",
+      description: "Affordable, compact rides for daily commute",
     },
     {
       image: "/images/UberMoto.webp",
       vehicleType: "MOTO",
       capacity: 1,
       minsAway: 3,
-      description: "Affordable, motorcycle rides",
+      description: "Fast & affordable motorcycle rides",
     },
     {
       image: "/images/UberComfort-Premium.webp",
       vehicleType: "Premier",
       capacity: 4,
       minsAway: 2,
-      description: "Comfortable sedans, top-quality drivers",
+      description: "Comfortable sedans, top-rated drivers",
     },
     {
       image: "/images/UberAuto.webp",
       vehicleType: "KUberAuto",
       capacity: 3,
       minsAway: 5,
-      description: "Affordable, auto rides",
+      description: "Hassle-free, doorstep auto rides",
     },
   ];
 
@@ -75,8 +75,17 @@ const Vehicle = ({
   }, [pickup, destination, vehiclePanelOpen]);
 
   return (
-    <div className="h-[50dvh] 2xl:h-[25%] w-full my-4 bg-white dark:bg-gray-900 text-black dark:text-white overflow-y-auto rounded-t-3xl xl:rounded-3xl">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+    <div className="w-full my-2 overflow-y-auto no-scrollbar rounded-3xl">
+      <div className="flex flex-col space-y-3 p-4">
+        <div className="flex items-center justify-between px-1 mb-1">
+          <h3 className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">
+            Available Rides
+          </h3>
+          <span className="text-[11px] font-bold text-[#06C167] bg-[#06C167]/15 px-2.5 py-1 rounded-full border border-[#06C167]/30 uppercase tracking-widest">
+            Upfront Fares
+          </span>
+        </div>
+
         {vehicleOptions.map((vehicle) => {
           const isSelected = selectedVehicle === vehicle.vehicleType;
           const fare = fares[vehicle.vehicleType] ?? "--";
@@ -94,54 +103,49 @@ const Vehicle = ({
                 setConfirmRidePanel(true);
               }}
               className={`
-                relative flex flex-col md:flex-row items-center p-6 rounded-2xl cursor-pointer
-                transition-all duration-300 ease-in-out
+                relative flex items-center p-3.5 rounded-2xl cursor-pointer
+                transition-all duration-300 ease-in-out border group active:scale-[0.98]
                 ${isSelected 
-                  ? "bg-blue-50 dark:bg-blue-900/20 shadow-lg border-2 border-blue-500 dark:border-blue-400"
-                  : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 border border-gray-200 dark:border-gray-700"
+                  ? "bg-[#06C167]/15 shadow-xl border-[#06C167] ring-1 ring-[#06C167]/50" 
+                  : "bg-white/80 dark:bg-zinc-900/70 hover:bg-white dark:hover:bg-zinc-800/90 border-slate-200 dark:border-zinc-800/80 hover:border-emerald-500/40"
                 }
               `}
             >
               {/* Vehicle Image */}
-              <div className="w-full md:w-1/3 mb-6 md:mb-0 flex justify-center">
+              <div className="w-16 h-14 flex-shrink-0 flex items-center justify-center p-1 bg-slate-100 dark:bg-zinc-950/60 rounded-xl border border-slate-200/50 dark:border-white/5">
                 <img
-                  className="w-28 h-28 object-contain"
+                  className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
                   src={vehicle.image}
                   alt={vehicle.vehicleType}
                 />
               </div>
 
               {/* Vehicle Details */}
-              <div className="w-full md:w-1/2 px-4">
-                <div className="flex items-center gap-3 mb-3">
-                  <h4 className="font-bold text-xl">{vehicle.vehicleType}</h4>
-                  <div className="flex items-center text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
-                    <i className="ri-user-fill text-base"></i>
-                    <span className="ml-1 text-sm">{vehicle.capacity}</span>
-                  </div>
+              <div className="flex-1 px-3.5 min-w-0">
+                <div className="flex items-center space-x-2 mb-0.5">
+                  <h4 className="font-extrabold text-base text-slate-900 dark:text-white tracking-tight truncate">
+                    {vehicle.vehicleType}
+                  </h4>
+                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 flex-shrink-0">
+                    <i className="ri-user-fill text-[10px] text-[#06C167]"></i>
+                    <span>{vehicle.capacity}</span>
+                  </span>
                 </div>
-                <p className="text-gray-600 dark:text-gray-300 text-sm mb-2">
+                <p className="text-[11px] font-bold text-[#06C167] flex items-center mb-0.5">
                   <i className="ri-time-line mr-1"></i>
-                  {vehicle.minsAway} mins away
+                  <span>{vehicle.minsAway} mins away</span>
                 </p>
-                <p className="text-gray-500 dark:text-gray-400 text-sm">
+                <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium leading-tight">
                   {vehicle.description}
                 </p>
               </div>
 
               {/* Fare */}
-              <div className="w-full md:w-1/6 text-right mt-4 md:mt-0">
-                <p className="font-bold text-xl text-blue-600 dark:text-blue-400">
+              <div className="text-right flex-shrink-0 pl-2">
+                <p className="font-black text-xl text-slate-900 dark:text-white tracking-tight">
                   ₹{fare}
                 </p>
               </div>
-
-              {/* Selection Indicator */}
-              {isSelected && (
-                <div className="absolute top-2 right-2 text-blue-500 dark:text-blue-400">
-                  <i className="ri-checkbox-circle-fill text-2xl"></i>
-                </div>
-              )}
             </div>
           );
         })}

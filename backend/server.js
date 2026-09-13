@@ -6,4 +6,6 @@ const server = http.createServer(app);
 
 initializingSocket(server)
 
-server.listen(port); 
+server.listen(port, () => {
+  console.log(`🚀 Server listening on port ${port}`);
+});

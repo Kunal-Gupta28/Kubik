@@ -39,34 +39,29 @@ const ConfirmRide = ({ setVehicleFound, setConfirmRidePanel, setPanelOpen }) => 
   };
 
   return (
-    <div className="w-full  bg-white dark:bg-gray-900 text-black dark:text-white">
-      <div className="max-w-2xl mx-auto px-4 xl:py-6 py-4 sm:px-6 sm:py-8">
+    <div className="w-full text-current">
+      <div className="max-w-2xl mx-auto px-6 py-6">
         {/* Header */}
-        <div className="text-center mb-4 xl:mb-6">
-          <h2 className="text-[clamp(1.25rem,4vw,2rem)] font-bold mb-1 xl:mb-2">
+        <div className="text-center mb-4">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-bold bg-[#06C167]/15 text-[#06C167] border border-[#06C167]/30 mb-2">
+            <i className="ri-shield-check-fill"></i>
+            <span>Verified Upfront Pricing</span>
+          </div>
+          <h2 className="text-2xl font-black tracking-tight mb-1">
             Confirm Your Ride
           </h2>
-          <p className="text-[clamp(0.875rem,2.5vw,1rem)] text-gray-600 dark:text-gray-400">
-            Review your trip details before confirming
+          <p className="text-xs text-zinc-400 font-medium">
+            Review trip route & instant dispatch options
           </p>
         </div>
 
-        {/* Ride Details */}
-        <div className="bg-gray-50 dark:bg-gray-800 rounded-2xl p-4 sm:p-6 mb-6 shadow-sm">
+        {/* Ride Details Card */}
+        <div className="rounded-2xl p-4 mb-5 border border-zinc-800/80 bg-zinc-900/60 backdrop-blur-xl">
           <RideDetails userType="user" />
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-4 sm:gap-8 justify-center items-center">
-          <button
-            onClick={handleRideConfirmation}
-            className="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 
-              text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-[1.02] 
-              active:scale-[0.98] shadow-md hover:shadow-lg text-[clamp(0.875rem,2.5vw,1rem)]"
-          >
-            Confirm Ride
-          </button>
-
+        <div className="flex items-center gap-3">
           <button
             onClick={() => {
               setConfirmRidePanel(false);
@@ -74,11 +69,17 @@ const ConfirmRide = ({ setVehicleFound, setConfirmRidePanel, setPanelOpen }) => 
               setPickup("");
               setDestination("");
             }}
-            className="w-full sm:w-auto px-8 py-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 
-              text-gray-800 dark:text-gray-200 font-semibold rounded-xl transition-all duration-300 
-              transform hover:scale-[1.02] active:scale-[0.98] text-[clamp(0.875rem,2.5vw,1rem)]"
+            className="flex-1 py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-all border border-zinc-700/60 active:scale-95 cursor-pointer"
           >
             Cancel
+          </button>
+
+          <button
+            onClick={handleRideConfirmation}
+            className="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm text-white bg-gradient-to-r from-[#06C167] via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all active:scale-95 cursor-pointer flex items-center justify-center space-x-2"
+          >
+            <span>Confirm & Dispatch</span>
+            <i className="ri-arrow-right-line text-base"></i>
           </button>
         </div>
       </div>

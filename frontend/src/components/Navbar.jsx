@@ -5,6 +5,7 @@ import { useTheme } from "../context/ThemeContext";
 import { useNavigate } from "react-router-dom";
 import { useUserContext } from "../context/UserContext";
 import { useCaptainContext } from "../context/CaptainContext";
+import KubikLogoIcon from "./KubikLogoIcon";
 
 const NavBar = ({userType}) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -66,62 +67,70 @@ const NavBar = ({userType}) => {
   };
 
   return (
-    <nav className="w-full px-6 py-3 flex justify-between items-center text-xl z-50 fixed top-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
-      <div className="flex items-center space-x-2">
-        <h2 className="font-bold text-gray-900 dark:text-white text-2xl">Kubik</h2>
+    <nav className="w-full px-6 py-3.5 flex justify-between items-center z-50 fixed top-0 backdrop-blur-2xl bg-white/80 dark:bg-[#0B0F17]/90 border-b border-gray-200/50 dark:border-white/10 shadow-lg transition-colors duration-300">
+      <div className="flex items-center space-x-3 cursor-pointer" onClick={() => navigate("/")}>
+        <div className="p-2 rounded-xl bg-emerald-500/10 border border-[#06C167]/30 text-[#06C167] shadow-sm">
+          <KubikLogoIcon size={26} />
+        </div>
+        <div className="flex flex-col">
+          <span className="font-black text-xl tracking-tight text-gray-900 dark:text-white leading-none">Kubik</span>
+          <span className="text-[9px] font-bold text-[#06C167] uppercase tracking-widest leading-none mt-0.5">Urban Mobility</span>
+        </div>
       </div>
       
       <div className="relative">
         <button
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-105"
+          className="p-2.5 rounded-2xl bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/15 transition-all duration-200 active:scale-95 cursor-pointer border border-transparent dark:border-white/10"
           aria-label="Toggle menu"
         >
-          <i className={`ri-${isMenuOpen ? 'close' : 'menu'}-line text-2xl font-bold text-gray-900 dark:text-white`}></i>
+          <i className={`ri-${isMenuOpen ? 'close' : 'menu-4'}-line text-xl font-bold text-gray-900 dark:text-white`}></i>
         </button>
 
         <div
           ref={menuRef}
-          className={`absolute right-0 mt-3 w-72 origin-top-right rounded-xl shadow-xl bg-white dark:bg-gray-800 z-50 transform transition-all duration-200 ${
+          className={`absolute right-0 mt-3 w-72 origin-top-right rounded-2xl shadow-2xl backdrop-blur-2xl border bg-white/95 dark:bg-[#0D121F]/95 border-gray-200 dark:border-zinc-800 z-50 transform transition-all duration-200 ${
             isMenuOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'
           }`}
         >
-          <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+          <div className="p-4 border-b border-gray-200 dark:border-zinc-800/80">
             <button
               onClick={handleProfileClick}
-              className="w-full flex items-center gap-3 p-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-all duration-200"
+              className="w-full flex items-center gap-3 p-2 hover:bg-gray-100 dark:hover:bg-zinc-800/60 rounded-xl transition-all duration-200 text-left group"
             >
-              <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden ring-2 ring-blue-500 dark:ring-blue-400">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center overflow-hidden ring-2 ring-[#06C167]/40 group-hover:scale-105 transition-transform">
                 {(profileImage) ? (
                   <img
                     src={profileImage}
                     className="w-full h-full object-cover"
+                    alt="Profile"
                   />
                 ) : (
-                  <i className="ri-user-line text-2xl text-gray-600 dark:text-gray-400"></i>
+                  <i className="ri-user-3-fill text-xl text-[#06C167]"></i>
                 )}
               </div>
-              <div className="flex flex-col items-start">
-                <span className="font-semibold text-lg text-gray-900 dark:text-white">
-                  {user?.fullname?.firstname + " " + user?.fullname?.lastname || 
-                   captain?.fullname?.firstname + " " + captain?.fullname?.lastname}
+              <div className="flex flex-col items-start min-w-0 flex-1">
+                <span className="font-extrabold text-sm text-gray-900 dark:text-white truncate w-full">
+                  {user?.fullname?.firstname + " " + (user?.fullname?.lastname || "") || 
+                   captain?.fullname?.firstname + " " + (captain?.fullname?.lastname || "") || "Account"}
                 </span>
-                <span className="text-sm text-gray-500 dark:text-gray-400">
-                  {user ? 'View Profile' : 'View Captain Profile'}
+                <span className="text-xs font-semibold text-[#06C167] flex items-center space-x-1 mt-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#06C167] animate-pulse" />
+                  <span>{user ? 'Verified User' : 'Captain Partner'}</span>
                 </span>
               </div>
             </button>
           </div>
 
-          <div className="p-2">
+          <div className="p-2 space-y-1">
             <button
               onClick={() => {
                 setIsMenuOpen(false);
                 navigate('/architecture');
               }}
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#06C167] font-semibold hover:bg-emerald-50 dark:hover:bg-emerald-950/30 rounded-lg transition-all duration-200"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-[#06C167] hover:bg-emerald-500/10 rounded-xl transition-all duration-200"
             >
-              <i className="ri-code-s-slash-line text-xl"></i>
+              <i className="ri-code-s-slash-line text-lg"></i>
               <span>Tech Architecture</span>
             </button>
 
@@ -130,10 +139,10 @@ const NavBar = ({userType}) => {
                 toggleTheme();
                 setIsMenuOpen(false);
               }}
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-all duration-200"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-gray-700 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800/60 rounded-xl transition-all duration-200"
             >
-              <i className={`ri-${isDarkMode ? 'sun' : 'moon'}-line text-xl`}></i>
-              <span>{isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
+              <i className={`ri-${isDarkMode ? 'sun' : 'moon'}-fill text-lg text-amber-400`}></i>
+              <span>{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>
             </button>
 
             <button
@@ -141,9 +150,9 @@ const NavBar = ({userType}) => {
                 setIsMenuOpen(false);
                 handleLogout();
               }}
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-all duration-200 mt-1"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-red-500 hover:bg-red-500/10 rounded-xl transition-all duration-200"
             >
-              <i className="ri-logout-box-r-line text-xl"></i>
+              <i className="ri-logout-box-r-line text-lg"></i>
               <span>Sign Out</span>
             </button>
           </div>

@@ -32,107 +32,96 @@ const WaitingForDriver = () => {
   const otp = ride?.otp || "----";
 
   return (
-    <div className="h-full w-full bg-white dark:bg-gray-900 text-black dark:text-white overflow-hidden">
-      <div className="h-full flex flex-col">
+    <div className="w-full text-current p-6">
+      <div className="flex flex-col">
         {/* Header */}
-        <div className="flex justify-between items-center p-3 sm:p-4 border-b-2 border-gray-200 dark:border-gray-700">
-          <span className="text-sm sm:text-base font-medium text-gray-800 dark:text-white">
-            Meet at the pickup point
-          </span>
-          <span className="bg-black dark:bg-gray-800 text-white text-center px-3 py-1 rounded-lg font-medium text-sm sm:text-base">
-            <span>2</span>
-            <br />
-            min
-          </span>
+        <div className="flex justify-between items-center pb-4 border-b border-zinc-800">
+          <div className="flex items-center space-x-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#06C167] animate-pulse" />
+            <span className="text-sm font-extrabold text-white">
+              Driver Arriving Soon
+            </span>
+          </div>
+          <div className="px-3 py-1 rounded-xl bg-[#06C167]/15 border border-[#06C167]/30 text-[#06C167] text-xs font-black">
+            2 MINS ETA
+          </div>
         </div>
 
         {/* Driver and Vehicle Info */}
-        <div className=" flex-1 p-6 sm:p-6">
-          <div className="flex flex-row gap-4 sm:gap-6 py-3">
+        <div className="py-4">
+          <div className="flex items-center justify-between">
             {/* Driver and Vehicle Images */}
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="h-20 w-20 4k:h-32 4k:w-32 z-10 rounded-full bg-gray-300 dark:bg-gray-700 overflow-hidden flex items-center justify-center">
-              {ride?.captain?.image ? (
+            <div className="flex items-center space-x-3">
+              <div className="relative w-14 h-14 rounded-2xl bg-zinc-800 border-2 border-[#06C167] overflow-hidden shadow-lg flex-shrink-0">
+                {ride?.captain?.image ? (
                   <img
                     src={ride.captain.image}
                     alt="Captain"
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                  ) : (
-                    <i className="ri-user-line text-2xl sm:text-3xl text-white" />
-                  )}
-              </div>
-              <div className="h-20 w-20 4k:h-32 4k:w-32 -ms-8 xl:-ms-12 rounded-full overflow-hidden flex justify-center items-center bg-gray-200 dark:bg-gray-600">
-                {vehicleInfo.image ? (
-                  <img
-                    src={vehicleInfo.image}
-                    className="h-20 w-20 4k:h-32 4k:w-32 object-contain"
-                    alt="Vehicle"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = "/images/default-vehicle.png";
-                    }}
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="h-12 w-12 sm:h-16 sm:w-16 bg-gray-300 dark:bg-gray-500 rounded-full"></div>
+                  <div className="w-full h-full flex items-center justify-center text-[#06C167]">
+                    <i className="ri-user-3-fill text-2xl" />
+                  </div>
                 )}
+              </div>
+              <div>
+                <h3 className="font-extrabold text-base text-white">{driverName}</h3>
+                <p className="text-xs font-bold text-[#06C167] flex items-center">
+                  <i className="ri-star-fill text-amber-400 mr-1"></i>
+                  <span>4.98 ★ Top Captain</span>
+                </p>
               </div>
             </div>
 
-            {/* Driver Info */}
-            <div className="flex-1 text-right">
-              <h2 className="text-sm sm:text-base text-gray-400 dark:text-gray-300">{driverName}</h2>
-              <h1 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white">{vehiclePlate}</h1>
-              <h2 className="text-sm sm:text-base text-gray-400 dark:text-gray-300">{vehicleModel}</h2>
-              <h3 className="text-yellow-500 dark:text-yellow-400 font-semibold text-sm sm:text-base">⭐ 4.3</h3>
+            {/* Vehicle Info */}
+            <div className="text-right">
+              <h2 className="text-base font-black tracking-tight text-white uppercase bg-zinc-800/80 px-2.5 py-1 rounded-xl border border-zinc-700">{vehiclePlate}</h2>
+              <p className="text-xs text-zinc-400 font-medium mt-1">{vehicleModel}</p>
             </div>
           </div>
 
-          {/* OTP */}
-          <div className="w-full xl:w-1/3 xl:mx-auto p-4 text-center text-xl sm:text-2xl my-3 sm:my-4 py-4 sm:py-5 
-                   border border-gray-200 dark:border-gray-700 rounded-xl font-bold animate-pulse
-                   bg-gray-50 dark:bg-gray-800">
-            OTP : {otp}
+          {/* OTP SafeRide Pill */}
+          <div className="my-4 p-4 text-center rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-zinc-900 to-emerald-500/10 backdrop-blur-xl">
+            <p className="text-[10px] font-extrabold text-zinc-400 uppercase tracking-widest mb-0.5">Share SafeRide™ OTP with Captain</p>
+            <div className="text-3xl font-black tracking-widest text-[#06C167]">
+              {otp}
+            </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex justify-around p-4 sm:p-6">
-            <div className="flex flex-col items-center gap-2">
-              <span className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-400 dark:bg-gray-600 rounded-full 
-                            flex items-center justify-center transition-transform hover:scale-110">
-                <i className="ri-shield-line text-white text-lg sm:text-xl"></i>
-              </span>
-              <h5 className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">Safety</h5>
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <span className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-400 dark:bg-gray-600 rounded-full 
-                            flex items-center justify-center transition-transform hover:scale-110">
-                <i className="ri-share-line text-white text-lg sm:text-xl"></i>
-              </span>
-              <h5 className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">Share Trip</h5>
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <span className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-400 dark:bg-gray-600 rounded-full 
-                            flex items-center justify-center transition-transform hover:scale-110">
-                <i className="ri-phone-line text-white text-lg sm:text-xl"></i>
-              </span>
-              <h5 className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">Call Captain</h5>
-            </div>
+          {/* Quick Actions Bar */}
+          <div className="grid grid-cols-3 gap-3">
+            <button className="p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800 border border-zinc-800/80 flex flex-col items-center justify-center space-y-1 transition-all group active:scale-95 cursor-pointer">
+              <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <i className="ri-shield-check-fill text-lg"></i>
+              </div>
+              <span className="text-[11px] font-bold text-zinc-300">Safety Center</span>
+            </button>
+
+            <button className="p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800 border border-zinc-800/80 flex flex-col items-center justify-center space-y-1 transition-all group active:scale-95 cursor-pointer">
+              <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <i className="ri-[#06C167] text-lg text-indigo-400"></i>
+              </div>
+              <span className="text-[11px] font-bold text-zinc-300">Share Status</span>
+            </button>
+
+            <button className="p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800 border border-zinc-800/80 flex flex-col items-center justify-center space-y-1 transition-all group active:scale-95 cursor-pointer">
+              <div className="w-9 h-9 rounded-xl bg-[#06C167]/15 text-[#06C167] flex items-center justify-center group-hover:scale-110 transition-transform">
+                <i className="ri-phone-fill text-lg"></i>
+              </div>
+              <span className="text-[11px] font-bold text-zinc-300">Call Captain</span>
+            </button>
           </div>
         </div>
 
         {/* Pick-up Address */}
-        <div className="flex border-t-2 border-gray-300 dark:border-gray-700 py-3 px-4 sm:px-6  pb-5 items-center">
-          <span className="w-10 sm:w-12 flex justify-center items-center">
-            <i className="ri-map-pin-line text-lg sm:text-xl text-gray-600 dark:text-gray-300"></i>
-          </span>
-          <div>
-            <h3 className="text-base sm:text-xl font-semibold text-gray-800 dark:text-white pb-1">
-              {pickupMain}
-            </h3>
-            <h5 className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-              {pickupDetails}
-            </h5>
+        <div className="pt-3 border-t border-zinc-800 flex items-center space-x-3 text-xs">
+          <div className="w-8 h-8 rounded-xl bg-[#06C167]/15 text-[#06C167] flex items-center justify-center flex-shrink-0">
+            <i className="ri-map-pin-user-fill text-base"></i>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-white line-clamp-1">{pickupMain || ride?.pickupPoint}</p>
+            <p className="text-zinc-400 line-clamp-1">{pickupDetails || "Meet driver at curb"}</p>
           </div>
         </div>
       </div>
