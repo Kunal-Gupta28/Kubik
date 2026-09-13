@@ -1,52 +1,43 @@
 import React, { useContext, useEffect, useState } from 'react'
-import {CaptainDataContext} from '../context/CaptainContext'
+import { UserDataContext } from '../../context/UserContext'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import Loader from '../components/Loader'
+import Loader from '../../components/Loader'
 
-const CaptainProtectWrapper = ({
+const UserProtectWrapper = ({
     children
 }) => {
-
     const token = localStorage.getItem('token')
     const navigate = useNavigate()
-    const { setCaptain } = useContext(CaptainDataContext)
+    const { user, setUser } = useContext(UserDataContext)
     const [ isLoading, setIsLoading ] = useState(true)
-
-
-
 
     useEffect(() => {
         if (!token) {
-            navigate('/captains/login')
+            navigate('/login')
         }
 
-        axios.get(`${import.meta.env.VITE_BASE_URL}/captains/profile`, {
+        axios.get(`${import.meta.env.VITE_BASE_URL}/users/profile`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         }).then(response => {
             if (response.status === 200) {
-                setCaptain(response.data)
+                setUser(response.data)
                 setIsLoading(false)
             }
         })
             .catch(err => {
-                console.log(err)
                 localStorage.removeItem('token')
-                navigate('/captains/login')
+                navigate('/users/login')
             })
     }, [ token ])
 
-    
-
     if (isLoading) {
         return (
-            <div><Loader/></div>
+            <div className='h-[100dvh] w-full flex justify-center items-center'><Loader/></div>
         )
     }
-
-
 
     return (
         <>
@@ -55,4 +46,4 @@ const CaptainProtectWrapper = ({
     )
 }
 
-export default CaptainProtectWrapper
+export default UserProtectWrapper;

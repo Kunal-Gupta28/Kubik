@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100" width="320" height="100">
+  <rect width="70" height="70" x="10" y="15" rx="18" fill="#000000"/>
+  <path d="M 32,65 C 32,48 58,55 58,35" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="58" cy="35" r="7" fill="#06C167"/>
+  <rect x="27" y="60" width="10" height="10" rx="2" fill="#FFFFFF"/>
+  
+  <!-- Uber-Style Clean Wordmark -->
+  <text x="100" y="65" 
+        font-family="system-ui, -apple-system, 'SF Pro Display', 'Inter', sans-serif" 
+        font-size="48" 
+        font-weight="800" 
+        letter-spacing="-1" 
+        fill="#000000">Kubik</text>
+</svg>

@@ -1,9 +1,9 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useRef, useState } from "react";
-import LiveTracking from "../components/LiveTracking";
+import LiveTracking from "../../components/LiveTracking";
 import axios from "axios";
 import gsap from "gsap";
-import { SocketContext } from "../context/socketContext";
+import { SocketContext } from "../../context/socketContext";
 import { toast } from "react-hot-toast";
 
 const CaptainRiding = () => {

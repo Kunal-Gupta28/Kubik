@@ -1,18 +1,29 @@
 import { Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import Start from "./pages/Start";
-import Home from "./pages/Home";
-import UserLogin from "./pages/UserLogin";
-import UserSignUp from "./pages/UserSignUp";
-import UserLogout from "./pages/UserLogout";
-import CaptainLogin from "./pages/CaptainLogin";
-import CaptainSignUp from "./pages/CaptainSignUp";
-import UserProtectorWrapper from "./pages/UserProtectWrapper";
-import CaptainProtectWrapper from "./pages/captainProtectWrapper";
-import Riding from "./pages/Riding";
-import CaptainHome from "./pages/CaptainHome";
-import CaptainRiding from "./pages/CaptainRiding";
-import CaptainLogout from "./pages/CaptainLogout";
+import Home from "./pages/user/Home";
+import UserLogin from "./pages/user/UserLogin";
+import UserSignUp from "./pages/user/UserSignUp";
+import UserLogout from "./pages/user/UserLogout";
+import UserProtectorWrapper from "./pages/user/UserProtectWrapper";
+import Riding from "./pages/user/Riding";
+
+import RidePage from "./pages/RidePage";
+import CategoriesPage from "./pages/CategoriesPage";
+import DrivePage from "./pages/DrivePage";
+import SafetyPage from "./pages/SafetyPage";
+import ArchitecturePage from "./pages/ArchitecturePage";
+import PrivacyPage from "./pages/PrivacyPage";
+import AccessibilityPage from "./pages/AccessibilityPage";
+import TermsPage from "./pages/TermsPage";
+
+import ScrollToTop from "./components/ScrollToTop";
+import CaptainLogin from "./pages/captain/CaptainLogin";
+import CaptainSignUp from "./pages/captain/CaptainSignUp";
+import CaptainProtectWrapper from "./pages/captain/captainProtectWrapper";
+import CaptainHome from "./pages/captain/CaptainHome";
+import CaptainRiding from "./pages/captain/CaptainRiding";
+import CaptainLogout from "./pages/captain/CaptainLogout";
 import { Toaster } from "react-hot-toast";
 import UserProfile from "./components/UserProfile";
 import CaptainProfile from "./components/CaptainProfile";
@@ -21,9 +32,20 @@ import NotFound from "./pages/NotFound";
 function App() {
   return (
     <ThemeProvider>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Start />} />
+        <Route path="/ride" element={<RidePage />} />
+        <Route path="/categories" element={<CategoriesPage />} />
+        <Route path="/drive" element={<DrivePage />} />
+        <Route path="/safety" element={<SafetyPage />} />
+        <Route path="/architecture" element={<ArchitecturePage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/accessibility" element={<AccessibilityPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+
         <Route path="/users/register" element={<UserSignUp />} />
+        <Route path="/users/signup" element={<UserSignUp />} />
         <Route path="/users/login" element={<UserLogin />} />
         
         <Route
@@ -60,7 +82,10 @@ function App() {
         />
 
         <Route path="/captains/login" element={<CaptainLogin />} />
+        <Route path="/captain/login" element={<CaptainLogin />} />
         <Route path="/captains/register" element={<CaptainSignUp />} />
+        <Route path="/captains/signup" element={<CaptainSignUp />} />
+        <Route path="/captain/signup" element={<CaptainSignUp />} />
         
         <Route
           path="/captains/home"

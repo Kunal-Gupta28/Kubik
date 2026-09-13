@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 
 const Loader = ({ message }) => {
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center h-screen w-screen bg-black/50 dark:bg-gray-900/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center h-full w-full bg-black/50 dark:bg-gray-900/50 backdrop-blur-sm">
       {/* Dual Ring Spinner */}
       <div className="relative w-12 h-12">
         <div className="absolute inset-0 rounded-full border-4 border-t-blue-500 border-b-transparent animate-spin"></div>

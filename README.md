@@ -1,6 +1,6 @@
 <div align="center">
 
-  <h1> Kubik</h1>
+  <h1>Kubik</h1>
   <p><b>Full-Stack Real-Time Ride Booking Platform</b></p>
 
   <p>
@@ -16,22 +16,33 @@
 
 ---
 
-##  Overview
+## 🔑 Recruiter & Reviewer Quick Demo Credentials
+
+For quick evaluation without manually creating new accounts, you can enter these test credentials manually:
+
+| Account Type | Email | Password | Role |
+| :--- | :--- | :--- | :--- |
+| **User / Rider** | `rider@kubik.com` | `password123` | Book rides, view fare estimates & live map tracking |
+| **Captain Partner** | `captain@kubik.com` | `password123` | Accept ride requests, manage earnings & driver status |
+
+---
+
+## Overview
 
 **Kubik** is a high-performance full-stack ride booking platform built on the **MERN stack** and powered by **Socket.IO** for ultra-low latency real-time communication. The platform bridges riders and captains (drivers) with instantaneous dispatching, live turn-by-turn map updates, transparent fare calculations, and interactive trip status flows.
 
 ---
 
-##  Key Features
+## Key Features
 
-###  Rider Experience
+### Rider Experience
 - **Smart Geolocation & Routing**: Pickup and drop-off location autocomplete with Google Maps API.
 - **Dynamic Fare Estimates**: Instant calculation of route distance, travel time, and multi-vehicle pricing (Auto, Car, Moto).
 - **Live Driver Tracking**: Real-time vehicle location streaming onto the map using Socket.IO.
 - **OTP-Verified Ride Start**: Secure ride verification with 4-digit generated OTP.
 - **Trip History & Digital Invoicing**: Access historical rides, timestamps, and receipt details.
 
-###  Captain (Driver) Experience
+### Captain (Driver) Experience
 - **Real-Time Ride Broadcasts**: Instant ride request cards with pickup distance and payout amount.
 - **Accept/Reject Workflows**: Synchronized state management preventing duplicate ride claims.
 - **Live Location Broadcasting**: Continuous GPS coordinate emissions to matched riders.
@@ -39,7 +50,7 @@
 
 ---
 
-##  Architecture & Tech Stack
+## Architecture & Tech Stack
 
 ```mermaid
 sequenceDiagram
@@ -77,7 +88,7 @@ sequenceDiagram
 
 ---
 
-##  Project Structure
+## 📁 Project Structure
 
 ```text
 kubik/
@@ -100,7 +111,7 @@ kubik/
 
 ---
 
-##  Quickstart & Local Setup
+## Quickstart & Local Setup
 
 ### 1. Prerequisites
 - **Node.js**: v18.0 or higher
@@ -120,14 +131,14 @@ npm install
 ```
 Create a `.env` file in `backend/`:
 ```env
-PORT=5000
+PORT=4000
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_key
 GOOGLE_MAPS_API_KEY=your_google_maps_api_key
 ```
 Start backend:
 ```bash
-npm run dev
+npm start
 ```
 
 ### 4. Frontend Setup
@@ -137,7 +148,7 @@ npm install
 ```
 Create a `.env` file in `frontend/`:
 ```env
-VITE_BASE_URL=http://localhost:5000
+VITE_BASE_URL=http://localhost:4000
 VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key
 ```
 Start frontend:
@@ -148,13 +159,13 @@ Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
 ---
 
-##  Live Demo
+## Live Demo
 
 * **Live Frontend**: [https://kuber-tau.vercel.app](https://kuber-tau.vercel.app)
 
 ---
 
-##  Author
+## Author
 
 **Kunal Gupta**
 * Website: [Portfolio](https://portfolio-website-chi-gilt.vercel.app)

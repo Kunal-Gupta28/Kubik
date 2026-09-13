@@ -23,7 +23,7 @@ const FinishRide = (props) => {
     }
   }
   return (
-    <div className="w-screen bg-white dark:bg-gray-900 text-black dark:text-white">
+    <div className="w-full max-w-full bg-white dark:bg-gray-900 text-black dark:text-white">
       <div className="text-center">
         <i
           onClick={() => props.setFinishRidePanel(false)}

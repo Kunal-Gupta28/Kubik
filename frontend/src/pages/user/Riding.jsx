@@ -1,10 +1,10 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useRef, useState } from "react";
-import { SocketContext } from "../context/socketContext";
-import { useRideContext } from "../context/RideContext";
-import LiveTracking from "../components/LiveTracking";
-import RideDetails from "../components/RideDetails";
-import Payment from "../components/Payment";
+import { SocketContext } from "../../context/socketContext";
+import { useRideContext } from "../../context/RideContext";
+import LiveTracking from "../../components/LiveTracking";
+import RideDetails from "../../components/RideDetails";
+import Payment from "../../components/Payment";
 import gsap from "gsap";
 
 const Riding = () => {

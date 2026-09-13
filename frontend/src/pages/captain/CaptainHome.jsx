@@ -4,16 +4,16 @@ import { toast } from "react-hot-toast";
 import axios from "axios";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import NavBar from "../components/Navbar";
-import LiveTracking from "../components/LiveTracking";
-import CaptainDetails from "../components/CaptainDetails";
-import RidePopUpPanel from "../components/RidePopUpPanel";
-import ConfirmRidePopUpPanel from "../components/ConfirmRidePopUpPanel";
+import NavBar from "../../components/Navbar";
+import LiveTracking from "../../components/LiveTracking";
+import CaptainDetails from "../../components/CaptainDetails";
+import RidePopUpPanel from "../../components/RidePopUpPanel";
+import ConfirmRidePopUpPanel from "../../components/ConfirmRidePopUpPanel";
 
 // context
-import { useCaptainContext } from "../context/CaptainContext";
-import { SocketContext } from "../context/socketContext";
-import { useRideContext } from "../context/RideContext";
+import { useCaptainContext } from "../../context/CaptainContext";
+import { SocketContext } from "../../context/socketContext";
+import { useRideContext } from "../../context/RideContext";
 
 const CaptainHome = () => {
   const ridePopUpPanelRef = useRef(null);
@@ -133,7 +133,7 @@ const CaptainHome = () => {
   
 
   return (
-    <div className="h-[100dvh] w-screen overflow-hidden flex flex-col bg-gray-100 dark:bg-gray-900 relative">
+    <div className="h-[100dvh] w-full max-w-full overflow-hidden flex flex-col bg-gray-100 dark:bg-gray-900 relative">
       {/* Top Navigation */}
       <NavBar userType="captain" isCaptain={true} />
 

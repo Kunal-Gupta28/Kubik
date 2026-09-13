@@ -6,19 +6,19 @@ import "remixicon/fonts/remixicon.css";
 import axios from "axios";
 
 // Components
-import LiveTracking from "../components/LiveTracking";
-import LocationSearchPanel from "../components/LocationSearchPanel";
-import Vehicle from "../components/Vehicle";
-import ConfirmRide from "../components/ConfirmRide";
-import LookingForDriver from "../components/LookingForDriver";
-import WaitingForDriver from "../components/WaitingForDriver";
-import NavBar from "../components/Navbar";
-import Loader from "../components/Loader";
+import LiveTracking from "../../components/LiveTracking";
+import LocationSearchPanel from "../../components/LocationSearchPanel";
+import Vehicle from "../../components/Vehicle";
+import ConfirmRide from "../../components/ConfirmRide";
+import LookingForDriver from "../../components/LookingForDriver";
+import WaitingForDriver from "../../components/WaitingForDriver";
+import NavBar from "../../components/Navbar";
+import Loader from "../../components/Loader";
 
 // Contexts
-import { SocketContext } from "../context/socketContext";
-import { UserDataContext } from "../context/UserContext";
-import { useRideContext } from "../context/RideContext";
+import { SocketContext } from "../../context/socketContext";
+import { UserDataContext } from "../../context/UserContext";
+import { useRideContext } from "../../context/RideContext";
 
 const Home = () => {
   const navigate = useNavigate();
