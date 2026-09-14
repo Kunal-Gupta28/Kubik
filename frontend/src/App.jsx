@@ -44,6 +44,9 @@ function App() {
         <Route path="/accessibility" element={<AccessibilityPage />} />
         <Route path="/terms" element={<TermsPage />} />
 
+        <Route path="/login" element={<UserLogin />} />
+        <Route path="/signup" element={<UserSignUp />} />
+        <Route path="/register" element={<UserSignUp />} />
         <Route path="/users/register" element={<UserSignUp />} />
         <Route path="/users/signup" element={<UserSignUp />} />
         <Route path="/users/login" element={<UserLogin />} />

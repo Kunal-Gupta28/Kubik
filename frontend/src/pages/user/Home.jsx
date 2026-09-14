@@ -428,7 +428,7 @@ const Home = () => {
         {/* find a trip panel and suggests */}
         <div className={`w-full pt-3 pb-6 rounded-t-[2.5rem] lg:rounded-none shadow-2xl lg:shadow-none relative lg:h-full lg:overflow-y-auto no-scrollbar backdrop-blur-2xl border-t lg:border-t-0 transition-all duration-500 flex-1 ${
           isDarkMode 
-            ? "bg-[#0B0F17]/95 border-emerald-500/20 text-white" 
+            ? "bg-[#090A0C]/95 border-amber-500/20 text-white" 
             : "bg-white/95 border-slate-200 text-slate-900"
         }`}>
           
@@ -437,7 +437,7 @@ const Home = () => {
         
           <div className="px-6 sm:px-8 flex justify-between items-center mb-1">
             <div className="flex items-center space-x-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#06C167] animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
               <h4 className="text-xl sm:text-2xl font-black tracking-tight">Find a trip</h4>
             </div>
             <i
@@ -447,7 +447,7 @@ const Home = () => {
                 setDestination("");
               }}
               ref={panelCloseRef}
-              className="ri-arrow-down-wide-fill text-2xl text-zinc-400 hover:text-emerald-500 cursor-pointer opacity-0 transition-all duration-300 p-1"
+              className="ri-arrow-down-wide-fill text-2xl text-zinc-400 hover:text-amber-500 cursor-pointer opacity-0 transition-all duration-300 p-1"
             ></i>
           </div>
 
@@ -455,14 +455,14 @@ const Home = () => {
             {/* pickup input field */}
             <div ref={pickupInputRef} className="px-6 sm:px-8 relative">
               <div className="relative flex items-center">
-                <div className="absolute left-4 z-10 w-8 h-8 rounded-xl bg-[#06C167]/15 border border-[#06C167]/30 flex items-center justify-center text-[#06C167]">
+                <div className="absolute left-4 z-10 w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
                   <i className="ri-map-pin-user-fill text-base"></i>
                 </div>
                 <input
                   className={`w-full pl-14 pr-10 py-3.5 text-sm sm:text-base font-medium rounded-2xl border transition-all duration-300 outline-none ${
                     isDarkMode
-                      ? "bg-[#141923] border-zinc-800 text-white placeholder-zinc-500 focus:border-[#06C167] focus:ring-2 focus:ring-[#06C167]/20 shadow-inner"
-                      : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-[#06C167] focus:ring-2 focus:ring-[#06C167]/20 shadow-sm"
+                      ? "bg-[#14141b] border-zinc-800 text-white placeholder-zinc-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 shadow-inner"
+                      : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 shadow-sm"
                   }`}
                   type="text"
                   onClick={() => {
@@ -504,7 +504,7 @@ const Home = () => {
                     type="button"
                     onClick={() => handleUseMyLocation()}
                     title="Use Current Location"
-                    className="absolute right-3.5 p-1 rounded-lg bg-[#06C167]/15 text-[#06C167] hover:bg-[#06C167] hover:text-black transition-all text-xs font-bold flex items-center space-x-1"
+                    className="absolute right-3.5 p-1 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-black transition-all text-xs font-bold flex items-center space-x-1 btn-interactive"
                   >
                     <i className="ri-gps-line text-sm"></i>
                   </button>
@@ -515,14 +515,14 @@ const Home = () => {
             {/* destination input field */}
             <div className="px-6 sm:px-8 relative">
               <div className="relative flex items-center">
-                <div className="absolute left-4 z-10 w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                <div className="absolute left-4 z-10 w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
                   <i className="ri-navigation-fill text-base"></i>
                 </div>
                 <input
                   className={`w-full pl-14 pr-10 py-3.5 text-sm sm:text-base font-medium rounded-2xl border transition-all duration-300 outline-none ${
                     isDarkMode
-                      ? "bg-[#141923] border-zinc-800 text-white placeholder-zinc-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-inner"
-                      : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm"
+                      ? "bg-[#14141b] border-zinc-800 text-white placeholder-zinc-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 shadow-inner"
+                      : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 shadow-sm"
                   }`}
                   type="text"
                   onClick={() => {
@@ -565,24 +565,11 @@ const Home = () => {
 
             {/* Action Buttons Bar */}
             <div className="flex items-center justify-between gap-4 px-6 sm:px-8 pt-2">
-              <button 
-                type="button"
-                className={`flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 border shadow-md active:scale-95 cursor-pointer ${
-                  isDarkMode
-                    ? "bg-[#161B26] border-zinc-800 text-zinc-200 hover:bg-[#1E2536] hover:text-white"
-                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200 hover:text-slate-900"
-                }`}
-                onClick={() => handleUseMyLocation()}
-              >
-                <i className="ri-gps-fill text-base text-[#06C167]"></i>
-                <span>Use My Location</span>
-              </button>
-
               <button
                 type="button"
-                className={`flex-1 py-3 px-4 rounded-2xl font-extrabold text-xs sm:text-sm text-white transition-all flex items-center justify-center space-x-2 shadow-lg active:scale-95 cursor-pointer ${
+                className={`flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm text-black transition-all flex items-center justify-center space-x-2 shadow-lg active:scale-95 cursor-pointer btn-shimmer btn-interactive btn-icon-slide ${
                   pickup && destination
-                    ? "bg-gradient-to-r from-[#06C167] to-emerald-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/25 hover:shadow-emerald-500/40"
+                    ? "bg-amber-500 hover:bg-amber-400 shadow-amber-500/25"
                     : "bg-zinc-800 text-zinc-500 border border-zinc-700/50 cursor-not-allowed opacity-80"
                 }`}
                 onClick={() => {
@@ -593,7 +580,20 @@ const Home = () => {
                 }}
               >
                 <span>Find Trip</span>
-                <i className="ri-arrow-right-line text-base"></i>
+                <i className="ri-arrow-right-line text-base btn-icon-target"></i>
+              </button>
+
+              <button 
+                type="button"
+                className={`flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 border shadow-md active:scale-95 cursor-pointer btn-interactive ${
+                  isDarkMode
+                    ? "bg-[#14141b] border-amber-500/30 text-amber-400 hover:bg-amber-500/20 hover:border-amber-400"
+                    : "bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100 hover:text-amber-900"
+                }`}
+                onClick={() => handleUseMyLocation()}
+              >
+                <i className="ri-gps-fill text-base text-amber-500 animate-pulse"></i>
+                <span>Use My Location</span>
               </button>
             </div>
           </form>

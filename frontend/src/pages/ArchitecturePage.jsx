@@ -134,7 +134,7 @@ captainSchema.index({ location: '2dsphere' });`
       }`}>
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex-1 text-center md:text-left">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 bg-emerald-500/10 text-[#06C167] border border-emerald-500/20">
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 bg-amber-500/15 text-amber-500 border border-amber-500/30">
               <i className="ri-code-s-slash-line text-base"></i>
               <span>Engineering Recruiter Showcase</span>
             </div>
@@ -149,9 +149,9 @@ captainSchema.index({ location: '2dsphere' });`
           <div className="shrink-0 flex flex-col sm:flex-row gap-3">
             <button
               onClick={handleCopyTechSummary}
-              className={`px-6 py-3.5 rounded-2xl font-bold text-sm border flex items-center space-x-2 transition-all ${
+              className={`px-6 py-3.5 rounded-2xl font-bold text-sm border flex items-center space-x-2 transition-all btn-interactive cursor-pointer ${
                 copied 
-                  ? 'bg-emerald-500 text-white border-emerald-500' 
+                  ? 'bg-amber-500 text-black border-amber-500 font-extrabold' 
                   : (isDarkMode ? 'bg-zinc-900 border-zinc-800 text-white hover:bg-zinc-800' : 'bg-slate-100 border-slate-200 text-slate-800 hover:bg-slate-200')
               }`}
             >
@@ -166,25 +166,25 @@ captainSchema.index({ location: '2dsphere' });`
       <main className="max-w-6xl mx-auto px-6 md:px-12 py-12 w-full flex-1 space-y-10">
         {/* Navigation Tabs */}
         <div className={`flex items-center space-x-2 p-1.5 rounded-2xl border ${
-          isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-slate-200/70 border-slate-300/80'
+          isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-slate-200/70 border-slate-300/80'
         }`}>
           <button
             onClick={() => setActiveTab('diagram')}
-            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 ${
+            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 btn-interactive cursor-pointer ${
               activeTab === 'diagram'
-                ? (isDarkMode ? 'bg-white text-black shadow-md' : 'bg-[#0F172A] text-white shadow-md')
+                ? 'bg-amber-500 text-black font-extrabold shadow-md'
                 : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
             }`}
           >
-            <i className="ri-[#06C167] ri-flow-chart text-lg"></i>
+            <i className="ri-flow-chart text-lg"></i>
             <span>System Diagram</span>
           </button>
 
           <button
             onClick={() => setActiveTab('events')}
-            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 ${
+            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 btn-interactive cursor-pointer ${
               activeTab === 'events'
-                ? (isDarkMode ? 'bg-white text-black shadow-md' : 'bg-[#0F172A] text-white shadow-md')
+                ? 'bg-amber-500 text-black font-extrabold shadow-md'
                 : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
             }`}
           >
@@ -194,9 +194,9 @@ captainSchema.index({ location: '2dsphere' });`
 
           <button
             onClick={() => setActiveTab('schemas')}
-            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 ${
+            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 btn-interactive cursor-pointer ${
               activeTab === 'schemas'
-                ? (isDarkMode ? 'bg-white text-black shadow-md' : 'bg-[#0F172A] text-white shadow-md')
+                ? 'bg-amber-500 text-black font-extrabold shadow-md'
                 : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
             }`}
           >
@@ -206,9 +206,9 @@ captainSchema.index({ location: '2dsphere' });`
 
           <button
             onClick={() => setActiveTab('challenges')}
-            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 ${
+            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 btn-interactive cursor-pointer ${
               activeTab === 'challenges'
-                ? (isDarkMode ? 'bg-white text-black shadow-md' : 'bg-[#0F172A] text-white shadow-md')
+                ? 'bg-amber-500 text-black font-extrabold shadow-md'
                 : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
             }`}
           >
@@ -220,7 +220,7 @@ captainSchema.index({ location: '2dsphere' });`
         {/* TAB 1: System Diagram */}
         {activeTab === 'diagram' && (
           <div className={`p-8 rounded-3xl border space-y-8 animate-in fade-in duration-300 ${
-            isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-white border-slate-200 shadow-md'
+            isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-md'
           }`}>
             <div className="flex items-center justify-between border-b pb-4 border-slate-200 dark:border-zinc-800">
               <div>
@@ -229,14 +229,14 @@ captainSchema.index({ location: '2dsphere' });`
                   Bi-directional Socket.IO protocol, Google Maps distance matrix engine, and MongoDB spatial indexing.
                 </p>
               </div>
-              <span className="text-xs font-bold text-[#06C167] px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+              <span className="text-xs font-bold text-amber-500 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30">
                 Interactive Flow
               </span>
             </div>
 
             {/* Architecture Flow Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#1A1A1A] border-zinc-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#141416] border-zinc-800' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl font-bold">1</div>
                 <h4 className="font-extrabold text-lg">User App Client</h4>
                 <p className={`text-xs leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-slate-600'}`}>
@@ -244,16 +244,16 @@ captainSchema.index({ location: '2dsphere' });`
                 </p>
               </div>
 
-              <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#1A1A1A] border-zinc-800' : 'bg-slate-50 border-slate-200'}`}>
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-[#06C167] flex items-center justify-center text-xl font-bold">2</div>
+              <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#141416] border-zinc-800' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-xl font-bold">2</div>
                 <h4 className="font-extrabold text-lg">Node.js API & Socket Gateway</h4>
                 <p className={`text-xs leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-slate-600'}`}>
                   Express.js + Socket.IO. Handles JWT authentication, calculates distance matrix, manages socket connection registries, and executes $geoNear queries.
                 </p>
               </div>
 
-              <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#1A1A1A] border-zinc-800' : 'bg-slate-50 border-slate-200'}`}>
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl font-bold">3</div>
+              <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#141416] border-zinc-800' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="w-10 h-10 rounded-xl bg-yellow-500/15 text-yellow-500 flex items-center justify-center text-xl font-bold">3</div>
                 <h4 className="font-extrabold text-lg">Captain Partner App</h4>
                 <p className={`text-xs leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-slate-600'}`}>
                   Receives instant trip modals via WebSockets, verifies rider 4-digit OTP, updates location coordinates continuously, completes rides.
@@ -272,24 +272,24 @@ captainSchema.index({ location: '2dsphere' });`
                 <button
                   key={evtKey}
                   onClick={() => setActiveEvent(evtKey)}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all ${
+                  className={`w-full text-left p-4 rounded-2xl border transition-all btn-interactive cursor-pointer ${
                     activeEvent === evtKey
-                      ? (isDarkMode ? 'bg-zinc-800 border-white text-white shadow-md' : 'bg-white border-[#0F172A] text-[#0F172A] shadow-md ring-2 ring-[#0F172A]')
-                      : (isDarkMode ? 'bg-[#121212] border-zinc-800 text-zinc-400' : 'bg-white border-slate-200 text-slate-600')
+                      ? 'bg-amber-500 text-black border-amber-500 shadow-md font-bold'
+                      : (isDarkMode ? 'bg-[#090A0C] border-zinc-800 text-zinc-400' : 'bg-white border-slate-200 text-slate-600')
                   }`}
                 >
                   <div className="font-bold text-sm mb-1">{socketEvents[evtKey].title}</div>
-                  <span className="text-[10px] font-bold text-[#06C167] uppercase">{socketEvents[evtKey].direction}</span>
+                  <span className={`text-[10px] font-bold uppercase ${activeEvent === evtKey ? 'text-black' : 'text-amber-500'}`}>{socketEvents[evtKey].direction}</span>
                 </button>
               ))}
             </div>
 
             <div className={`lg:col-span-2 p-8 rounded-3xl border space-y-4 ${
-              isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-white border-slate-200 shadow-md'
+              isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-md'
             }`}>
               <div className="flex items-center justify-between border-b pb-4 border-slate-200 dark:border-zinc-800">
                 <h3 className="text-xl font-bold">{socketEvents[activeEvent].title}</h3>
-                <span className="text-xs font-mono font-bold text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                <span className="text-xs font-mono font-bold text-amber-500 bg-amber-500/15 px-3 py-1 rounded-full border border-amber-500/30">
                   {socketEvents[activeEvent].direction}
                 </span>
               </div>
@@ -299,7 +299,7 @@ captainSchema.index({ location: '2dsphere' });`
               <div className="space-y-2 pt-2">
                 <span className="text-xs font-bold uppercase text-slate-400">Event Payload (JSON)</span>
                 <pre className={`p-4 rounded-2xl text-xs font-mono overflow-x-auto border ${
-                  isDarkMode ? 'bg-[#0A0A0A] border-zinc-800 text-emerald-400' : 'bg-slate-900 text-emerald-300 border-slate-800'
+                  isDarkMode ? 'bg-[#000000] border-zinc-800 text-amber-400' : 'bg-slate-900 text-amber-300 border-slate-800'
                 }`}>
                   <code>{socketEvents[activeEvent].payload}</code>
                 </pre>
@@ -315,15 +315,15 @@ captainSchema.index({ location: '2dsphere' });`
               <div
                 key={idx}
                 className={`p-6 sm:p-8 rounded-3xl border space-y-4 ${
-                  isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-white border-slate-200 shadow-md'
+                  isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-md'
                 }`}
               >
                 <h3 className="text-xl font-bold flex items-center space-x-2">
-                  <i className="ri-database-2-line text-[#06C167]"></i>
+                  <i className="ri-database-2-line text-amber-500"></i>
                   <span>{schema.name}</span>
                 </h3>
                 <pre className={`p-5 rounded-2xl text-xs font-mono overflow-x-auto border ${
-                  isDarkMode ? 'bg-[#0A0A0A] border-zinc-800 text-blue-300' : 'bg-slate-900 text-blue-300 border-slate-800'
+                  isDarkMode ? 'bg-[#000000] border-zinc-800 text-amber-300' : 'bg-slate-900 text-amber-300 border-slate-800'
                 }`}>
                   <code>{schema.code}</code>
                 </pre>
@@ -335,32 +335,32 @@ captainSchema.index({ location: '2dsphere' });`
         {/* TAB 4: Frontend UX Specs */}
         {activeTab === 'challenges' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in duration-300">
-            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <i className="ri-pantone-line text-2xl text-[#06C167]"></i>
-              <h4 className="font-bold text-lg">Slate & Emerald Design System</h4>
+            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+              <i className="ri-pantone-line text-2xl text-amber-500"></i>
+              <h4 className="font-bold text-lg">Taxi Amber & Obsidian Design System</h4>
               <p className={`text-xs sm:text-sm leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-slate-600'}`}>
-                Custom curated HSL color tokens (`#F8FAFC` slate light mode, `#050505` pitch dark mode, `#06C167` electric emerald accent) providing smooth 60fps transitions without eye strain.
+                Custom curated HSL color tokens (`#F8FAFC` slate light mode, `#0C0C0E` pitch obsidian dark mode, `#F59E0B` Taxi Amber accent) providing smooth 60fps transitions without eye strain.
               </p>
             </div>
 
-            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <i className="ri-aspect-ratio-line text-2xl text-blue-500"></i>
+            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+              <i className="ri-aspect-ratio-line text-2xl text-amber-400"></i>
               <h4 className="font-bold text-lg">Dynamic Viewport Standards</h4>
               <p className={`text-xs sm:text-sm leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-slate-600'}`}>
                 Uses modern CSS units (`dvh`, `svh`) combined with strict `w-full max-w-full overflow-x-hidden` rules, eliminating all horizontal scrollbar glitches across iOS Safari and Android Chrome.
               </p>
             </div>
 
-            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <i className="ri-[#06C167] ri-layout-line text-2xl text-amber-500"></i>
+            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+              <i className="ri-layout-line text-2xl text-amber-500"></i>
               <h4 className="font-bold text-lg">Floating Overlay Dropdowns</h4>
               <p className={`text-xs sm:text-sm leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-slate-600'}`}>
                 Location autocomplete panels position absolutely (`absolute top-full z-50 backdrop-blur-xl`), preserving fixed parent form heights during active focus states.
               </p>
             </div>
 
-            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <i className="ri-shield-user-line text-2xl text-purple-500"></i>
+            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+              <i className="ri-shield-user-line text-2xl text-yellow-500"></i>
               <h4 className="font-bold text-lg">Role Access Guards</h4>
               <p className={`text-xs sm:text-sm leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-slate-600'}`}>
                 &lt;UserProtectorWrapper&gt; and &lt;CaptainProtectWrapper&gt; validate JWT tokens in localStorage before rendering protected riding screens, auto-redirecting unauthenticated requests.

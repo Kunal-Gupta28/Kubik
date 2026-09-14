@@ -142,7 +142,7 @@ const ConfirmRidePopUpPanel = ({
                 }
               }}
               placeholder="Enter 6-digit OTP"
-              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl text-center font-mono focus:ring-2 focus:ring-green-500 dark:focus:ring-green-600 focus:border-transparent transition-colors"
+              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl text-center font-mono focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-colors"
               maxLength="6"
               style={{ fontSize: "clamp(1rem, 3.5vw, 1.125rem)" }}
             />
@@ -157,13 +157,13 @@ const ConfirmRidePopUpPanel = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="flex-1 py-3 px-6 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800 rounded-xl text-white font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-3 px-6 bg-amber-500 hover:bg-amber-400 rounded-xl text-black font-extrabold transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed btn-shimmer btn-interactive btn-icon-slide shadow-lg shadow-amber-500/20"
             style={{ fontSize: "clamp(1rem, 3.5vw, 1.125rem)" }}
           >
             {isLoading ? (
               <>
                 <svg
-                  className="animate-spin -ml-1 mr-2 h-5 w-5 text-white"
+                  className="animate-spin -ml-1 mr-2 h-5 w-5 text-black"
                   viewBox="0 0 24 24"
                 >
                   <circle
@@ -185,7 +185,7 @@ const ConfirmRidePopUpPanel = ({
               </>
             ) : (
               <>
-                <i className="ri-check-line"></i>
+                <i className="ri-check-line btn-icon-target"></i>
                 Start Ride
               </>
             )}
@@ -196,7 +196,7 @@ const ConfirmRidePopUpPanel = ({
               setRidePopUpPanel(false);
               setConfirmRidePopUpPanel(false);
             }}
-            className="flex-1 py-3 px-6 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl text-gray-800 dark:text-white font-semibold transition-colors flex items-center justify-center gap-2"
+            className="flex-1 py-3 px-6 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl text-gray-800 dark:text-white font-semibold transition-all flex items-center justify-center gap-2 btn-interactive"
             style={{ fontSize: "clamp(1rem, 3.5vw, 1.125rem)" }}
           >
             <i className="ri-close-line"></i>

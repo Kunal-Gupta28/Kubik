@@ -50,7 +50,7 @@ const FinishRide = (props) => {
       {/* confirm button */}
       <button
         onClick={endRide}
-        className="w-48 mx-auto block mt-6 py-2 bg-green-600 dark:bg-green-700 rounded-xl text-white font-bold text-xl text-center hover:bg-green-700 dark:hover:bg-green-800 transition-colors"
+        className="w-56 mx-auto block mt-6 py-3.5 bg-amber-500 hover:bg-amber-400 rounded-2xl text-black font-extrabold text-lg text-center transition-all shadow-lg shadow-amber-500/25 btn-shimmer btn-interactive cursor-pointer"
       >
         Finish Ride
       </button>

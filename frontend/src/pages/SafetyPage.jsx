@@ -39,7 +39,7 @@ const SafetyPage = () => {
       {/* Safety Section */}
       <main className="max-w-6xl mx-auto px-6 md:px-12 py-16 w-full space-y-16">
         <div className="text-center max-w-2xl mx-auto">
-          <span className="text-xs font-bold text-[#06C167] uppercase tracking-widest block mb-2">Safety Standards</span>
+          <span className="text-xs font-bold text-amber-500 uppercase tracking-widest block mb-2">Safety Standards</span>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4">
             Your Safety Drives Us
           </h1>
@@ -53,10 +53,10 @@ const SafetyPage = () => {
             <div
               key={idx}
               className={`p-8 rounded-3xl border transition-all ${
-                isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'
+                isDarkMode ? 'bg-[#090A0C] border-zinc-800/80 hover:border-amber-500/30' : 'bg-white border-slate-200 shadow-sm hover:shadow-md'
               }`}
             >
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-[#06C167] flex items-center justify-center text-2xl mb-6 border border-emerald-500/20">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-2xl mb-6 border border-amber-500/30">
                 <i className={pillar.icon}></i>
               </div>
               <h3 className="text-2xl font-bold mb-2">{pillar.title}</h3>

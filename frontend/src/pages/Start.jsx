@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import KubikLogoIcon from '../components/KubikLogoIcon';
+import VoidHeroVideo from '../components/VoidHeroVideo';
+import CatCabStoryModal from '../components/CatCabStoryModal';
 import { useTheme } from '../context/ThemeContext';
 import { useRideContext } from '../context/RideContext';
 
@@ -75,6 +77,7 @@ const Start = () => {
   const [selectedVehicle, setSelectedVehicle] = useState('go');
   const [isCalculated, setIsCalculated] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isCatStoryOpen, setIsCatStoryOpen] = useState(false);
 
   const handleSearchPrices = (e) => {
     e.preventDefault();
@@ -147,7 +150,7 @@ const Start = () => {
                     : (isDarkMode ? 'border-transparent text-zinc-400 hover:text-zinc-200' : 'border-transparent text-slate-400 hover:text-slate-700')
                 }`}
               >
-                <i className="ri-car-fill text-lg sm:text-xl text-[#06C167]"></i>
+                <i className="ri-car-fill text-lg sm:text-xl text-amber-500"></i>
                 <span>Request Ride</span>
               </button>
 
@@ -159,7 +162,7 @@ const Start = () => {
                     : (isDarkMode ? 'border-transparent text-zinc-400 hover:text-zinc-200' : 'border-transparent text-slate-400 hover:text-slate-700')
                 }`}
               >
-                <i className="ri-steering-2-line text-lg sm:text-xl text-[#06C167]"></i>
+                <i className="ri-steering-2-line text-lg sm:text-xl text-amber-500"></i>
                 <span>Drive & Earn</span>
               </button>
             </div>
@@ -168,7 +171,7 @@ const Start = () => {
               <div>
                 <div className={`inline-flex items-center space-x-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider mb-3 border ${
                   isDarkMode 
-                    ? 'bg-emerald-500/10 border-emerald-500/20 text-[#06C167]' 
+                    ? 'bg-emerald-500/10 border-emerald-500/20 text-amber-500' 
                     : 'bg-emerald-50 border-emerald-200 text-emerald-700'
                 }`}>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#06C167] animate-pulse" />
@@ -308,7 +311,7 @@ const Start = () => {
                                   isDarkMode ? 'hover:bg-zinc-800 text-zinc-200' : 'hover:bg-slate-100 text-slate-700'
                                 }`}
                               >
-                                <i className="ri-map-pin-2-fill text-[#06C167] text-xs shrink-0"></i>
+                                <i className="ri-map-pin-2-fill text-amber-500 text-xs shrink-0"></i>
                                 <span className="truncate">{loc}</span>
                               </button>
                             ))}
@@ -319,7 +322,7 @@ const Start = () => {
                     {/* Date/Time & Upfront Guarantee */}
                     <div className="flex items-center justify-between pt-1">
                       <div className="relative inline-flex items-center">
-                        <div className="pointer-events-none absolute left-2.5 text-[#06C167] font-bold text-xs">
+                        <div className="pointer-events-none absolute left-2.5 text-amber-500 font-bold text-xs">
                           <i className="ri-time-line"></i>
                         </div>
                         <select
@@ -340,24 +343,22 @@ const Start = () => {
                       </div>
 
                       <span className="text-xs flex items-center space-x-1 font-semibold">
-                        <i className="ri-shield-check-fill text-[#06C167] text-sm"></i>
+                        <i className="ri-shield-check-fill text-amber-500 text-sm"></i>
                         <span className={isDarkMode ? 'text-zinc-300' : 'text-slate-700'}>Guaranteed Fare</span>
                       </span>
                     </div>
 
-                    {/* See Prices Button */}
+                    {/* See Prices Button with Micro-Animations */}
                     <button
                       type="submit"
-                      className={`w-full py-3 rounded-xl font-extrabold text-sm sm:text-base transition-all mt-3 flex items-center justify-center space-x-2 shadow-md hover:shadow-lg active:scale-[0.98] ${
-                        isDarkMode 
-                          ? 'bg-white text-black hover:bg-zinc-100 shadow-white/10' 
-                          : 'bg-[#0F172A] text-white hover:bg-[#1E293B] shadow-slate-900/15'
-                      }`}
+                      className="group btn-shimmer w-full py-3.5 rounded-xl font-black text-sm sm:text-base transition-all duration-300 mt-3 flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.98] bg-amber-400 hover:bg-amber-300 text-black shadow-amber-400/20 cursor-pointer"
                     >
-                      <span>See prices</span>
-                      <i className="ri-arrow-right-line text-lg"></i>
+                      <span>See Prices & Cars</span>
+                      <i className="ri-arrow-right-line text-lg font-bold group-hover:translate-x-1.5 transition-transform duration-200"></i>
                     </button>
                   </form>
+
+
                 ) : (
                   /* Calculated Fare Result Breakdown Panel */
                   <div className="space-y-3.5 animate-in fade-in duration-300 mb-4">
@@ -372,7 +373,7 @@ const Start = () => {
                         <span className="w-2 h-2 rounded-xs bg-[#0F172A] dark:bg-white shrink-0" />
                         <span className="font-bold truncate max-w-[95px] sm:max-w-[125px]">{destination}</span>
                       </div>
-                      <span className="text-[11px] font-extrabold text-[#06C167] shrink-0">~14.2 km · 28m</span>
+                      <span className="text-[11px] font-extrabold text-amber-500 shrink-0">~14.2 km · 28m</span>
                     </div>
 
                     {/* 2x2 Grid of Vehicle Options */}
@@ -388,13 +389,13 @@ const Start = () => {
                           }`}
                         >
                           <div className="flex items-center space-x-2 truncate">
-                            <i className={`${v.icon} text-lg ${selectedVehicle === v.id ? 'text-[#06C167]' : 'text-slate-400'}`}></i>
+                            <i className={`${v.icon} text-lg ${selectedVehicle === v.id ? 'text-amber-500' : 'text-slate-400'}`}></i>
                             <div className="truncate">
                               <div className="font-bold text-xs truncate">{v.name}</div>
                               <div className="text-[10px] text-slate-400">{v.time}</div>
                             </div>
                           </div>
-                          <span className="text-xs font-black text-[#06C167] ml-1 shrink-0">{v.price}</span>
+                          <span className="text-xs font-black text-amber-500 ml-1 shrink-0">{v.price}</span>
                         </div>
                       ))}
                     </div>
@@ -431,16 +432,25 @@ const Start = () => {
                   isDarkMode ? 'border-zinc-800 text-zinc-400' : 'border-slate-200 text-slate-500'
                 }`}>
                   <span>Already registered?</span>
-                  <Link to="/users/login" className={`font-bold underline ${
-                    isDarkMode ? 'text-white hover:text-zinc-200' : 'text-[#0F172A] hover:text-slate-700'
-                  }`}>
-                    Sign in to book →
-                  </Link>
+                  <div className="flex items-center space-x-3">
+                    <button
+                      type="button"
+                      onClick={() => setIsCatStoryOpen(true)}
+                      className="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-500 font-bold text-[11px] hover:bg-amber-500/25 transition-all btn-interactive cursor-pointer flex items-center space-x-1"
+                    >
+                      <span>🐱 Watch Kitty's Cab Story</span>
+                    </button>
+                    <Link to="/users/login" className={`font-bold underline ${
+                      isDarkMode ? 'text-white hover:text-zinc-200' : 'text-[#0F172A] hover:text-slate-700'
+                    }`}>
+                      Sign in →
+                    </Link>
+                  </div>
                 </div>
               </div>
             ) : (
               <div>
-                <span className="text-xs font-bold text-[#06C167] uppercase tracking-widest block mb-2">Captain Partner</span>
+                <span className="text-xs font-bold text-amber-500 uppercase tracking-widest block mb-2">Captain Partner</span>
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight mb-3 leading-tight">
                   Drive & earn on your schedule
                 </h1>
@@ -476,31 +486,9 @@ const Start = () => {
             )}
           </div>
 
-          {/* Right Column Image Showcase */}
+          {/* Right Column Video Animation Showcase */}
           <div className="flex-1 w-full h-full min-h-[420px] flex flex-col justify-center">
-            <div className={`relative w-full h-[58dvh] rounded-3xl overflow-hidden border shadow-xl ${
-              isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-[0_20px_50px_rgba(15,23,42,0.08)]'
-            }`}>
-              <img
-                src="/images/kubik.webp"
-                alt="Kubik Premium Mobility"
-                className="w-full h-full object-cover opacity-95 hover:scale-105 transition-transform duration-700"
-                onError={(e) => {
-                  e.target.style.display = 'none';
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-8 md:p-12 text-white">
-                <div className="flex items-center space-x-3 mb-3">
-                  <span className="px-3.5 py-1 rounded-full bg-[#06C167]/25 border border-[#06C167]/40 text-[#06C167] text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-                    ⚡ Live GPS Precision
-                  </span>
-                  <span className="text-xs text-zinc-200 font-medium">Over 50,000+ City Rides</span>
-                </div>
-                <h3 className="text-3xl sm:text-4xl font-extrabold leading-tight max-w-xl text-white">
-                  Redefining urban transit with speed & safety.
-                </h3>
-              </div>
-            </div>
+            <VoidHeroVideo isDarkMode={isDarkMode} />
           </div>
         </div>
       </section>
@@ -511,7 +499,7 @@ const Start = () => {
       }`}>
         <div className="mb-14 text-center md:text-left flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <span className="text-xs font-bold text-[#06C167] uppercase tracking-widest block mb-2">Ride Fleet</span>
+            <span className="text-xs font-bold text-amber-500 uppercase tracking-widest block mb-2">Ride Fleet</span>
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight">
               A ride for every journey
             </h2>
@@ -562,7 +550,7 @@ const Start = () => {
                 isDarkMode ? 'border-zinc-800' : 'border-slate-200'
               }`}>
                 <span className={isDarkMode ? 'text-zinc-400' : 'text-slate-500'}>{v.time}</span>
-                <span className="text-xl font-extrabold text-[#06C167]">{v.price} est.</span>
+                <span className="text-xl font-extrabold text-amber-500">{v.price} est.</span>
               </div>
             </div>
           ))}
@@ -575,7 +563,7 @@ const Start = () => {
       }`}>
         <div className="w-full max-w-full flex flex-col md:flex-row items-center justify-between gap-12">
           <div className="flex-1 max-w-2xl">
-            <span className="text-xs font-bold text-[#06C167] uppercase tracking-widest mb-3 block">Captain Opportunity</span>
+            <span className="text-xs font-bold text-amber-500 uppercase tracking-widest mb-3 block">Captain Opportunity</span>
             <h2 className="text-3xl sm:text-6xl font-black tracking-tight mb-6 leading-tight">
               Drive when you want, make what you need
             </h2>
@@ -613,22 +601,22 @@ const Start = () => {
               : 'bg-white border-slate-200 text-[#0F172A] shadow-[0_20px_50px_rgba(15,23,42,0.06)]'
           }`}>
             <h3 className="text-2xl font-bold mb-6 flex items-center space-x-3">
-              <i className="ri-money-rupee-circle-fill text-[#06C167] text-3xl"></i>
+              <i className="ri-money-rupee-circle-fill text-amber-500 text-3xl"></i>
               <span>Driver Earnings Guarantee</span>
             </h3>
             <ul className={`space-y-5 text-base ${
               isDarkMode ? 'text-zinc-400' : 'text-slate-600'
             }`}>
               <li className="flex items-start space-x-3">
-                <i className="ri-check-line text-[#06C167] font-extrabold text-xl"></i>
+                <i className="ri-check-line text-amber-500 font-extrabold text-xl"></i>
                 <span><strong className={isDarkMode ? 'text-white' : 'text-[#0F172A]'}>Instant Cashout:</strong> Direct bank transfers whenever you request.</span>
               </li>
               <li className="flex items-start space-x-3">
-                <i className="ri-check-line text-[#06C167] font-extrabold text-xl"></i>
+                <i className="ri-check-line text-amber-500 font-extrabold text-xl"></i>
                 <span><strong className={isDarkMode ? 'text-white' : 'text-[#0F172A]'}>Flexible Hours:</strong> Turn trip requests on or off freely.</span>
               </li>
               <li className="flex items-start space-x-3">
-                <i className="ri-check-line text-[#06C167] font-extrabold text-xl"></i>
+                <i className="ri-check-line text-amber-500 font-extrabold text-xl"></i>
                 <span><strong className={isDarkMode ? 'text-white' : 'text-[#0F172A]'}>Fair Commissions:</strong> Maximum driver earnings retained per trip.</span>
               </li>
             </ul>
@@ -641,7 +629,7 @@ const Start = () => {
         isDarkMode ? 'bg-[#000000]' : 'bg-[#F8FAFC]'
       }`}>
         <div className="mb-14">
-          <span className="text-xs font-bold text-[#06C167] uppercase tracking-widest mb-2 block">Safety First Standard</span>
+          <span className="text-xs font-bold text-amber-500 uppercase tracking-widest mb-2 block">Safety First Standard</span>
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-4">
             Your safety drives us
           </h2>
@@ -661,7 +649,7 @@ const Start = () => {
             <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl ${
               isDarkMode ? 'bg-zinc-900 border border-zinc-800' : 'bg-slate-100 border border-slate-200'
             }`}>
-              <i className="ri-shield-check-fill text-[#06C167]"></i>
+              <i className="ri-shield-check-fill text-amber-500"></i>
             </div>
             <h3 className="text-2xl font-bold">100% Background Checks</h3>
             <p className={`text-base leading-relaxed ${
@@ -679,7 +667,7 @@ const Start = () => {
             <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl ${
               isDarkMode ? 'bg-zinc-900 border border-zinc-800' : 'bg-slate-100 border border-slate-200'
             }`}>
-              <i className="ri-map-pin-user-fill text-[#06C167]"></i>
+              <i className="ri-map-pin-user-fill text-amber-500"></i>
             </div>
             <h3 className="text-2xl font-bold">Live GPS Trip Sharing</h3>
             <p className={`text-base leading-relaxed ${
@@ -697,7 +685,7 @@ const Start = () => {
             <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl ${
               isDarkMode ? 'bg-zinc-900 border border-zinc-800' : 'bg-slate-100 border border-slate-200'
             }`}>
-              <i className="ri-customer-service-2-fill text-[#06C167]"></i>
+              <i className="ri-customer-service-2-fill text-amber-500"></i>
             </div>
             <h3 className="text-2xl font-bold">24/7 Safety Support</h3>
             <p className={`text-base leading-relaxed ${
@@ -709,7 +697,7 @@ const Start = () => {
         </div>
       </section>
 
-      {/* Footer */}
+      <CatCabStoryModal isOpen={isCatStoryOpen} onClose={() => setIsCatStoryOpen(false)} />
       <Footer />
     </div>
   );

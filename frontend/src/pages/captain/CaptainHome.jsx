@@ -138,17 +138,17 @@ const CaptainHome = () => {
       <SidebarHeader userType="captain" />
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col h-full relative">
+      <div className="flex-1 flex flex-col h-full relative overflow-hidden">
         {/* Live Map Section */}
-        <div className="h-[80%] 4k:h-[90%] bg-gray-200 dark:bg-gray-800">
+        <div className="w-full h-full bg-gray-200 dark:bg-gray-900">
           <LiveTracking
             coordinates={coordinates}
             userType="captain"
           />
         </div>
 
-        {/* Captain Info */}
-        <div className="w-full h-[27%] xl:h-[27%] 4k:h-[15%] rounded-t-3xl overflow-hidden absolute bottom-0  bg-white dark:bg-gray-800 shadow-inner">
+        {/* Captain Details Bottom Floating Drawer */}
+        <div className="w-full absolute bottom-0 left-0 right-0 z-20 rounded-t-3xl overflow-hidden border-t border-slate-200/80 dark:border-zinc-800/80 bg-white/95 dark:bg-[#0d0d12]/95 backdrop-blur-2xl shadow-2xl transition-all">
           <CaptainDetails captain={captain} />
         </div>
       </div>

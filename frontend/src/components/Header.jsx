@@ -24,15 +24,11 @@ const Header = ({ activePage = '' }) => {
         {/* Logo & Main Nav */}
         <div className="flex items-center space-x-8 lg:space-x-12">
           <Link to="/" className="flex items-center space-x-3 group">
-            <div className={`p-1.5 rounded-xl border transition-all ${
-              isDarkMode 
-                ? 'bg-zinc-900 border-zinc-800' 
-                : 'bg-[#0F172A] text-white border-[#0F172A] shadow-md'
-            }`}>
-              <KubikLogoIcon size={32} />
+            <div className="p-2 rounded-xl bg-amber-400 text-black font-extrabold shadow-sm">
+              <KubikLogoIcon size={24} />
             </div>
             <span className={`text-2xl font-black tracking-tight font-sans ${
-              isDarkMode ? 'text-white' : 'text-[#0F172A]'
+              isDarkMode ? 'text-white' : 'text-zinc-900'
             }`}>Kubik</span>
           </Link>
 
@@ -48,8 +44,8 @@ const Header = ({ activePage = '' }) => {
                     to={item.path}
                     className={`flex items-center space-x-1.5 transition-colors ${
                       isActive 
-                        ? 'text-emerald-500 font-extrabold' 
-                        : 'text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 font-bold'
+                        ? 'text-amber-400 font-extrabold' 
+                        : 'text-amber-500 dark:text-amber-400 hover:text-amber-500 font-bold'
                     }`}
                   >
                     <i className="ri-code-s-slash-line text-base"></i>
@@ -63,8 +59,8 @@ const Header = ({ activePage = '' }) => {
                   to={item.path}
                   className={`transition-colors ${
                     isActive
-                      ? (isDarkMode ? 'text-white font-extrabold' : 'text-[#0F172A] font-extrabold')
-                      : 'hover:text-emerald-600 dark:hover:text-emerald-400'
+                      ? (isDarkMode ? 'text-amber-400 font-extrabold' : 'text-amber-600 font-extrabold')
+                      : 'hover:text-amber-500'
                   }`}
                 >
                   {item.label}
@@ -82,24 +78,20 @@ const Header = ({ activePage = '' }) => {
 
           <Link
             to="/users/login"
-            className={`px-5 py-2.5 rounded-full transition-all border font-semibold ${
+            className={`px-5 py-2.5 rounded-full transition-all border font-bold ${
               isDarkMode 
-                ? 'hover:bg-zinc-800 text-zinc-200 border-transparent' 
-                : 'hover:bg-slate-100 text-slate-800 border-slate-200 bg-white shadow-xs'
+                ? 'hover:bg-zinc-800 text-zinc-200 border-zinc-700' 
+                : 'hover:bg-slate-100 text-slate-800 border-slate-300 bg-white shadow-xs'
             }`}
           >
-            Log in
+            Log In
           </Link>
 
           <Link
-            to="/users/signup"
-            className={`px-6 py-2.5 rounded-full font-bold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-md ${
-              isDarkMode 
-                ? 'bg-white text-black hover:bg-zinc-200' 
-                : 'bg-[#0F172A] text-white hover:bg-slate-800 shadow-slate-900/10'
-            }`}
+            to="/users/register"
+            className="px-6 py-2.5 rounded-full font-extrabold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-md bg-amber-400 hover:bg-amber-300 text-black"
           >
-            Sign up
+            Sign Up & Ride
           </Link>
         </div>
       </div>
@@ -108,3 +100,4 @@ const Header = ({ activePage = '' }) => {
 };
 
 export default Header;
+

@@ -69,17 +69,17 @@ const ConfirmRide = ({ setVehicleFound, setConfirmRidePanel, setPanelOpen }) => 
               setPickup("");
               setDestination("");
             }}
-            className="flex-1 py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-all border border-zinc-700/60 active:scale-95 cursor-pointer"
+            className="flex-1 py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-all border border-zinc-200 dark:border-zinc-700/60 active:scale-95 cursor-pointer btn-interactive"
           >
             Cancel
           </button>
 
           <button
             onClick={handleRideConfirmation}
-            className="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm text-white bg-gradient-to-r from-[#06C167] via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all active:scale-95 cursor-pointer flex items-center justify-center space-x-2"
+            className="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm text-black bg-amber-500 hover:bg-amber-400 shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 transition-all active:scale-95 cursor-pointer flex items-center justify-center space-x-2 btn-shimmer btn-interactive btn-icon-slide"
           >
             <span>Confirm & Dispatch</span>
-            <i className="ri-arrow-right-line text-base"></i>
+            <i className="ri-arrow-right-line text-base btn-icon-target"></i>
           </button>
         </div>
       </div>

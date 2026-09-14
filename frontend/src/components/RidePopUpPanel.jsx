@@ -78,15 +78,15 @@ const RidePopUpPanel = ({
             setRidePopUpPanel(false);
             confirmRide();
           }}
-          className="flex-1 py-3 px-3 xl:px-6 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800 rounded-xl text-white font-semibold transition-colors flex items-center justify-center gap-2"
+          className="flex-1 py-3 px-3 xl:px-6 bg-amber-500 hover:bg-amber-400 rounded-xl text-black font-extrabold transition-all flex items-center justify-center gap-2 btn-shimmer btn-interactive btn-icon-slide shadow-lg shadow-amber-500/20 cursor-pointer"
           style={{ fontSize: "clamp(1rem, 3.5vw, 1.125rem)" }}
         >
-          <i className="ri-check-line"></i>
+          <i className="ri-check-line btn-icon-target"></i>
           Accept Ride
         </button>
         <button
           onClick={() => setRidePopUpPanel(false)}
-          className="flex-1 py-3 px-3 xl:px-6 xl:mb-0 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl text-gray-800 dark:text-white font-semibold transition-colors flex items-center justify-center gap-2"
+          className="flex-1 py-3 px-3 xl:px-6 xl:mb-0 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl text-gray-800 dark:text-white font-semibold transition-all flex items-center justify-center gap-2 btn-interactive cursor-pointer"
           style={{ fontSize: "clamp(1rem, 3.5vw, 1.125rem)" }}
         >
           <i className="ri-close-line"></i>

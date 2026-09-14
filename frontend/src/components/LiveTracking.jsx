@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { MapLoader } from "./Loader";
+import { useTheme } from "../context/ThemeContext";
 
 import {
   GoogleMap,
@@ -17,8 +18,74 @@ const containerStyle = {
 
 const libraries = ["marker", "places"];
 
+// Clean Minimal Light Mode JSON style - hides POIs, transit, clutter, shows clean roads + user location
+const lightMapStyle = [
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative.neighborhood", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative.land_parcel", stylers: [{ visibility: "off" }] },
+  { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+  { featureType: "landscape", elementType: "geometry", stylers: [{ color: "#f8fafc" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#cbd5e1" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
+  { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#e2e8f0" }] },
+];
+
+// Ultra-sleek Dark Mode JSON styling for Google Maps (hides POIs, transit & clutter)
+const darkMapStyle = [
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative.neighborhood", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative.land_parcel", stylers: [{ visibility: "off" }] },
+  { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+  { elementType: "geometry", stylers: [{ color: "#121620" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#121620" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#8a9ab0" }] },
+  {
+    featureType: "administrative.locality",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#d1d5db" }],
+  },
+  {
+    featureType: "road",
+    elementType: "geometry",
+    stylers: [{ color: "#222a3a" }],
+  },
+  {
+    featureType: "road",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#18202e" }],
+  },
+  {
+    featureType: "road",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#9ca3af" }],
+  },
+  {
+    featureType: "road.highway",
+    elementType: "geometry",
+    stylers: [{ color: "#2b364a" }],
+  },
+  {
+    featureType: "road.highway",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#161d2a" }],
+  },
+  {
+    featureType: "water",
+    elementType: "geometry",
+    stylers: [{ color: "#080c14" }],
+  },
+  {
+    featureType: "water",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#3b485e" }],
+  },
+];
+
 const MyMap = (props) => {
   const { pickup: pickup_1, destination: destination_1, coordinates, userType } = props;
+  const { isDarkMode } = useTheme();
 
   const [pickupCoords, setPickupCoords] = useState(null);
   const [destinationCoords, setDestinationCoords] = useState(null);
@@ -35,6 +102,15 @@ const MyMap = (props) => {
     libraries,
     mapIds: [import.meta.env.VITE_MAP_ID],
   });
+
+  // Dynamically update Google Maps style when theme toggles
+  useEffect(() => {
+    if (mapRef.current) {
+      mapRef.current.setOptions({
+        styles: isDarkMode ? darkMapStyle : lightMapStyle,
+      });
+    }
+  }, [isDarkMode]);
 
   // Convert address to coordinates
   useEffect(() => {
@@ -138,15 +214,27 @@ const MyMap = (props) => {
 const getMarkerHTML = (type, titleText) => {
   if (type === "user") {
     return `
-      <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: translateY(-10px);">
-        <div style="position: absolute; width: 44px; height: 44px; border-radius: 50%; background: rgba(6, 193, 103, 0.35); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; top: 18px; pointer-events: none;"></div>
-        <div style="background: rgba(11, 15, 23, 0.92); border: 1.5px solid #06C167; color: #FFFFFF; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(12px); white-space: nowrap; margin-bottom: 5px; font-family: system-ui, sans-serif;">
-          ${titleText || "YOU ARE HERE"}
+      <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: translateY(-16px); filter: drop-shadow(0 12px 24px rgba(0,0,0,0.6));">
+        <!-- Dual Glowing Pulsing Radar Rings -->
+        <div style="position: absolute; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle, rgba(245, 158, 11, 0.4) 0%, rgba(245, 158, 11, 0) 75%); border: 1.5px solid rgba(245, 158, 11, 0.6); animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; top: 22px; pointer-events: none;"></div>
+        <div style="position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(245, 158, 11, 0.25); animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; top: 33px; pointer-events: none;"></div>
+        
+        <!-- Glassmorphism Title Pill -->
+        <div style="background: rgba(9, 10, 12, 0.92); border: 1.5px solid #F59E0B; color: #FFFFFF; font-size: 10.5px; font-weight: 900; padding: 5px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 0 20px rgba(245, 158, 11, 0.4), 0 8px 24px rgba(0,0,0,0.6); backdrop-filter: blur(16px); white-space: nowrap; margin-bottom: 6px; font-family: system-ui, -apple-system, sans-serif; display: flex; align-items: center; gap: 6px;">
+          <span style="width: 7px; height: 7px; border-radius: 50%; background: #F59E0B; box-shadow: 0 0 10px #F59E0B; display: inline-block;"></span>
+          ${titleText || "YOUR LOCATION"}
         </div>
-        <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #06C167, #038044); border: 3px solid #FFFFFF; box-shadow: 0 10px 25px rgba(6, 193, 103, 0.6); display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 16px;">
-          <i class="ri-user-3-fill"></i>
+        
+        <!-- 3D Metallic Amber Marker Pin Body -->
+        <div style="width: 44px; height: 44px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: linear-gradient(135deg, #FFFBEB 0%, #F59E0B 45%, #D97706 100%); border: 3px solid #FFFFFF; box-shadow: 0 0 25px rgba(245, 158, 11, 0.8), 0 10px 25px rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center;">
+          <!-- Inner Icon unrotated -->
+          <div style="transform: rotate(45deg); color: #000000; font-size: 22px; display: flex; align-items: center; justify-content: center;">
+            <i class="ri-user-location-fill"></i>
+          </div>
         </div>
-        <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #038044; margin-top: -1px;"></div>
+        
+        <!-- Shadow dot on map base -->
+        <div style="width: 14px; height: 5px; border-radius: 50%; background: rgba(0, 0, 0, 0.5); filter: blur(2px); margin-top: 2px;"></div>
       </div>
     `;
   }
@@ -154,14 +242,14 @@ const getMarkerHTML = (type, titleText) => {
   if (type === "captain") {
     return `
       <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: translateY(-10px);">
-        <div style="position: absolute; width: 48px; height: 48px; border-radius: 50%; background: rgba(6, 193, 103, 0.3); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; top: 18px; pointer-events: none;"></div>
-        <div style="background: rgba(11, 15, 23, 0.92); border: 1.5px solid #06C167; color: #06C167; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(12px); white-space: nowrap; margin-bottom: 5px; font-family: system-ui, sans-serif;">
+        <div style="position: absolute; width: 48px; height: 48px; border-radius: 50%; background: rgba(245, 158, 11, 0.3); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; top: 18px; pointer-events: none;"></div>
+        <div style="background: rgba(9, 10, 12, 0.92); border: 1.5px solid #F59E0B; color: #F59E0B; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(12px); white-space: nowrap; margin-bottom: 5px; font-family: system-ui, sans-serif;">
           ${titleText || "CAPTAIN ON WAY"}
         </div>
-        <div style="width: 38px; height: 38px; border-radius: 12px; background: #0B0F17; border: 2.5px solid #06C167; box-shadow: 0 10px 25px rgba(6, 193, 103, 0.5); display: flex; align-items: center; justify-content: center; color: #06C167; font-size: 20px;">
+        <div style="width: 38px; height: 38px; border-radius: 12px; background: #090A0C; border: 2.5px solid #F59E0B; box-shadow: 0 10px 25px rgba(245, 158, 11, 0.5); display: flex; align-items: center; justify-content: center; color: #F59E0B; font-size: 20px;">
           <i class="ri-car-fill"></i>
         </div>
-        <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #0B0F17; margin-top: -1px;"></div>
+        <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #090A0C; margin-top: -1px;"></div>
       </div>
     `;
   }
@@ -169,10 +257,10 @@ const getMarkerHTML = (type, titleText) => {
   if (type === "pickup") {
     return `
       <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: translateY(-10px);">
-        <div style="background: rgba(11, 15, 23, 0.92); border: 1px solid rgba(6, 193, 103, 0.4); color: #06C167; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(12px); white-space: nowrap; margin-bottom: 5px; font-family: system-ui, sans-serif;">
+        <div style="background: rgba(9, 10, 12, 0.92); border: 1px solid rgba(245, 158, 11, 0.4); color: #F59E0B; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(12px); white-space: nowrap; margin-bottom: 5px; font-family: system-ui, sans-serif;">
           ${titleText || "PICKUP POINT"}
         </div>
-        <div style="width: 34px; height: 34px; border-radius: 10px; background: #000000; border: 2.5px solid #06C167; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; color: #06C167; font-size: 18px;">
+        <div style="width: 34px; height: 34px; border-radius: 10px; background: #000000; border: 2.5px solid #F59E0B; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; color: #F59E0B; font-size: 18px;">
           <i class="ri-map-pin-2-fill"></i>
         </div>
         <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #000000; margin-top: -1px;"></div>
@@ -198,6 +286,9 @@ const getMarkerHTML = (type, titleText) => {
   // Map load handler
   const handleMapLoad = (map) => {
     mapRef.current = map;
+    map.setOptions({
+      styles: isDarkMode ? darkMapStyle : lightMapStyle,
+    });
 
     if (!window.google?.maps?.marker) return;
 
@@ -306,26 +397,26 @@ const getMarkerHTML = (type, titleText) => {
     }
   }, [currentPosition, pickupCoords, destinationCoords, userType]);
 
-  if (!isLoaded) return <div className="h-full w-full relative bg-[#0B0F17] flex items-center justify-center"><MapLoader message="Loading Map API... "/></div>;
-  if (!currentPosition) return <div className="h-full w-full relative bg-[#0B0F17] flex items-center justify-center"><MapLoader message="Getting your location... "/></div>;
+  if (!isLoaded) return <div className="h-full w-full relative bg-[#090A0C] flex items-center justify-center"><MapLoader message="Loading Map API... "/></div>;
+  if (!currentPosition) return <div className="h-full w-full relative bg-[#090A0C] flex items-center justify-center"><MapLoader message="Getting your location... "/></div>;
 
   return (
-    <div style={containerStyle}>
+    <div style={containerStyle} className="relative w-full h-full">
       <GoogleMap
         mapContainerStyle={{ width: "100%", height: "100%" }}
         center={currentPosition}
         zoom={15}
         onLoad={handleMapLoad}
         options={{
-          mapId: import.meta.env.VITE_MAP_ID,
           disableDefaultUI: true,
+          styles: isDarkMode ? darkMapStyle : lightMapStyle,
         }}
       >
         {routePath && (
           <Polyline
             path={routePath}
             options={{
-              strokeColor: "#06C167",
+              strokeColor: "#F59E0B",
               strokeOpacity: 0.9,
               strokeWeight: 6,
             }}
@@ -335,7 +426,11 @@ const getMarkerHTML = (type, titleText) => {
 
       <button
         onClick={recenterMap}
-        className="w-12 h-12 absolute bottom-6 right-6 bg-[#0B0F17]/90 text-[#06C167] border border-[#06C167]/30 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl hover:scale-110 hover:bg-[#06C167] hover:text-black transition-all active:scale-95 cursor-pointer flex items-center justify-center z-20"
+        className={`w-12 h-12 absolute bottom-8 right-8 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl border transition-all active:scale-95 cursor-pointer flex items-center justify-center z-30 btn-interactive ${
+          isDarkMode
+            ? "bg-[#090A0C]/90 text-amber-400 border-amber-500/30 hover:scale-110 hover:bg-amber-400 hover:text-black"
+            : "bg-white/90 text-slate-800 border-slate-200 hover:scale-110 hover:bg-amber-400 hover:text-black"
+        }`}
         title="Recenter Map"
       >
         <i className="ri-focus-3-line text-2xl font-bold"></i>
@@ -345,3 +440,4 @@ const getMarkerHTML = (type, titleText) => {
 };
 
 export default MyMap;
+

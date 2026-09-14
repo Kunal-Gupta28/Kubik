@@ -63,9 +63,9 @@ const LocationSearchPanel = ({
                 onClick={() => handleSelect(element.label || element)}
                 role="button"
                 tabIndex="0"
-                className="flex items-center gap-3 p-3 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 hover:bg-zinc-800/80 transition-all cursor-pointer group active:scale-[0.98]"
+                className="flex items-center gap-3 p-3 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 hover:bg-zinc-800/80 transition-all cursor-pointer group active:scale-[0.98] btn-interactive"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#06C167]/15 border border-[#06C167]/30 flex items-center justify-center text-[#06C167] group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
                   <i className="ri-map-pin-2-fill text-lg"></i>
                 </div>
                 <h4 className="font-semibold text-sm text-zinc-100 group-hover:text-white line-clamp-1">
@@ -90,9 +90,9 @@ const LocationSearchPanel = ({
                 onClick={() => handleSelect(item)}
                 role="button"
                 tabIndex="0"
-                className="flex items-center gap-3 p-3 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 hover:bg-zinc-800/80 transition-all cursor-pointer group active:scale-[0.98]"
+                className="flex items-center gap-3 p-3 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 hover:bg-zinc-800/80 transition-all cursor-pointer group active:scale-[0.98] btn-interactive"
               >
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
                   <i className="ri-history-line text-lg"></i>
                 </div>
                 <h4 className="font-semibold text-sm text-zinc-100 group-hover:text-white line-clamp-1">

@@ -114,7 +114,7 @@ const RidePage = () => {
       {/* Hero Ride Booking */}
       <main className="max-w-6xl mx-auto px-6 md:px-12 py-12 w-full flex-1 flex flex-col justify-center">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 bg-emerald-500/10 text-[#06C167] border border-emerald-500/20">
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 bg-amber-500/15 text-amber-500 border border-amber-500/30">
             <span>⚡ Instant On-Demand Dispatch</span>
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4 leading-tight">
@@ -126,7 +126,7 @@ const RidePage = () => {
         </div>
 
         <div className={`max-w-xl mx-auto w-full border rounded-3xl p-8 shadow-2xl transition-colors ${
-          isDarkMode ? 'bg-[#121212] border-zinc-800 text-white' : 'bg-white border-slate-200 text-[#0F172A]'
+          isDarkMode ? 'bg-[#090A0C] border-zinc-800 text-white' : 'bg-white border-slate-200 text-[#0F172A]'
         }`}>
           {errorMsg && (
             <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm font-semibold flex items-center space-x-2">
@@ -140,9 +140,7 @@ const RidePage = () => {
               <div className="flex items-center space-x-3 relative">
                 <div className="flex-1 space-y-3">
                   <div className="relative">
-                    <div className={`absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 ${
-                      isDarkMode ? 'bg-white border-black' : 'bg-[#0F172A] border-white'
-                    }`} />
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-amber-400 border-black" />
                     <input
                       type="text"
                       placeholder="Enter pickup location"
@@ -154,16 +152,14 @@ const RidePage = () => {
                       }}
                       className={`w-full text-base font-medium py-3.5 pl-12 pr-9 rounded-2xl border focus:outline-none transition-all ${
                         isDarkMode 
-                          ? 'bg-[#1F1F1F] text-white border-zinc-800 focus:border-white' 
-                          : 'bg-[#F1F5F9] text-[#0F172A] border-slate-200 focus:border-[#0F172A]'
+                          ? 'bg-[#18181B] text-white border-zinc-800 focus:border-amber-400' 
+                          : 'bg-[#F1F5F9] text-[#0F172A] border-slate-200 focus:border-amber-500'
                       }`}
                     />
                   </div>
 
                   <div className="relative">
-                    <div className={`absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ${
-                      isDarkMode ? 'bg-white' : 'bg-[#0F172A]'
-                    }`} />
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-amber-500" />
                     <input
                       type="text"
                       placeholder="Where to?"
@@ -175,8 +171,8 @@ const RidePage = () => {
                       }}
                       className={`w-full text-base font-medium py-3.5 pl-12 pr-9 rounded-2xl border focus:outline-none transition-all ${
                         isDarkMode 
-                          ? 'bg-[#1F1F1F] text-white border-zinc-800 focus:border-white' 
-                          : 'bg-[#F1F5F9] text-[#0F172A] border-slate-200 focus:border-[#0F172A]'
+                          ? 'bg-[#18181B] text-white border-zinc-800 focus:border-amber-400' 
+                          : 'bg-[#F1F5F9] text-[#0F172A] border-slate-200 focus:border-amber-500'
                       }`}
                     />
                   </div>
@@ -185,8 +181,8 @@ const RidePage = () => {
                 <button
                   type="button"
                   onClick={swapLocations}
-                  className={`w-12 h-[104px] shrink-0 rounded-2xl border flex items-center justify-center transition-all ${
-                    isDarkMode ? 'bg-zinc-800 border-zinc-700 text-white' : 'bg-[#F1F5F9] border-slate-200 text-slate-700'
+                  className={`w-12 h-[104px] shrink-0 rounded-2xl border flex items-center justify-center transition-all btn-interactive ${
+                    isDarkMode ? 'bg-zinc-800 border-zinc-700 text-amber-400' : 'bg-[#F1F5F9] border-slate-200 text-amber-600'
                   }`}
                 >
                   <i className="ri-arrow-up-down-line text-lg font-bold"></i>
@@ -221,7 +217,7 @@ const RidePage = () => {
                             isDarkMode ? 'hover:bg-zinc-800 text-zinc-200' : 'hover:bg-slate-100 text-slate-700'
                           }`}
                         >
-                          <i className="ri-map-pin-2-fill text-[#06C167] text-base shrink-0"></i>
+                          <i className="ri-map-pin-2-fill text-amber-500 text-base shrink-0"></i>
                           <span className="truncate">{loc}</span>
                         </button>
                       ))}
@@ -231,12 +227,10 @@ const RidePage = () => {
 
               <button
                 type="submit"
-                className={`w-full py-4 rounded-2xl font-extrabold text-lg transition-all mt-4 flex items-center justify-center space-x-2.5 shadow-xl ${
-                  isDarkMode ? 'bg-white text-black hover:bg-zinc-100' : 'bg-[#0F172A] text-white hover:bg-slate-800'
-                }`}
+                className="w-full py-4 rounded-2xl font-extrabold text-lg transition-all mt-4 flex items-center justify-center space-x-2.5 bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/25 btn-shimmer btn-interactive btn-icon-slide cursor-pointer"
               >
                 <span>Calculate Fares</span>
-                <i className="ri-arrow-right-line text-xl"></i>
+                <i className="ri-arrow-right-line text-xl btn-icon-target"></i>
               </button>
             </form>
           ) : (
@@ -245,14 +239,14 @@ const RidePage = () => {
                 isDarkMode ? 'bg-[#181818] border-zinc-800' : 'bg-slate-50 border-slate-200'
               }`}>
                 <div className="text-sm font-semibold flex items-center space-x-2">
-                  <span className="w-3 h-3 rounded-full bg-emerald-500" />
+                  <span className="w-3 h-3 rounded-full bg-amber-500" />
                   <span className="truncate">From: {pickup}</span>
                 </div>
                 <div className="text-sm font-semibold flex items-center space-x-2">
-                  <span className="w-3 h-3 rounded-sm bg-[#0F172A] dark:bg-white" />
+                  <span className="w-3 h-3 rounded-sm bg-black dark:bg-white" />
                   <span className="truncate">To: {destination}</span>
                 </div>
-                <div className="text-xs font-bold text-[#06C167] pt-1">Distance: ~14.2 km (28 mins)</div>
+                <div className="text-xs font-bold text-amber-500 pt-1">Distance: ~14.2 km (28 mins)</div>
               </div>
 
               <div className="space-y-3">
@@ -263,13 +257,13 @@ const RidePage = () => {
                     onClick={() => setSelectedVehicle(v.id)}
                     className={`p-3.5 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
                       selectedVehicle === v.id
-                        ? (isDarkMode ? 'bg-zinc-800 border-white' : 'bg-white border-[#0F172A] ring-2 ring-[#0F172A]')
-                        : (isDarkMode ? 'bg-[#1F1F1F] border-zinc-800' : 'bg-slate-100 border-slate-200')
+                        ? (isDarkMode ? 'bg-zinc-800 border-amber-400' : 'bg-amber-50/50 border-amber-500 ring-2 ring-amber-500')
+                        : (isDarkMode ? 'bg-[#18181B] border-zinc-800' : 'bg-slate-100 border-slate-200')
                     }`}
                   >
                     <div className="flex items-center space-x-3">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${
-                        isDarkMode ? 'bg-zinc-900 text-white' : 'bg-slate-200 text-[#0F172A]'
+                        isDarkMode ? 'bg-zinc-900 text-amber-400' : 'bg-amber-100 text-amber-600'
                       }`}>
                         <i className={v.icon}></i>
                       </div>
@@ -278,7 +272,7 @@ const RidePage = () => {
                         <div className="text-xs text-slate-400">{v.time}</div>
                       </div>
                     </div>
-                    <span className="text-lg font-extrabold text-[#06C167]">{v.price}</span>
+                    <span className="text-lg font-extrabold text-amber-500">{v.price}</span>
                   </div>
                 ))}
               </div>
@@ -287,20 +281,17 @@ const RidePage = () => {
                 <button
                   type="button"
                   onClick={() => setIsCalculated(false)}
-                  className={`px-4 py-3.5 rounded-2xl font-bold text-sm border ${
-                    isDarkMode ? 'bg-zinc-800 border-zinc-700 text-zinc-300' : 'bg-slate-100 border-slate-200 text-slate-700'
-                  }`}
+                  className="px-5 py-3.5 rounded-2xl font-bold text-sm border bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-all border-zinc-200 dark:border-zinc-700/60 btn-interactive cursor-pointer"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={handleBookNow}
-                  className={`flex-1 py-3.5 rounded-2xl font-extrabold text-base ${
-                    isDarkMode ? 'bg-white text-black' : 'bg-[#0F172A] text-white'
-                  }`}
+                  className="flex-1 py-3.5 rounded-2xl font-extrabold text-base bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/25 btn-shimmer btn-interactive btn-icon-slide cursor-pointer flex items-center justify-center space-x-2"
                 >
-                  Confirm & Book →
+                  <span>Confirm & Book</span>
+                  <i className="ri-arrow-right-line text-lg btn-icon-target"></i>
                 </button>
               </div>
             </div>

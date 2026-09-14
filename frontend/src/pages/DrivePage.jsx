@@ -39,7 +39,7 @@ const DrivePage = () => {
       {/* Drive Section */}
       <main className="max-w-6xl mx-auto px-6 md:px-12 py-16 w-full space-y-16">
         <div className="text-center max-w-2xl mx-auto">
-          <span className="text-xs font-bold text-[#06C167] uppercase tracking-widest block mb-2">Captain Partner Program</span>
+          <span className="text-xs font-bold text-amber-500 uppercase tracking-widest block mb-2">Captain Partner Program</span>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4">
             Drive & Earn with Kubik
           </h1>
@@ -50,16 +50,15 @@ const DrivePage = () => {
           <div className="flex items-center justify-center space-x-4 pt-8">
             <Link
               to="/captains/signup"
-              className={`px-8 py-4 rounded-2xl font-extrabold text-base transition-all ${
-                isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-[#0F172A] text-white hover:bg-slate-800'
-              }`}
+              className="px-8 py-4 rounded-2xl font-extrabold text-base bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/25 btn-shimmer btn-interactive btn-icon-slide cursor-pointer flex items-center space-x-2"
             >
-              Register as Captain →
+              <span>Register as Captain</span>
+              <i className="ri-arrow-right-line text-lg btn-icon-target"></i>
             </Link>
             <Link
               to="/captains/login"
-              className={`px-8 py-4 rounded-2xl font-bold text-base border ${
-                isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-200' : 'bg-white border-slate-200 text-slate-800'
+              className={`px-8 py-4 rounded-2xl font-bold text-base border transition-all btn-interactive ${
+                isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-200 hover:bg-zinc-800' : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-100'
               }`}
             >
               Captain Login
@@ -72,10 +71,10 @@ const DrivePage = () => {
             <div
               key={idx}
               className={`p-8 rounded-3xl border transition-all ${
-                isDarkMode ? 'bg-[#121212] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'
+                isDarkMode ? 'bg-[#090A0C] border-zinc-800/80 hover:border-amber-500/30' : 'bg-white border-slate-200 shadow-sm hover:shadow-md'
               }`}
             >
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-[#06C167] flex items-center justify-center text-2xl mb-6 border border-emerald-500/20">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-2xl mb-6 border border-amber-500/30">
                 <i className={benefit.icon}></i>
               </div>
               <h3 className="text-2xl font-bold mb-2">{benefit.title}</h3>

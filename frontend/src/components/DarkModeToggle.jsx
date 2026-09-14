@@ -17,29 +17,35 @@ const DarkModeToggle = () => {
   return (
     <button
       onClick={toggleTheme}
-      className={`relative inline-flex h-9 w-[70px] items-center rounded-full p-1 transition-all duration-300 focus:outline-none cursor-pointer group shadow-sm hover:scale-[1.03] active:scale-[0.97] ${
+      className={`group relative inline-flex h-9 w-[68px] items-center rounded-full p-1 transition-all duration-300 ease-out outline-none cursor-pointer select-none active:scale-95 shadow-sm ${
         isDarkMode
-          ? 'bg-[#18181B] border border-zinc-700/80 text-zinc-400 shadow-inner'
-          : 'bg-[#E2E8F0] border border-slate-300/90 text-slate-500 shadow-inner'
+          ? 'bg-[#141417] border border-zinc-800 text-zinc-400 shadow-inner hover:border-zinc-700'
+          : 'bg-amber-100/90 border border-amber-300/80 text-amber-700 shadow-inner hover:bg-amber-100'
       }`}
-      aria-label="Toggle dark mode"
+      aria-label="Toggle theme"
       title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
     >
-      {/* Background Icons Container */}
-      <div className="absolute inset-0 flex items-center justify-between px-2.5 pointer-events-none text-sm">
-        <i className={`ri-sun-line transition-all duration-300 ${isDarkMode ? 'text-amber-500/40 opacity-50' : 'text-amber-500 font-bold opacity-100'}`} />
-        <i className={`ri-moon-line transition-all duration-300 ${isDarkMode ? 'text-indigo-400 font-bold opacity-100' : 'text-indigo-400/40 opacity-50'}`} />
+      {/* Background Icons Overlay */}
+      <div className="absolute inset-0 flex items-center justify-between px-2.5 pointer-events-none text-xs font-bold">
+        <i className={`ri-sun-fill transition-all duration-300 ${
+          isDarkMode ? 'text-zinc-600 opacity-40 scale-75' : 'text-amber-500 opacity-0 scale-50'
+        }`} />
+        <i className={`ri-moon-fill transition-all duration-300 ${
+          isDarkMode ? 'text-amber-400 opacity-0 scale-50' : 'text-zinc-400 opacity-40 scale-75'
+        }`} />
       </div>
 
-      {/* Sliding Knob Handle */}
+      {/* Sliding Spring Knob */}
       <div
-        className={`relative z-10 flex h-7 w-7 transform items-center justify-center rounded-full transition-transform duration-300 cubic-bezier(0.34, 1.56, 0.64, 1) shadow-md ${
+        className={`relative z-10 flex h-7 w-7 transform items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           isDarkMode
-            ? 'translate-x-[34px] bg-[#09090B] border border-indigo-500/40 text-indigo-400 shadow-[0_0_12px_rgba(129,140,248,0.25)]'
-            : 'translate-x-0 bg-white text-amber-500 shadow-[0_2px_8px_rgba(245,158,11,0.25)]'
+            ? 'translate-x-[30px] bg-zinc-900 border border-amber-400/40 text-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.25)] group-hover:border-amber-400'
+            : 'translate-x-0 bg-amber-400 text-black shadow-md shadow-amber-400/30 group-hover:bg-amber-300'
         }`}
       >
-        <i className={`text-sm ${isDarkMode ? 'ri-moon-fill text-indigo-400' : 'ri-sun-fill text-amber-500'}`} />
+        <i className={`text-sm font-bold transition-transform duration-300 ${
+          isDarkMode ? 'ri-moon-clear-fill text-amber-400 rotate-0' : 'ri-sun-line text-black rotate-90'
+        }`} />
       </div>
     </button>
   );
