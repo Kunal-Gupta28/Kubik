@@ -43,18 +43,28 @@ export const RideContextProvider = ({ children }) => {
     setDestinationDetails(details);
   }, [destination]);
 
-    // When ride updates, update fare
+    // Synchronize ride data across user and captain roles seamlessly
     useEffect(() => {
-      if (isUserTypeIsCaptain) {
-        setPickup(ride?.pickup || "");   
-        setDestination(ride?.destination || ""); 
-        setDistance(ride?.distance || "");
-        setDuration(ride?.duration || "");
-        setFare(ride?.fare || "");
-      } else {
-        setFare(vehicleInfo?.fare || "");
+      if (ride) {
+        if (ride.pickup || ride.pickupPoint) {
+          setPickup(ride.pickup || ride.pickupPoint);
+        }
+        if (ride.destination) {
+          setDestination(ride.destination);
+        }
+        if (ride.distance) {
+          setDistance(ride.distance);
+        }
+        if (ride.duration) {
+          setDuration(ride.duration);
+        }
+        if (ride.fare) {
+          setFare(ride.fare);
+        }
+      } else if (vehicleInfo?.fare) {
+        setFare(vehicleInfo.fare);
       }
-    }, [vehicleInfo, ride, isUserTypeIsCaptain]);
+    }, [ride, vehicleInfo, isUserTypeIsCaptain]);
 
 
 

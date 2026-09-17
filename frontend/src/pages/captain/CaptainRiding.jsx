@@ -5,17 +5,27 @@ import SidebarHeader from "../../components/SidebarHeader";
 import axios from "axios";
 import gsap from "gsap";
 import { SocketContext } from "../../context/socketContext";
+import { useRideContext } from "../../context/RideContext";
 import { toast } from "react-hot-toast";
 
 const CaptainRiding = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { socket } = useContext(SocketContext);
+  const { ride: contextRide, setRide, distance } = useRideContext();
 
   const state = location.state || {};
-  const ride = state.ride || null;
+  const rideData = state.ride || contextRide || null;
+  const ride = rideData;
   const coordinates =
     state.coordinates || JSON.parse(localStorage.getItem("coordinates"));
+
+  // Sync ride in context
+  useEffect(() => {
+    if (state.ride) {
+      setRide(state.ride);
+    }
+  }, [state.ride, setRide]);
 
   const [finishRidePanel, setFinishRidePanel] = useState(false);
   const finishRideRef = useRef(null);
@@ -79,46 +89,59 @@ const CaptainRiding = () => {
 
   return (
     <main className="h-[100dvh] w-full flex flex-col overflow-hidden bg-slate-50 dark:bg-[#050507] text-slate-900 dark:text-white relative">
-      {/* Header */}
-      <SidebarHeader userType="captain" />
+      {/* Top Floating Glass Header */}
+      <div className="fixed top-4 left-4 sm:left-6 z-50 flex items-center space-x-3">
+        <div className="px-4 py-2 rounded-2xl bg-amber-400 text-black font-black text-lg shadow-lg shadow-amber-400/20 flex items-center space-x-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-black animate-pulse" />
+          <span>Kubik</span>
+        </div>
+        <div className="px-3.5 py-1.5 rounded-2xl bg-white/90 dark:bg-[#111116]/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-zinc-200 text-xs font-bold shadow-md">
+          Captain Navigation Mode
+        </div>
+      </div>
 
       {/* Map Section */}
       <section className="flex-1 w-full h-full relative">
-        <LiveTracking coordinates={coordinates} />
+        <LiveTracking 
+          userType="captain"
+          coordinates={coordinates}
+          pickup={ride?.pickup || ride?.pickupPoint}
+          destination={ride?.destination}
+        />
 
-        {/* Control Panel Drawer */}
-        <footer className="w-full absolute bottom-0 left-0 right-0 z-40 p-4 sm:p-6 bg-white/95 dark:bg-[#0d0d12]/95 backdrop-blur-2xl rounded-t-3xl border-t border-slate-200/80 dark:border-zinc-800/80 shadow-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
-          <div className="flex items-center space-x-3 text-xs font-semibold text-slate-700 dark:text-zinc-300">
-            <div className="p-2.5 rounded-2xl bg-[#06C167]/15 text-[#06C167] border border-[#06C167]/30">
-              <i className="ri-map-pin-2-fill text-lg"></i>
+        {/* Floating Control Panel Bar */}
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-lg lg:max-w-xl z-40 p-4 sm:p-5 bg-white/95 dark:bg-[#111116]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex items-center justify-between gap-4">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-lg">
+              <i className="ri-navigation-fill animate-pulse"></i>
             </div>
             <div>
-              <div className="text-xs text-slate-400 dark:text-zinc-400 font-medium">Distance to Destination</div>
-              <div className="text-base font-extrabold text-slate-900 dark:text-white">4.2 Km Remaining</div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">Distance to Destination</span>
+              <span className="text-sm font-bold text-slate-900 dark:text-white">{ride?.distance || distance ? `~${ride?.distance || distance}` : "4.2 Km"} Remaining</span>
             </div>
           </div>
 
           <button
             onClick={showFinishRide}
-            className="w-full sm:w-56 py-3.5 px-6 bg-[#06C167] hover:bg-[#05a85a] text-black font-extrabold text-sm rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center space-x-2 cursor-pointer"
+            className="py-3 px-5 bg-[#06C167] hover:bg-[#05a85a] text-black font-black text-xs sm:text-sm rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center space-x-2 cursor-pointer"
           >
-            <i className="ri-flag-checkered-fill text-lg"></i>
+            <i className="ri-flag-checkered-fill text-base"></i>
             <span>Complete Ride</span>
           </button>
-        </footer>
+        </div>
       </section>
 
       {/* Finish Ride Panel Overlay */}
       {finishRidePanel && (
         <section
           ref={finishRideRef}
-          className="w-full fixed bottom-0 left-0 right-0 z-50 p-6 sm:p-8 bg-white dark:bg-[#0d0d12] border-t border-slate-200 dark:border-zinc-800 rounded-t-3xl shadow-2xl translate-y-full transition-transform duration-500"
+          className="w-full fixed inset-x-0 bottom-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 z-50 p-6 sm:p-8 bg-white dark:bg-[#111116] border-t lg:border border-slate-200/80 dark:border-white/10 rounded-t-3xl lg:rounded-3xl shadow-2xl translate-y-full transition-transform duration-500 max-w-md mx-auto"
         >
-          <div className="max-w-md mx-auto text-center">
-            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-[#06C167] flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-13 h-13 mx-auto mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
               <i className="ri-checkbox-circle-fill text-3xl"></i>
             </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
               Confirm End of Ride
             </h2>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mb-6">
@@ -128,13 +151,13 @@ const CaptainRiding = () => {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={hideFinishRide}
-                className="py-3 px-4 rounded-xl border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+                className="py-3 px-4 rounded-xl border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300 font-semibold text-xs hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleFinishRide}
-                className="py-3 px-4 rounded-xl bg-[#06C167] hover:bg-[#05a85a] text-black font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all"
+                className="py-3 px-4 rounded-xl bg-[#06C167] hover:bg-[#05a85a] text-black font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.98] cursor-pointer"
               >
                 Confirm Drop-off
               </button>

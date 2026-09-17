@@ -52,7 +52,7 @@ const CaptainHome = () => {
       }
     };
 
-    const intervalId = setInterval(updateLocation, 100000000);
+    const intervalId = setInterval(updateLocation, 10000);
     updateLocation();
 
     socket.on("new-ride", (data) => {
@@ -99,24 +99,52 @@ const CaptainHome = () => {
     }
   };
 
-  // GSAP animations
+  // GSAP animations for popups with backdrop opacity and slide
   useGSAP(() => {
     if (ridePopUpPanelRef.current) {
-      gsap.to(ridePopUpPanelRef.current, {
-        y: ridePopUpPanel ? "2%" : "100%",
-        duration: 0.5,
-        ease: "power2.out",
-      });
+      if (ridePopUpPanel) {
+        gsap.set(ridePopUpPanelRef.current, { display: 'flex' });
+        gsap.to(ridePopUpPanelRef.current, {
+          y: "0%",
+          opacity: 1,
+          duration: 0.4,
+          ease: "power3.out",
+        });
+      } else {
+        gsap.to(ridePopUpPanelRef.current, {
+          y: "100%",
+          opacity: 0,
+          duration: 0.3,
+          ease: "power3.in",
+          onComplete: () => {
+            gsap.set(ridePopUpPanelRef.current, { display: 'none' });
+          }
+        });
+      }
     }
   }, [ridePopUpPanel]);
   
   useGSAP(() => {
     if (confirmRidePopUpPanelRef.current) {
-      gsap.to(confirmRidePopUpPanelRef.current, {
-        y: confirmRidePopUpPanel ? "0%" : "100%",
-        duration: 0.5,
-        ease: "power2.out",
-      });
+      if (confirmRidePopUpPanel) {
+        gsap.set(confirmRidePopUpPanelRef.current, { display: 'flex' });
+        gsap.to(confirmRidePopUpPanelRef.current, {
+          y: "0%",
+          opacity: 1,
+          duration: 0.4,
+          ease: "power3.out",
+        });
+      } else {
+        gsap.to(confirmRidePopUpPanelRef.current, {
+          y: "100%",
+          opacity: 0,
+          duration: 0.3,
+          ease: "power3.in",
+          onComplete: () => {
+            gsap.set(confirmRidePopUpPanelRef.current, { display: 'none' });
+          }
+        });
+      }
     }
   }, [confirmRidePopUpPanel]);
   
@@ -133,49 +161,52 @@ const CaptainHome = () => {
   
 
   return (
-    <div className="h-[100dvh] w-full max-w-full overflow-hidden flex flex-col bg-gray-100 dark:bg-gray-900 relative">
-      {/* Top Header inside Captain Panel */}
-      <SidebarHeader userType="captain" />
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col h-full relative overflow-hidden">
-        {/* Live Map Section */}
-        <div className="w-full h-full bg-gray-200 dark:bg-gray-900">
-          <LiveTracking
-            coordinates={coordinates}
-            userType="captain"
-          />
-        </div>
-
-        {/* Captain Details Bottom Floating Drawer */}
-        <div className="w-full absolute bottom-0 left-0 right-0 z-20 rounded-t-3xl overflow-hidden border-t border-slate-200/80 dark:border-zinc-800/80 bg-white/95 dark:bg-[#0d0d12]/95 backdrop-blur-2xl shadow-2xl transition-all">
+    <div className="h-[100dvh] w-full max-w-full overflow-hidden flex flex-col lg:flex-row bg-gray-100 dark:bg-gray-900 relative font-sans">
+      {/* Desktop Left Sidebar / Mobile Bottom Sheet Container */}
+      <div className="order-2 lg:order-1 w-full lg:w-[440px] xl:w-[480px] h-[45dvh] lg:h-full flex flex-col relative z-30 flex-shrink-0 lg:border-r border-slate-200/80 dark:border-zinc-800/80 bg-white/95 dark:bg-[#0d0d12]/95 backdrop-blur-2xl shadow-2xl overflow-hidden">
+        {/* Sidebar Header inside Left Panel */}
+        <SidebarHeader userType="captain" />
+        
+        {/* Scrollable Captain Details Body */}
+        <div className="flex-1 overflow-y-auto no-scrollbar">
           <CaptainDetails captain={captain} />
         </div>
       </div>
 
-      {/* Incoming Ride Panel */}
-      <div
-        ref={ridePopUpPanelRef}
-        className="fixed bottom-0 left-0 w-full z-30 bg-white dark:bg-gray-800 translate-y-full rounded-t-3xl shadow-xl transition-all duration-300"
-      >
-        <RidePopUpPanel
-          confirmRide={confirmRide}
-          setRidePopUpPanel={setRidePopUpPanel}
-          setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
+      {/* Live Map Section (Right side on Desktop) */}
+      <div className="order-1 lg:order-2 h-[65%] lg:h-full flex-1 w-full relative z-10">
+        <LiveTracking
+          coordinates={coordinates}
+          userType="captain"
         />
       </div>
 
-      {/* Confirm Ride Panel */}
+      {/* Incoming Ride Panel - Responsive Modal Container */}
+      <div
+        ref={ridePopUpPanelRef}
+        className="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 bg-black/60 dark:bg-black/80 backdrop-blur-md"
+      >
+        <div className="w-full max-w-md lg:max-w-xl max-h-[85dvh] overflow-y-auto no-scrollbar shadow-2xl">
+          <RidePopUpPanel
+            confirmRide={confirmRide}
+            setRidePopUpPanel={setRidePopUpPanel}
+            setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
+          />
+        </div>
+      </div>
+
+      {/* Confirm Ride Panel - Responsive Modal Container */}
       <div
         ref={confirmRidePopUpPanelRef}
-        className="h-[85%] xl:h-[77%] 4k:h-[36%] w-full fixed bottom-0 left-0 z-30 bg-white dark:bg-gray-800 translate-y-full rounded-t-3xl shadow-xl transition-all duration-300"
+        className="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 bg-black/60 dark:bg-black/80 backdrop-blur-md"
       >
-        <ConfirmRidePopUpPanel
-          setRidePopUpPanel={setRidePopUpPanel}
-          setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
-        />
+        <div className="w-full max-w-md lg:max-w-xl max-h-[85dvh] overflow-y-auto no-scrollbar shadow-2xl">
+          <ConfirmRidePopUpPanel
+            setRidePopUpPanel={setRidePopUpPanel}
+            setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
+          />
+        </div>
       </div>
-      
     </div>
   );
 };

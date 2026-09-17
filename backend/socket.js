@@ -35,6 +35,25 @@ function initializingSocket(server) {
           lng: lng,
         },
       });
+
+      socket.broadcast.emit("captain-location-updated", { captainId: userId, location: { ltd, lng } });
+    });
+
+    socket.on("update-location-user", async (data) => {
+      const { userId, ltd, lng } = data;
+
+      if (!userId || !ltd || !lng) {
+        return socket.emit("error", { message: "Invalid location data" });
+      }
+
+      await userModel.findByIdAndUpdate(userId, {
+        location: {
+          ltd: ltd,
+          lng: lng,
+        },
+      });
+
+      socket.broadcast.emit("user-location-updated", { userId, location: { ltd, lng } });
     });
 
     socket.on("disconnect", async () => {

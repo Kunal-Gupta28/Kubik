@@ -68,6 +68,36 @@ const CaptainLogin = () => {
     }
   };
 
+  const handleFillDemo = () => {
+    setEmail("demo.captain@kubik.com");
+    setPassword("password123");
+  };
+
+  const handleDemoLogin = async (e) => {
+    if (e) e.preventDefault();
+    setEmail("demo.captain@kubik.com");
+    setPassword("password123");
+    setLoading(true);
+
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_BASE_URL}/captains/login`,
+        { email: "demo.captain@kubik.com", password: "password123" }
+      );
+
+      if (response.status === 200) {
+        setCaptain(response.data.captain);
+        localStorage.setItem("token", response.data.token);
+        navigate("/captains/home");
+      }
+    } catch (error) {
+      console.error("Demo login failed:", error.response);
+      setErrors({ general: "Demo login failed. Please try again." });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className={`min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 font-sans transition-colors duration-300 relative overflow-x-hidden ${
       isDarkMode ? "bg-[#050507] text-zinc-100" : "bg-[#F8FAFC] text-zinc-900"
@@ -92,7 +122,7 @@ const CaptainLogin = () => {
       </div>
 
       {/* Left Hero */}
-      <AuthLeftHero />
+      <AuthLeftHero role="captain" onDemoLogin={handleDemoLogin} onFillDemo={handleFillDemo} />
 
       {/* Right Content Area */}
       <div className="w-full min-h-screen flex flex-col justify-center items-center p-4 sm:p-8 lg:p-12 relative z-10 overflow-y-auto">

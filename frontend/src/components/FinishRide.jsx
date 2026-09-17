@@ -23,36 +23,48 @@ const FinishRide = (props) => {
     }
   }
   return (
-    <div className="w-full max-w-full bg-white dark:bg-gray-900 text-black dark:text-white">
-      <div className="text-center">
-        <i
-          onClick={() => props.setFinishRidePanel(false)}
-          className="ri-arrow-down-wide-fill text-3xl text-gray-400 dark:text-gray-500"
-        ></i>
+    <div className="w-full bg-[#0d0d12]/95 text-white p-5 sm:p-6 rounded-t-3xl border-t border-zinc-800/90 backdrop-blur-2xl shadow-2xl space-y-4">
+      <div className="text-center cursor-pointer" onClick={() => props.setFinishRidePanel(false)}>
+        <i className="ri-arrow-down-wide-fill text-2xl text-zinc-500 hover:text-white transition-colors"></i>
       </div>
 
-      <h2 className="text-center text-2xl font-semibold pt-5">
-        Finish this Ride
-      </h2>
+      <div className="text-center space-y-1">
+        <h2 className="text-xl font-black text-white">
+          Complete Passenger Drop-off
+        </h2>
+        <p className="text-xs text-zinc-400 font-medium">Verify fare payment collection upon arrival</p>
+      </div>
 
-      {/* details */}
-      <div className="my-4 px-5">
-        <div className="flex justify-between items-center px-5 py-3 rounded-xl bg-gray-200 dark:bg-gray-800">
-          <div className="h-20 w-20 rounded-full bg-red-200 dark:bg-red-900">
-            <img src="" alt="" />
+      {/* Trip Fare Card */}
+      <div className="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 flex justify-between items-center">
+        <div className="flex items-center space-x-3">
+          <div className="w-11 h-11 rounded-2xl bg-[#06C167]/15 border border-[#06C167]/30 text-[#06C167] flex items-center justify-center">
+            <i className="ri-map-pin-2-fill text-xl"></i>
           </div>
-          <h3 className="text-2xl font-bold ms-4">2.2km</h3>
+          <div>
+            <h3 className="text-sm font-extrabold text-white">Destination Reached</h3>
+            <p className="text-xs text-zinc-400 font-medium">4.2 km total distance</p>
+          </div>
+        </div>
+
+        <div className="text-right">
+          <span className="text-xl font-black text-[#06C167] font-mono block">
+            ₹{ride?.fare || "180"}
+          </span>
+          <span className="text-[9px] font-extrabold uppercase text-zinc-400">Total Collectible</span>
         </div>
       </div>
 
-      <RideDetails />
+      <div className="rounded-2xl p-3 border border-zinc-800/80 bg-zinc-900/40">
+        <RideDetails userType="captain" />
+      </div>
 
-      {/* confirm button */}
+      {/* Confirm button */}
       <button
         onClick={endRide}
-        className="w-56 mx-auto block mt-6 py-3.5 bg-amber-500 hover:bg-amber-400 rounded-2xl text-black font-extrabold text-lg text-center transition-all shadow-lg shadow-amber-500/25 btn-shimmer btn-interactive cursor-pointer"
+        className="w-full py-3.5 bg-[#06C167] hover:bg-[#05a85a] rounded-2xl text-black font-extrabold text-sm text-center transition-all shadow-lg shadow-emerald-500/20 btn-shimmer btn-interactive cursor-pointer active:scale-95"
       >
-        Finish Ride
+        Finish Ride & Collect Payment
       </button>
     </div>
   );

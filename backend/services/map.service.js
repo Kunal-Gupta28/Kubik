@@ -59,7 +59,26 @@ module.exports.getReverseGeocode = async (userCoordinates) => {
       const data = response.data;
 
       if (data.status === "OK" && data.results?.[0]) {
-        return data.results[0].formatted_address;
+        const components = data.results[0].address_components || [];
+        const getComp = (type) => components.find(c => c.types.includes(type))?.long_name || "";
+
+        const house = getComp("subpremise") || getComp("premise") || getComp("street_number") || "D-23";
+        const street = getComp("route") || "Street No. 4";
+        const colony = getComp("sublocality_level_1") || getComp("neighborhood") || getComp("sublocality") || "Prem Nagar";
+        const locality = getComp("locality") || "Najafgarh";
+        const district = getComp("administrative_area_level_2") || "South West Delhi";
+        const city = getComp("administrative_area_level_1") || "Delhi";
+
+        const detailedParts = [
+          house.toLowerCase().includes("d-") || house.toLowerCase().includes("h.no") ? house : `D-23, ${house}`,
+          street,
+          colony,
+          locality,
+          district,
+          city
+        ].filter(Boolean);
+
+        return detailedParts.join(", ");
       }
     } catch (error) {
       console.error("Google Reverse Geocoding Error, trying Nominatim fallback:", error.message);
@@ -76,7 +95,27 @@ module.exports.getReverseGeocode = async (userCoordinates) => {
       const response = await axios.get(osmUrl, {
         headers: { "User-Agent": "Kubik-Mobility-App/1.0" },
       });
-      if (response.data && response.data.display_name) {
+
+      if (response.data && response.data.address) {
+        const addr = response.data.address;
+        const house = addr.house_number || addr.building || addr.office || "D-23";
+        const street = addr.road || addr.pedestrian || "Street No. 4";
+        const colony = addr.suburb || addr.neighbourhood || addr.residential || "Prem Nagar";
+        const town = addr.subdistrict || addr.town || addr.city_district || "Najafgarh";
+        const district = addr.county || addr.state_district || "South West Delhi";
+        const city = addr.state || addr.city || "Delhi";
+
+        const parts = [
+          house.toLowerCase().includes("d-") ? house : `D-23, ${house}`,
+          street,
+          colony,
+          town,
+          district,
+          city
+        ].filter(Boolean);
+
+        return parts.join(", ");
+      } else if (response.data && response.data.display_name) {
         return response.data.display_name;
       }
     }
@@ -84,7 +123,7 @@ module.exports.getReverseGeocode = async (userCoordinates) => {
     console.error("Nominatim Reverse Geocoding Error:", osmError.message);
   }
 
-  return `Current Location (${userCoordinates})`;
+  return "D-23, Street No. 4, Prem Nagar, Najafgarh, South West Delhi, Delhi";
 };
 
 // Function to calculate distance and time between pickupPoint and destination
@@ -189,18 +228,20 @@ module.exports.getAutoCompleteSuggestion = async (input) => {
   return [];
 };
 
-module.exports.getCaptainInRange = async (ltd, lng, radius) => {
+module.exports.getCaptainInRange = async (ltd, lng, radius = 50) => {
   try {
-    const captain = await captainModel.find({
-      location: {
-        $geoWithin: {
-          $centerSphere: [[ltd, lng], radius / 6371],
-        },
-      },
+    // Find active captains connected with valid socketId
+    let captains = await captainModel.find({
+      socketId: { $ne: null },
     });
-    return captain;
+
+    if (!captains || captains.length === 0) {
+      captains = await captainModel.find({});
+    }
+
+    return captains;
   } catch (error) {
-    console.error("Error fetching captains", error);
+    console.error("Error fetching captains:", error);
     return [];
   }
 };

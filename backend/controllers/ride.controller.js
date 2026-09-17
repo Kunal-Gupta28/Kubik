@@ -47,7 +47,7 @@ module.exports.createRide = async (req, res) => {
     const captainInRange = await mapService.getCaptainInRange(
       pickupPointCoordinates.latitude,
       pickupPointCoordinates.longitude,
-      2
+      50
     );
 
     ride.otp = "";
@@ -56,12 +56,13 @@ module.exports.createRide = async (req, res) => {
       .findOne({ _id: ride._id })
       .populate("user");
       
-    captainInRange.map((captain) => {
-
-      sendMessageToSocketId(captain.socketId, {
-        event: "new-ride",
-        data: rideWithUser,
-      });
+    captainInRange.forEach((captain) => {
+      if (captain.socketId) {
+        sendMessageToSocketId(captain.socketId, {
+          event: "new-ride",
+          data: rideWithUser,
+        });
+      }
     });
 
   } catch (error) {
@@ -140,5 +141,39 @@ module.exports.endRide = async (req, res) => {
     return res.status(200).json({ success: true, ride });
   } catch (error) {
     return res.status(500).json({ error: error.message || "Something went wrong" });
+  }
+};
+
+module.exports.getUserRideHistory = async (req, res) => {
+  try {
+    const rides = await rideModel
+      .find({ user: req.user._id })
+      .populate({
+        path: "captain",
+        select: "fullname vehicle image status",
+      })
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({ success: true, rides });
+  } catch (error) {
+    console.error("Error fetching user ride history:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+module.exports.getCaptainRideHistory = async (req, res) => {
+  try {
+    const rides = await rideModel
+      .find({ captain: req.captain._id })
+      .populate({
+        path: "user",
+        select: "fullname email image",
+      })
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({ success: true, rides });
+  } catch (error) {
+    console.error("Error fetching captain ride history:", error);
+    res.status(500).json({ success: false, message: error.message });
   }
 };

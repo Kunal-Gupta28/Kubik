@@ -64,143 +64,124 @@ const ConfirmRidePopUpPanel = ({
 
   return (
     <motion.div
-      initial={{ y: "100%" }}
-      animate={{ y: 0 }}
-      exit={{ y: "100%" }}
+      initial={{ y: "100%", opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      exit={{ y: "100%", opacity: 0 }}
       transition={{ type: "spring", damping: 25, stiffness: 120 }}
-      className="w-full h-full bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-t-3xl shadow-xl text-black dark:text-white"
+      className="w-full h-full bg-white dark:bg-[#111116] text-slate-900 dark:text-white p-5 sm:p-6 rounded-t-3xl lg:rounded-3xl border-t lg:border border-slate-200 dark:border-white/10 backdrop-blur-2xl shadow-2xl space-y-4 overflow-y-auto no-scrollbar relative"
     >
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <h2
-          className="font-bold text-gray-800 dark:text-white"
-          style={{ fontSize: "clamp(1.25rem, 4vw, 2rem)" }}
-        >
-          Confirm Ride
-        </h2>
+      {/* Top Drag Indicator Pill (Mobile only) */}
+      <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700 mx-auto -mt-1 mb-1 pointer-events-none lg:hidden" />
+
+      {/* Minimal Header */}
+      <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10">
+        <div className="flex items-center space-x-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Verify & Start Trip
+          </h2>
+        </div>
         <button
           onClick={() => setConfirmRidePopUpPanel(false)}
-          className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+          className="w-7 h-7 rounded-full bg-slate-100 dark:bg-[#181820] hover:bg-slate-200 dark:hover:bg-zinc-800 text-slate-500 dark:text-zinc-400 flex items-center justify-center transition-colors cursor-pointer"
         >
-          <i className="ri-close-line text-2xl"></i>
+          <i className="ri-close-line text-base"></i>
         </button>
       </div>
 
-      {/* User Info */}
-      <div className="mb-6">
-        <div className="flex items-center gap-4 p-4 rounded-xl bg-gray-50 dark:bg-gray-700">
-          <div className="relative">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gray-200 dark:bg-gray-600 overflow-hidden">
-              <img
-                src={ride?.user?.image || "/default-avatar.png"}
-                alt="User"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-green-500 border-2 border-white dark:border-gray-800"></div>
-          </div>
-          <div className="flex-1">
-            <h3
-              className="font-semibold text-gray-800 dark:text-white"
-              style={{ fontSize: "clamp(1rem, 3.5vw, 1.25rem)" }}
-            >
-              {ride?.user?.fullname?.firstname} {ride?.user?.fullname?.lastname}
-            </h3>
-            <p
-              className="text-gray-500 dark:text-gray-400"
-              style={{ fontSize: "clamp(0.85rem, 2.5vw, 1rem)" }}
-            >
-              2.2km away
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Ride Details */}
-      <div className="mb-6">
-        <RideDetails userType="captain" ride={ride} />
-      </div>
-
-      {/* OTP Form */}
-      <form onSubmit={submitHandler} className="space-y-6">
-        <div className="space-y-2">
-          <label
-            className="block font-medium text-gray-700 dark:text-gray-300"
-            style={{ fontSize: "clamp(0.9rem, 2.8vw, 1rem)" }}
-          >
-            Enter OTP
-          </label>
-          <div className="relative">
-            <input
-              type="text"
-              value={OTP}
-              onChange={(e) => {
-                const value = e.target.value;
-                if (/^\d*$/.test(value) && value.length <= 6) {
-                  setOTP(value);
-                  setError("");
-                }
-              }}
-              placeholder="Enter 6-digit OTP"
-              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl text-center font-mono focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-colors"
-              maxLength="6"
-              style={{ fontSize: "clamp(1rem, 3.5vw, 1.125rem)" }}
+      {/* Minimal Passenger Banner */}
+      <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#181820] border border-slate-200/80 dark:border-white/5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden border border-slate-300 dark:border-zinc-700 flex-shrink-0">
+            <img
+              src={ride?.user?.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"}
+              alt="Passenger"
+              className="w-full h-full object-cover"
             />
-            {error && (
-              <p className="mt-2 text-sm text-red-500 dark:text-red-400">{error}</p>
-            )}
+          </div>
+          <div>
+            <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+              {ride?.user?.fullname?.firstname || "Demo"} {ride?.user?.fullname?.lastname || "Rider"}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Passenger Boarding</p>
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex gap-4">
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="flex-1 py-3 px-6 bg-amber-500 hover:bg-amber-400 rounded-xl text-black font-extrabold transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed btn-shimmer btn-interactive btn-icon-slide shadow-lg shadow-amber-500/20"
-            style={{ fontSize: "clamp(1rem, 3.5vw, 1.125rem)" }}
-          >
-            {isLoading ? (
-              <>
-                <svg
-                  className="animate-spin -ml-1 mr-2 h-5 w-5 text-black"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    fill="none"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  />
-                </svg>
-                Starting Ride...
-              </>
-            ) : (
-              <>
-                <i className="ri-check-line btn-icon-target"></i>
-                Start Ride
-              </>
+        <div className="text-right">
+          <span className="text-xl font-bold text-slate-900 dark:text-emerald-400 font-mono block">
+            ₹{ride?.fare || "100"}
+          </span>
+          <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-medium uppercase">Upfront Fare</span>
+        </div>
+      </div>
+
+      {/* Route & Ride Details */}
+      <RideDetails userType="captain" ride={ride} />
+
+      {/* Minimal OTP Input Form */}
+      <form onSubmit={submitHandler} className="space-y-3 pt-0.5">
+        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#181820] border border-slate-200/80 dark:border-white/5 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400">
+              Enter 6-Digit SafeRide OTP
+            </label>
+
+            {ride?.otp && (
+              <button
+                type="button"
+                onClick={() => setOTP(String(ride.otp))}
+                className="text-[11px] font-mono text-amber-500 dark:text-amber-400 hover:underline cursor-pointer"
+              >
+                Auto-fill ({ride.otp})
+              </button>
             )}
-          </button>
+          </div>
+          
+          <input
+            type="text"
+            value={OTP}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (/^\d*$/.test(value) && value.length <= 6) {
+                setOTP(value);
+                setError("");
+              }
+            }}
+            placeholder="000000"
+            className="w-full px-4 py-3 bg-white dark:bg-[#111116] border border-slate-300 dark:border-zinc-700/80 rounded-xl text-center font-mono text-2xl font-bold text-slate-900 dark:text-white tracking-[0.4em] focus:outline-none focus:border-amber-400 transition-colors placeholder:text-zinc-600 dark:placeholder:text-zinc-600"
+            maxLength="6"
+          />
+          {error && (
+            <p className="text-xs text-rose-500 font-medium text-center">{error}</p>
+          )}
+        </div>
+
+        {/* Minimal Action Buttons */}
+        <div className="flex gap-2.5 pt-1">
           <button
             type="button"
             onClick={() => {
               setRidePopUpPanel(false);
               setConfirmRidePopUpPanel(false);
             }}
-            className="flex-1 py-3 px-6 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl text-gray-800 dark:text-white font-semibold transition-all flex items-center justify-center gap-2 btn-interactive"
-            style={{ fontSize: "clamp(1rem, 3.5vw, 1.125rem)" }}
+            className="flex-1 py-3 px-4 bg-slate-100 dark:bg-[#181820] hover:bg-slate-200 dark:hover:bg-[#22222C] rounded-xl text-slate-700 dark:text-zinc-300 font-semibold text-xs sm:text-sm transition-all border border-slate-200/80 dark:border-white/5 active:scale-[0.98] cursor-pointer"
           >
-            <i className="ri-close-line"></i>
             Cancel
+          </button>
+          
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="flex-1 py-3 px-4 bg-amber-400 hover:bg-amber-300 rounded-xl text-black font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98] cursor-pointer"
+          >
+            {isLoading ? (
+              <span className="flex items-center gap-2">
+                <i className="ri-loader-4-line animate-spin text-base"></i>
+                Starting...
+              </span>
+            ) : (
+              <span>Start Trip Now</span>
+            )}
           </button>
         </div>
       </form>

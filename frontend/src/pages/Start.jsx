@@ -73,11 +73,12 @@ const Start = () => {
   const [pickup, setPickup] = useState('');
   const [destination, setDestination] = useState('');
   const [activeInput, setActiveInput] = useState(null); // 'pickup' | 'destination' | null
-  const [scheduleTime, setScheduleTime] = useState('now');
   const [selectedVehicle, setSelectedVehicle] = useState('go');
   const [isCalculated, setIsCalculated] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isCatStoryOpen, setIsCatStoryOpen] = useState(false);
+
+  const isSwapEnabled = Boolean(pickup.trim() || destination.trim());
 
   const handleSearchPrices = (e) => {
     e.preventDefault();
@@ -100,16 +101,21 @@ const Start = () => {
     setGlobalDestination(destination);
 
     const token = localStorage.getItem('token');
+    const bookingState = {
+      pickup,
+      destination,
+      vehicle: chosen.id
+    };
+
     if (token) {
-      navigate('/home');
+      navigate('/home', { state: bookingState });
     } else {
-      navigate('/users/login', {
-        state: { pickup, destination, vehicle: chosen.id }
-      });
+      navigate('/users/login', { state: bookingState });
     }
   };
 
   const swapLocations = () => {
+    if (!isSwapEnabled) return;
     const temp = pickup;
     setPickup(destination);
     setDestination(temp);
@@ -133,52 +139,48 @@ const Start = () => {
       }`}>
         <div className="w-full max-w-full flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16">
           {/* Booking Card - Optimal Comfort Dimensions */}
-          <div className={`w-full lg:w-[410px] xl:w-[430px] shrink-0 border rounded-3xl p-5 sm:p-6.5 transition-all duration-300 ${
+          <div className={`w-full lg:w-[420px] xl:w-[440px] shrink-0 border rounded-3xl p-5 sm:p-6 transition-all duration-300 ${
             isDarkMode 
-              ? 'bg-[#121212] border-zinc-800 text-white shadow-2xl' 
-              : 'bg-white border-slate-200/90 text-[#0F172A] shadow-[0_20px_50px_rgba(15,23,42,0.06)]'
+              ? 'bg-[#0d0d12]/95 border-zinc-800/90 text-white shadow-2xl backdrop-blur-2xl' 
+              : 'bg-white/95 border-slate-200/90 text-[#0F172A] shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)] backdrop-blur-2xl'
           }`}>
-            {/* Mode Switcher Tabs */}
-            <div className={`flex items-center border-b pb-3 mb-4 space-x-6 ${
-              isDarkMode ? 'border-zinc-800' : 'border-slate-200'
-            }`}>
+            {/* Segmented Mode Switcher Tabs */}
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl border mb-5 bg-slate-100/90 dark:bg-zinc-900/90 border-slate-200/80 dark:border-zinc-800">
               <button
+                type="button"
                 onClick={() => setActiveTab('ride')}
-                className={`flex items-center space-x-2 text-sm sm:text-base font-bold pb-1.5 border-b-2 transition-all ${
+                className={`py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-2 cursor-pointer ${
                   activeTab === 'ride'
-                    ? (isDarkMode ? 'border-white text-white' : 'border-[#0F172A] text-[#0F172A]')
-                    : (isDarkMode ? 'border-transparent text-zinc-400 hover:text-zinc-200' : 'border-transparent text-slate-400 hover:text-slate-700')
+                    ? (isDarkMode ? 'bg-zinc-800 text-white shadow-sm' : 'bg-white text-slate-900 shadow-sm border border-slate-200/80')
+                    : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-500 hover:text-slate-900')
                 }`}
               >
-                <i className="ri-car-fill text-lg sm:text-xl text-amber-500"></i>
+                <i className="ri-car-fill text-amber-500 text-base"></i>
                 <span>Request Ride</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveTab('drive')}
-                className={`flex items-center space-x-2 text-sm sm:text-base font-bold pb-1.5 border-b-2 transition-all ${
+                className={`py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-2 cursor-pointer ${
                   activeTab === 'drive'
-                    ? (isDarkMode ? 'border-white text-white' : 'border-[#0F172A] text-[#0F172A]')
-                    : (isDarkMode ? 'border-transparent text-zinc-400 hover:text-zinc-200' : 'border-transparent text-slate-400 hover:text-slate-700')
+                    ? (isDarkMode ? 'bg-zinc-800 text-white shadow-sm' : 'bg-white text-slate-900 shadow-sm border border-slate-200/80')
+                    : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-500 hover:text-slate-900')
                 }`}
               >
-                <i className="ri-steering-2-line text-lg sm:text-xl text-amber-500"></i>
+                <i className="ri-steering-2-line text-amber-500 text-base"></i>
                 <span>Drive & Earn</span>
               </button>
             </div>
 
             {activeTab === 'ride' ? (
               <div>
-                <div className={`inline-flex items-center space-x-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider mb-3 border ${
-                  isDarkMode 
-                    ? 'bg-emerald-500/10 border-emerald-500/20 text-amber-500' 
-                    : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                }`}>
+                <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3 bg-[#06C167]/15 text-[#06C167] border border-[#06C167]/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#06C167] animate-pulse" />
                   <span>24/7 Instant Dispatch</span>
                 </div>
 
-                <h1 className="text-2xl sm:text-[32px] font-black tracking-tight mb-4 leading-tight">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight mb-4 leading-tight text-slate-900 dark:text-white">
                   Go anywhere with Kubik
                 </h1>
 
@@ -190,96 +192,92 @@ const Start = () => {
                 )}
 
                 {!isCalculated ? (
-                  <form onSubmit={handleSearchPrices} className="space-y-3 mb-4 relative">
-                    {/* Inputs & Right Swap Button Container */}
-                    <div className="flex items-center space-x-2.5 relative">
-                      {/* Left Column: Pickup & Dropoff Inputs */}
-                      <div className="flex-1 space-y-2.5">
-                        {/* Pickup Input */}
-                        <div className="relative">
-                          <div className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full border-2 ${
-                            isDarkMode ? 'bg-white border-black' : 'bg-[#0F172A] border-white'
-                          }`} />
-                          <input
-                            type="text"
-                            placeholder="Enter pickup location"
-                            value={pickup}
-                            onFocus={() => setActiveInput('pickup')}
-                            onChange={(e) => {
-                              setPickup(e.target.value);
-                              if (errorMsg) setErrorMsg('');
-                            }}
-                            className={`w-full text-xs sm:text-sm font-medium py-2.5 sm:py-3 pl-10 pr-8 rounded-xl border focus:outline-none transition-all ${
-                              isDarkMode 
-                                ? 'bg-[#1F1F1F] text-white placeholder-zinc-400 border-zinc-800 focus:border-white' 
-                                : 'bg-[#F1F5F9] text-[#0F172A] placeholder-slate-400 border-slate-200 focus:border-[#0F172A] focus:bg-white shadow-inner'
-                            }`}
-                          />
-                          {pickup && (
-                            <button
-                              type="button"
-                              onClick={() => setPickup('')}
-                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 p-0.5"
-                            >
-                              <i className="ri-close-line text-base"></i>
-                            </button>
-                          )}
-                        </div>
-
-                        {/* Dropoff Input */}
-                        <div className="relative">
-                          <div className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 ${
-                            isDarkMode ? 'bg-white' : 'bg-[#0F172A]'
-                          }`} />
-                          <input
-                            type="text"
-                            placeholder="Where to?"
-                            value={destination}
-                            onFocus={() => setActiveInput('destination')}
-                            onChange={(e) => {
-                              setDestination(e.target.value);
-                              if (errorMsg) setErrorMsg('');
-                            }}
-                            className={`w-full text-xs sm:text-sm font-medium py-2.5 sm:py-3 pl-10 pr-8 rounded-xl border focus:outline-none transition-all ${
-                              isDarkMode 
-                                ? 'bg-[#1F1F1F] text-white placeholder-zinc-400 border-zinc-800 focus:border-white' 
-                                : 'bg-[#F1F5F9] text-[#0F172A] placeholder-slate-400 border-slate-200 focus:border-[#0F172A] focus:bg-white shadow-inner'
-                            }`}
-                          />
-                          {destination && (
-                            <button
-                              type="button"
-                              onClick={() => setDestination('')}
-                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 p-0.5"
-                            >
-                              <i className="ri-close-line text-base"></i>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Right Column: Swap Button */}
+                  <form onSubmit={handleSearchPrices} className="space-y-4 mb-4 relative">
+                    {/* Inputs & Vertical Timeline Container */}
+                    <div className="relative space-y-3">
+                      {/* Floating Circular Swap Button */}
                       <button
                         type="button"
                         onClick={swapLocations}
-                        title="Swap pickup & destination"
-                        className={`w-10 h-[82px] shrink-0 rounded-xl border shadow-xs flex items-center justify-center transition-all hover:scale-105 active:scale-95 ${
-                          isDarkMode 
-                            ? 'bg-zinc-800/90 border-zinc-700 text-white hover:bg-zinc-700' 
-                            : 'bg-[#F1F5F9] border-slate-200 text-slate-700 hover:bg-slate-200 hover:text-[#0F172A]'
+                        disabled={!isSwapEnabled}
+                        title={isSwapEnabled ? "Swap pickup & destination" : "Enter pickup or destination to swap"}
+                        className={`w-9 h-9 rounded-full border shadow-md flex items-center justify-center transition-all absolute right-3 top-1/2 -translate-y-1/2 z-20 ${
+                          !isSwapEnabled
+                            ? 'opacity-30 cursor-not-allowed border-slate-200 dark:border-zinc-800 bg-slate-100 dark:bg-zinc-900 text-slate-400 dark:text-zinc-600'
+                            : isDarkMode 
+                              ? 'bg-zinc-800 border-zinc-700 text-amber-400 hover:bg-zinc-700 hover:scale-110 active:scale-95 cursor-pointer' 
+                              : 'bg-white border-slate-200 text-amber-500 hover:bg-amber-400 hover:text-black hover:scale-110 active:scale-95 cursor-pointer'
                         }`}
                       >
-                        <i className="ri-arrow-up-down-line text-base font-bold"></i>
+                        <i className="ri-arrow-up-down-line text-sm font-bold"></i>
                       </button>
 
-                      {/* Autocomplete Suggestions Box - Floating Overlay */}
+                      {/* Pickup Input */}
+                      <div className="relative">
+                        <div className="absolute left-3.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#06C167] shadow-sm shadow-emerald-500/50 z-10" />
+                        <input
+                          type="text"
+                          placeholder="Enter pickup location"
+                          value={pickup}
+                          onFocus={() => setActiveInput('pickup')}
+                          onChange={(e) => {
+                            setPickup(e.target.value);
+                            if (errorMsg) setErrorMsg('');
+                          }}
+                          className={`w-full text-xs sm:text-sm font-semibold py-3 pl-9 pr-12 rounded-2xl border focus:outline-none transition-all ${
+                            isDarkMode 
+                              ? 'bg-zinc-900 text-white placeholder-zinc-500 border-zinc-800 focus:border-amber-400' 
+                              : 'bg-white text-slate-900 placeholder-slate-400 border-slate-200 focus:border-amber-400 shadow-sm'
+                          }`}
+                        />
+                        {pickup && (
+                          <button
+                            type="button"
+                            onClick={() => setPickup('')}
+                            className="absolute right-12 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 p-0.5 z-10"
+                          >
+                            <i className="ri-close-line text-base"></i>
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Destination Input */}
+                      <div className="relative">
+                        <div className="absolute left-3.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-sm bg-indigo-500 shadow-sm shadow-indigo-500/50 z-10" />
+                        <input
+                          type="text"
+                          placeholder="Where to?"
+                          value={destination}
+                          onFocus={() => setActiveInput('destination')}
+                          onChange={(e) => {
+                            setDestination(e.target.value);
+                            if (errorMsg) setErrorMsg('');
+                          }}
+                          className={`w-full text-xs sm:text-sm font-semibold py-3 pl-9 pr-12 rounded-2xl border focus:outline-none transition-all ${
+                            isDarkMode 
+                              ? 'bg-zinc-900 text-white placeholder-zinc-500 border-zinc-800 focus:border-amber-400' 
+                              : 'bg-white text-slate-900 placeholder-slate-400 border-slate-200 focus:border-amber-400 shadow-sm'
+                          }`}
+                        />
+                        {destination && (
+                          <button
+                            type="button"
+                            onClick={() => setDestination('')}
+                            className="absolute right-12 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 p-0.5 z-10"
+                          >
+                            <i className="ri-close-line text-base"></i>
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Autocomplete Suggestions Box */}
                       {activeInput && (
-                        <div className={`absolute top-full left-0 right-0 z-50 border rounded-xl p-2 shadow-xl space-y-1 mt-1 transition-all ${
+                        <div className={`absolute top-full left-0 right-0 z-50 border rounded-2xl p-2 shadow-2xl space-y-1 mt-1 transition-all ${
                           isDarkMode 
-                            ? 'bg-[#181818]/95 border-zinc-700 text-white backdrop-blur-xl' 
-                            : 'bg-white/95 border-slate-200 text-slate-800 backdrop-blur-xl'
+                            ? 'bg-[#16161a]/95 border-zinc-700 text-white backdrop-blur-xl' 
+                            : 'bg-white/95 border-slate-200 text-slate-800 backdrop-blur-xl shadow-xl'
                         }`}>
-                          <div className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 text-slate-400 flex items-center justify-between">
+                          <div className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 text-slate-400 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 mb-1">
                             <span>Suggested Locations</span>
                             <button
                               type="button"
@@ -307,7 +305,7 @@ const Start = () => {
                                   }
                                   setActiveInput(null);
                                 }}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center space-x-2.5 transition-colors ${
+                                className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center space-x-2.5 transition-colors ${
                                   isDarkMode ? 'hover:bg-zinc-800 text-zinc-200' : 'hover:bg-slate-100 text-slate-700'
                                 }`}
                               >
@@ -319,58 +317,40 @@ const Start = () => {
                       )}
                     </div>
 
-                    {/* Date/Time & Upfront Guarantee */}
+                    {/* Instant Dispatch & Upfront Guarantee Badges */}
                     <div className="flex items-center justify-between pt-1">
-                      <div className="relative inline-flex items-center">
-                        <div className="pointer-events-none absolute left-2.5 text-amber-500 font-bold text-xs">
-                          <i className="ri-time-line"></i>
-                        </div>
-                        <select
-                          value={scheduleTime}
-                          onChange={(e) => setScheduleTime(e.target.value)}
-                          className={`appearance-none text-xs font-bold pl-7 pr-7 py-2 rounded-lg border focus:outline-none cursor-pointer transition-all ${
-                            isDarkMode 
-                              ? 'bg-[#1C1C1E] text-white border-zinc-700/80 hover:bg-zinc-800' 
-                              : 'bg-[#F1F5F9] text-[#0F172A] border-slate-200 hover:bg-slate-200/80 shadow-xs'
-                          }`}
-                        >
-                          <option value="now" className={isDarkMode ? 'bg-[#181818] text-white' : 'bg-white text-slate-800'}>Pickup now</option>
-                          <option value="later" className={isDarkMode ? 'bg-[#181818] text-white' : 'bg-white text-slate-800'}>Schedule for later</option>
-                        </select>
-                        <div className="pointer-events-none absolute right-2 text-slate-400 text-xs">
-                          <i className="ri-arrow-down-s-line"></i>
-                        </div>
-                      </div>
+                      <span className="text-xs flex items-center space-x-1.5 font-extrabold text-amber-500">
+                        <i className="ri-flashlight-fill"></i>
+                        <span>Instant Dispatch</span>
+                      </span>
 
-                      <span className="text-xs flex items-center space-x-1 font-semibold">
-                        <i className="ri-shield-check-fill text-amber-500 text-sm"></i>
-                        <span className={isDarkMode ? 'text-zinc-300' : 'text-slate-700'}>Guaranteed Fare</span>
+                      <span className="text-xs flex items-center space-x-1 font-bold text-slate-600 dark:text-zinc-300">
+                        <i className="ri-shield-check-fill text-[#06C167] text-sm"></i>
+                        <span>Guaranteed Upfront Fare</span>
                       </span>
                     </div>
 
-                    {/* See Prices Button with Micro-Animations */}
+                    {/* See Prices Button */}
                     <button
                       type="submit"
-                      className="group btn-shimmer w-full py-3.5 rounded-xl font-black text-sm sm:text-base transition-all duration-300 mt-3 flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.98] bg-amber-400 hover:bg-amber-300 text-black shadow-amber-400/20 cursor-pointer"
+                      className="w-full py-3.5 rounded-2xl font-extrabold text-sm sm:text-base text-black bg-amber-400 hover:bg-amber-300 shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-all cursor-pointer flex items-center justify-center space-x-2 btn-shimmer btn-interactive btn-icon-slide mt-2"
                     >
-                      <span>See Prices & Cars</span>
-                      <i className="ri-arrow-right-line text-lg font-bold group-hover:translate-x-1.5 transition-transform duration-200"></i>
+                      <span>See Prices & Rides</span>
+                      <i className="ri-arrow-right-line text-lg font-bold btn-icon-target"></i>
                     </button>
                   </form>
-
-
                 ) : (
                   /* Calculated Fare Result Breakdown Panel */
                   <div className="space-y-3.5 animate-in fade-in duration-300 mb-4">
                     {/* Route Header */}
-                    <div className={`px-4 py-2.5 rounded-xl border flex items-center justify-between text-xs ${
-                      isDarkMode ? 'bg-[#181818] border-zinc-800' : 'bg-slate-50 border-slate-200'
+                    <div className={`px-4 py-3 rounded-2xl border flex items-center justify-between text-xs ${
+                      isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-slate-50 border-slate-200 shadow-sm'
                     }`}>
                       <div className="flex items-center space-x-2 truncate mr-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-[#06C167] shrink-0" />
                         <span className="font-bold truncate max-w-[95px] sm:max-w-[125px]">{pickup}</span>
                         <i className="ri-arrow-right-line text-slate-400 text-xs"></i>
-                        <span className="w-2 h-2 rounded-xs bg-[#0F172A] dark:bg-white shrink-0" />
+                        <span className="w-2 h-2 rounded-xs bg-indigo-500 shrink-0" />
                         <span className="font-bold truncate max-w-[95px] sm:max-w-[125px]">{destination}</span>
                       </div>
                       <span className="text-[11px] font-extrabold text-amber-500 shrink-0">~14.2 km · 28m</span>
@@ -382,10 +362,10 @@ const Start = () => {
                         <div
                           key={v.id}
                           onClick={() => setSelectedVehicle(v.id)}
-                          className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
+                          className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
                             selectedVehicle === v.id
-                              ? (isDarkMode ? 'bg-zinc-800 border-white ring-1 ring-white' : 'bg-white border-[#0F172A] ring-2 ring-[#0F172A] shadow-xs')
-                              : (isDarkMode ? 'bg-[#181818] border-zinc-800 hover:border-zinc-700' : 'bg-slate-100 border-slate-200 hover:border-slate-300')
+                              ? (isDarkMode ? 'bg-zinc-800 border-amber-400 ring-1 ring-amber-400' : 'bg-white border-amber-400 ring-2 ring-amber-400/40 shadow-md')
+                              : (isDarkMode ? 'bg-zinc-900 border-zinc-800 hover:border-zinc-700' : 'bg-slate-50 border-slate-200 hover:border-slate-300')
                           }`}
                         >
                           <div className="flex items-center space-x-2 truncate">
@@ -395,7 +375,7 @@ const Start = () => {
                               <div className="text-[10px] text-slate-400">{v.time}</div>
                             </div>
                           </div>
-                          <span className="text-xs font-black text-amber-500 ml-1 shrink-0">{v.price}</span>
+                          <span className="text-xs font-black text-[#06C167] ml-1 shrink-0">{v.price}</span>
                         </div>
                       ))}
                     </div>
@@ -405,7 +385,7 @@ const Start = () => {
                       <button
                         type="button"
                         onClick={() => setIsCalculated(false)}
-                        className={`px-3.5 py-2.5 rounded-xl font-bold text-xs border transition-all ${
+                        className={`px-3.5 py-3 rounded-2xl font-bold text-xs border transition-all ${
                           isDarkMode 
                             ? 'bg-zinc-800 border-zinc-700 text-zinc-300 hover:bg-zinc-700' 
                             : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
@@ -416,11 +396,7 @@ const Start = () => {
                       <button
                         type="button"
                         onClick={() => handleBookNow()}
-                        className={`flex-1 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all active:scale-[0.98] shadow-md text-center ${
-                          isDarkMode 
-                            ? 'bg-white text-black hover:bg-zinc-200' 
-                            : 'bg-[#0F172A] text-white hover:bg-slate-800'
-                        }`}
+                        className="flex-1 py-3 rounded-2xl font-extrabold text-xs sm:text-sm text-black bg-amber-400 hover:bg-amber-300 shadow-md shadow-amber-400/20 transition-all active:scale-[0.98] text-center"
                       >
                         Book {vehicleCategories.find(v => v.id === selectedVehicle)?.name || 'Ride'} →
                       </button>
@@ -428,21 +404,19 @@ const Start = () => {
                   </div>
                 )}
 
-                <div className={`pt-3.5 border-t flex items-center justify-between text-xs ${
-                  isDarkMode ? 'border-zinc-800 text-zinc-400' : 'border-slate-200 text-slate-500'
-                }`}>
-                  <span>Already registered?</span>
-                  <div className="flex items-center space-x-3">
-                    <button
-                      type="button"
-                      onClick={() => setIsCatStoryOpen(true)}
-                      className="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-500 font-bold text-[11px] hover:bg-amber-500/25 transition-all btn-interactive cursor-pointer flex items-center space-x-1"
-                    >
-                      <span>🐱 Watch Kitty's Cab Story</span>
-                    </button>
-                    <Link to="/users/login" className={`font-bold underline ${
-                      isDarkMode ? 'text-white hover:text-zinc-200' : 'text-[#0F172A] hover:text-slate-700'
-                    }`}>
+                {/* Footer Strip */}
+                <div className="pt-4 mt-3 border-t border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setIsCatStoryOpen(true)}
+                    className="w-full sm:w-auto px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-extrabold text-[11px] hover:bg-amber-500/25 transition-all cursor-pointer flex items-center justify-center space-x-1.5 shadow-xs"
+                  >
+                    <span>🐱 Watch Kitty's Cab Story</span>
+                  </button>
+
+                  <div className="flex items-center space-x-1.5 text-slate-500 dark:text-zinc-400 font-medium">
+                    <span>Already registered?</span>
+                    <Link to="/users/login" className="font-extrabold text-amber-600 dark:text-amber-400 hover:underline">
                       Sign in →
                     </Link>
                   </div>
@@ -511,49 +485,68 @@ const Start = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {vehicleCategories.map((v) => (
-            <div
-              key={v.id}
-              onClick={() => setSelectedVehicle(v.id)}
-              className={`border rounded-3xl p-8 transition-all duration-300 cursor-pointer flex flex-col justify-between hover:-translate-y-1.5 ${
-                selectedVehicle === v.id
-                  ? (isDarkMode ? 'bg-[#121417] border-white text-white shadow-2xl' : 'bg-white border-[#0F172A] text-[#0F172A] shadow-xl ring-2 ring-[#0F172A]')
-                  : (isDarkMode ? 'bg-[#121212] border-zinc-800 text-white hover:border-zinc-600' : 'bg-white border-slate-200 text-[#0F172A] hover:border-slate-400 shadow-sm')
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl ${
-                    selectedVehicle === v.id 
-                      ? (isDarkMode ? 'bg-white text-black' : 'bg-[#0F172A] text-white')
-                      : (isDarkMode ? 'bg-zinc-900 text-white' : 'bg-slate-100 text-[#0F172A]')
-                  }`}>
-                    <i className={v.icon}></i>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          {vehicleCategories.map((v) => {
+            const isSelected = selectedVehicle === v.id;
+            return (
+              <div
+                key={v.id}
+                onClick={() => {
+                  setSelectedVehicle(v.id);
+                  handleBookNow(v.id);
+                }}
+                className={`group border rounded-3xl p-7 transition-all duration-300 cursor-pointer flex flex-col justify-between hover:-translate-y-2 relative overflow-hidden ${
+                  isSelected
+                    ? isDarkMode
+                      ? 'bg-gradient-to-b from-[#16161f] to-[#121217] border-amber-400 text-white shadow-2xl shadow-amber-500/10 ring-2 ring-amber-400/40'
+                      : 'bg-gradient-to-b from-white via-white to-amber-50/60 border-2 border-amber-400 text-slate-900 shadow-[0_20px_50px_-10px_rgba(245,158,11,0.22)] ring-4 ring-amber-400/20'
+                    : isDarkMode
+                      ? 'bg-[#0d0d12] border-zinc-800/90 text-white hover:border-amber-400/40 shadow-lg'
+                      : 'bg-white/95 border-slate-200/90 text-slate-900 hover:border-amber-400/50 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.06)] hover:shadow-xl'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl transition-transform duration-300 group-hover:scale-110 ${
+                      isSelected
+                        ? 'bg-amber-400 text-black shadow-md shadow-amber-400/30 font-black'
+                        : isDarkMode
+                          ? 'bg-zinc-800 text-amber-400 border border-zinc-700'
+                          : 'bg-slate-100 text-slate-800 border border-slate-200'
+                    }`}>
+                      <i className={v.icon}></i>
+                    </div>
+
+                    <span className={`text-[11px] font-extrabold px-3 py-1 rounded-full border transition-colors ${
+                      isSelected
+                        ? 'bg-amber-400 text-black border-amber-400 shadow-xs'
+                        : isDarkMode
+                          ? 'bg-zinc-900 text-zinc-300 border-zinc-700'
+                          : 'bg-slate-100 text-slate-700 border-slate-200'
+                    }`}>
+                      {v.badge}
+                    </span>
                   </div>
-                  <span className={`text-xs font-bold px-3 py-1 rounded-full border ${
-                    isDarkMode 
-                      ? 'bg-zinc-900 text-zinc-300 border-zinc-700' 
-                      : 'bg-slate-100 text-slate-700 border-slate-200'
-                  }`}>
-                    {v.badge}
-                  </span>
+
+                  <h3 className="text-2xl font-black tracking-tight mb-2 text-slate-900 dark:text-white">
+                    {v.name}
+                  </h3>
+                  <p className="text-xs font-medium leading-relaxed mb-6 text-slate-500 dark:text-zinc-400">
+                    {v.desc}
+                  </p>
                 </div>
 
-                <h3 className="text-2xl font-bold mb-2">{v.name}</h3>
-                <p className={`text-xs leading-relaxed mb-6 ${
-                  isDarkMode ? 'text-zinc-400' : 'text-slate-500'
-                }`}>{v.desc}</p>
+                <div className="pt-4 border-t border-slate-200/80 dark:border-zinc-800/80 flex items-center justify-between text-xs">
+                  <span className="font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                    <i className="ri-flashlight-fill"></i> {v.tag}
+                  </span>
+                  <span className="font-bold text-slate-600 dark:text-zinc-300 bg-slate-100 dark:bg-zinc-800/90 px-2.5 py-1 rounded-xl border border-slate-200/80 dark:border-zinc-700/80">
+                    {v.time}
+                  </span>
+                </div>
               </div>
-
-              <div className={`pt-6 border-t flex items-center justify-between text-sm font-semibold ${
-                isDarkMode ? 'border-zinc-800' : 'border-slate-200'
-              }`}>
-                <span className={isDarkMode ? 'text-zinc-400' : 'text-slate-500'}>{v.time}</span>
-                <span className="text-xl font-extrabold text-amber-500">{v.price} est.</span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

@@ -7,6 +7,7 @@ const captainRoutes = require('./routes/captain.routes');
 const mapRoutes = require('./routes/map.routes')
 const rideRoutes = require('./routes/ride.routes')
 const paymentRoutes = require('./routes/payment.routes')
+const analyticsRoutes = require('./routes/analytics.routes');
 const connectedToDB = require("./config/database.config");
 const pageNotFound = require('./routes/pageNotFound')
 connectedToDB();
@@ -18,6 +19,7 @@ app.use(cors())
 //   credentials: true
 // }));
 app.use(express.json());
+app.use(express.text({ type: ['text/plain', 'application/json'] }));
 app.use(express.urlencoded({extended:true}));
 app.use(cookie());
 
@@ -27,6 +29,7 @@ app.use('/captains',captainRoutes);
 app.use("/maps",mapRoutes);
 app.use('/rides',rideRoutes);
 app.use('/payment',paymentRoutes);
+app.use('/analytics',analyticsRoutes);
 app.use('*',pageNotFound)
 
    

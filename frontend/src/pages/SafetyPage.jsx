@@ -20,8 +20,8 @@ const safetyPillars = [
     icon: 'ri-customer-service-2-fill'
   },
   {
-    title: '4-Digit Secure OTP Start',
-    desc: 'Never get in the wrong vehicle. Trip dispatch starts only after your captain verifies your unique 4-digit security PIN.',
+    title: '6-Digit SafeRide™ OTP Start',
+    desc: 'Never get in the wrong vehicle. Trip dispatch starts only after your captain verifies your unique 6-digit SafeRide™ security PIN.',
     icon: 'ri-lock-2-fill'
   }
 ];

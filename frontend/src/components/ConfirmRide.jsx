@@ -39,29 +39,32 @@ const ConfirmRide = ({ setVehicleFound, setConfirmRidePanel, setPanelOpen }) => 
   };
 
   return (
-    <div className="w-full text-current">
-      <div className="max-w-2xl mx-auto px-6 py-6">
+    <div className="w-full bg-white dark:bg-[#0E131F] text-slate-900 dark:text-white p-5 sm:p-6 rounded-t-[2.5rem] sm:rounded-3xl border-t sm:border border-slate-200 dark:border-amber-400/20 backdrop-blur-2xl shadow-2xl">
+      <div className="max-w-2xl mx-auto space-y-5">
+        {/* Top Drag Indicator Pill */}
+        <div className="w-12 h-1 rounded-full bg-slate-300 dark:bg-zinc-700 mx-auto -mt-1 mb-2 pointer-events-none sm:hidden" />
+
         {/* Header */}
-        <div className="text-center mb-4">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-bold bg-[#06C167]/15 text-[#06C167] border border-[#06C167]/30 mb-2">
-            <i className="ri-shield-check-fill"></i>
-            <span>Verified Upfront Pricing</span>
+        <div className="text-center space-y-1.5">
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full text-[11px] font-extrabold bg-[#06C167]/15 text-[#06C167] border border-[#06C167]/30 shadow-xs">
+            <i className="ri-shield-check-fill text-xs"></i>
+            <span className="uppercase tracking-wider">Verified Upfront Pricing</span>
           </div>
-          <h2 className="text-2xl font-black tracking-tight mb-1">
+          <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
             Confirm Your Ride
           </h2>
-          <p className="text-xs text-zinc-400 font-medium">
-            Review trip route & instant dispatch options
+          <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">
+            Review trip details before dispatching captain
           </p>
         </div>
 
         {/* Ride Details Card */}
-        <div className="rounded-2xl p-4 mb-5 border border-zinc-800/80 bg-zinc-900/60 backdrop-blur-xl">
+        <div className="rounded-2xl p-4 border border-slate-200/90 dark:border-zinc-800/90 bg-slate-50/80 dark:bg-zinc-900/60 backdrop-blur-xl shadow-inner">
           <RideDetails userType="user" />
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 pt-1">
           <button
             onClick={() => {
               setConfirmRidePanel(false);
@@ -69,14 +72,14 @@ const ConfirmRide = ({ setVehicleFound, setConfirmRidePanel, setPanelOpen }) => 
               setPickup("");
               setDestination("");
             }}
-            className="flex-1 py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-all border border-zinc-200 dark:border-zinc-700/60 active:scale-95 cursor-pointer btn-interactive"
+            className="flex-1 py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 transition-all border border-slate-200 dark:border-zinc-700/60 active:scale-95 cursor-pointer btn-interactive"
           >
             Cancel
           </button>
 
           <button
             onClick={handleRideConfirmation}
-            className="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm text-black bg-amber-500 hover:bg-amber-400 shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 transition-all active:scale-95 cursor-pointer flex items-center justify-center space-x-2 btn-shimmer btn-interactive btn-icon-slide"
+            className="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm text-black bg-amber-400 hover:bg-amber-300 shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-all active:scale-95 cursor-pointer flex items-center justify-center space-x-2 btn-shimmer btn-interactive btn-icon-slide"
           >
             <span>Confirm & Dispatch</span>
             <i className="ri-arrow-right-line text-base btn-icon-target"></i>

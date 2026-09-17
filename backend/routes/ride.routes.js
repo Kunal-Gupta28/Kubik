@@ -59,4 +59,7 @@ router.post('/end-ride',authMiddleware.authCaptain,
   rideController.endRide
 )
 
+router.get("/user-history", authMiddleware.authUser, rideController.getUserRideHistory);
+router.get("/captain-history", authMiddleware.authCaptain, rideController.getCaptainRideHistory);
+
 module.exports = router; 
