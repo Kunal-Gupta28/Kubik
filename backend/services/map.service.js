@@ -1,11 +1,23 @@
 const axios = require("axios");
 const captainModel = require("../models/captain.model");
 
+// Returns the configured Google Maps key, or null when it is unset or a placeholder
+const getGoogleApiKey = () => {
+  const apiKey = process.env.GOOGLE_MAP_API_KEY;
+  return apiKey && apiKey !== "your_google_maps_api_key_here" ? apiKey : null;
+};
+
+// Request to the free OpenStreetMap Nominatim API
+const queryNominatim = (path) =>
+  axios.get(`https://nominatim.openstreetmap.org/${path}`, {
+    headers: { "User-Agent": "Kubik-Mobility-App/1.0" },
+  });
+
 // Function to get geocode (Latitude and Longitude) from address
 module.exports.getAddressCoordinates = async (address) => {
-  const apiKey = process.env.GOOGLE_MAP_API_KEY;
+  const apiKey = getGoogleApiKey();
 
-  if (apiKey && apiKey !== "your_google_maps_api_key_here") {
+  if (apiKey) {
     const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
       address
     )}&key=${apiKey}`;
@@ -28,10 +40,7 @@ module.exports.getAddressCoordinates = async (address) => {
 
   // Fallback to free OpenStreetMap Nominatim
   try {
-    const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`;
-    const response = await axios.get(osmUrl, {
-      headers: { "User-Agent": "Kubik-Mobility-App/1.0" },
-    });
+    const response = await queryNominatim(`search?format=json&q=${encodeURIComponent(address)}`);
     if (response.data && response.data.length > 0) {
       return {
         latitude: parseFloat(response.data[0].lat),
@@ -48,9 +57,9 @@ module.exports.getAddressCoordinates = async (address) => {
 
 // Service to get address from coordinates using Google Maps or OpenStreetMap
 module.exports.getReverseGeocode = async (userCoordinates) => {
-  const apiKey = process.env.GOOGLE_MAP_API_KEY;
+  const apiKey = getGoogleApiKey();
 
-  if (apiKey && apiKey !== "your_google_maps_api_key_here") {
+  if (apiKey) {
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${encodeURIComponent(
       userCoordinates
     )}&key=${apiKey}`;
@@ -91,10 +100,7 @@ module.exports.getReverseGeocode = async (userCoordinates) => {
     const lat = coordsParts[0]?.trim();
     const lon = coordsParts[1]?.trim();
     if (lat && lon) {
-      const osmUrl = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`;
-      const response = await axios.get(osmUrl, {
-        headers: { "User-Agent": "Kubik-Mobility-App/1.0" },
-      });
+      const response = await queryNominatim(`reverse?format=json&lat=${lat}&lon=${lon}`);
 
       if (response.data && response.data.address) {
         const addr = response.data.address;
@@ -132,9 +138,9 @@ module.exports.getDistanceTime = async (pickupPoint, destination) => {
     throw new Error("Origin and destination are required");
   }
 
-  const apiKey = process.env.GOOGLE_MAP_API_KEY;
+  const apiKey = getGoogleApiKey();
 
-  if (apiKey && apiKey !== "your_google_maps_api_key_here") {
+  if (apiKey) {
     const url = `https://maps.googleapis.com/maps/api/distancematrix/json?origins=${encodeURIComponent(
       pickupPoint
     )}&destinations=${encodeURIComponent(destination)}&key=${apiKey}`;
@@ -193,9 +199,9 @@ module.exports.getAutoCompleteSuggestion = async (input) => {
     throw new Error("query is required");
   }
 
-  const apiKey = process.env.GOOGLE_MAP_API_KEY;
+  const apiKey = getGoogleApiKey();
 
-  if (apiKey && apiKey !== "your_google_maps_api_key_here") {
+  if (apiKey) {
     const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(
       input
     )}&key=${apiKey}`;
@@ -214,10 +220,7 @@ module.exports.getAutoCompleteSuggestion = async (input) => {
 
   // Fallback to OpenStreetMap Nominatim search
   try {
-    const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(input)}&limit=5`;
-    const response = await axios.get(osmUrl, {
-      headers: { "User-Agent": "Kubik-Mobility-App/1.0" },
-    });
+    const response = await queryNominatim(`search?format=json&q=${encodeURIComponent(input)}&limit=5`);
     if (response.data && response.data.length > 0) {
       return response.data.map((place) => place.display_name);
     }

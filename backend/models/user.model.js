@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+const authMethods = require("./authMethods");
 
 const userSchema = new mongoose.Schema({
   fullname: {
@@ -33,30 +32,7 @@ const userSchema = new mongoose.Schema({
   },
 });
 
-// Method to generate JWT token
-userSchema.methods.generateAuthToken = function () {
-  if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not defined in the environment variables.");
-  }
-
-  const token = jwt.sign(
-    { _id: this._id.toString() },
-    process.env.JWT_SECRET,
-    { expiresIn: "1d" } // Set token to expire in 1 day
-  );
-
-  return token;
-};
-
-// Method to compare passwords
-userSchema.methods.comparePassword = async function (inputPassword) {
-  return await bcrypt.compare(inputPassword, this.password);
-};
-
-// Static method to hash a password
-userSchema.statics.hashedPassword = async function (password) {
-  return await bcrypt.hash(password, 10);
-};
+userSchema.plugin(authMethods);
 
 const userModel = mongoose.model("User", userSchema);
 

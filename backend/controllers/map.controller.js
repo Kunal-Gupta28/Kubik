@@ -1,13 +1,7 @@
-const { validationResult } = require("express-validator");
 const mapService = require("../services/map.service");
 
 // Controller to get coordinates for a given address
 module.exports.getAddressCoordinate = async (req, res) => {
-  const error = validationResult(req);
-  if (!error.isEmpty()) {
-    return res.status(400).json({ error: error.array() });
-  }
-
   const { pickup, destination } = req.query;
 
   try {
@@ -33,13 +27,6 @@ module.exports.getAddressCoordinate = async (req, res) => {
 
 // Controller to handle reverse geocoding based on coordinates
 module.exports.getReverseGeocode = async (req, res) => {
-  const errors = validationResult(req);
-
-  if (!errors.isEmpty()) {
-
-    return res.status(400).json({ error: errors.array() });
-  }
-
   const { userCoordinates } = req.query;
 
   try {
@@ -57,11 +44,6 @@ module.exports.getReverseGeocode = async (req, res) => {
 
 // Controller to get distance and time between two locations
 module.exports.getDistanceTime = async (req, res) => {
-  const error = validationResult(req);
-  if (!error.isEmpty()) {
-    return res.status(400).json({ error: error.array() });
-  }
-
   const { pickupPoint, destination } = req.query;
 
   try {
@@ -77,11 +59,6 @@ module.exports.getDistanceTime = async (req, res) => {
 
 // Controller to get address suggestions
 module.exports.getAutoCompleteSuggestion = async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
-  }
-
   const input = req.query.input;
 
   try {

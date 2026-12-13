@@ -1,14 +1,16 @@
 const paymentService = require("../services/payment.service");
-const { validationResult } = require("express-validator");
 const  {sendMessageToSocketId}  = require("../socket")
+
+const sendServerError = (res, label, error) => {
+  console.error(`${label}:`, error);
+  return res.status(500).json({
+    success: false,
+    message: error.message || "Internal Server Error",
+  });
+};
 
 // create order
 module.exports.createOrder = async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ error: errors.array() });
-  }
-
   const { amount } = req.body;
 
   // Basic validation for amount
@@ -28,21 +30,12 @@ module.exports.createOrder = async (req, res) => {
       message: "Order created successfully",
     });
   } catch (error) {
-    console.error("Order creation failed:", error);
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Internal Server Error",
-    });
+    return sendServerError(res, "Order creation failed", error);
   }
 };
 
 // verify payments
 module.exports.verifyPayment = async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ error: errors.array() });
-  }
-
   const { orderId, paymentId, signature, socketId } = req.body;
 
   if (!orderId || !paymentId || !signature) {
@@ -82,10 +75,6 @@ module.exports.verifyPayment = async (req, res) => {
       });
     }
   } catch (error) {
-    console.error("Payment verification failed:", error);
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Internal Server Error",
-    });
+    return sendServerError(res, "Payment verification failed", error);
   }
 };

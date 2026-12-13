@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const { body } = require("express-validator");
 const captainController = require("../controllers/captain.controller");
+const validate = require("../middlewares/validate.middleware");
 const authMiddleware = require("../middlewares/auth.middlewares");
 const upload = require("../middlewares/multer.middleware");
 
@@ -31,7 +32,7 @@ router.post(
       .isIn(["KUberAuto", "KUberGo", "Premier", "MOTO"])
       .withMessage("Invalid vehicle type"),
   ],
-  captainController.registerCaptain
+  validate(), captainController.registerCaptain
 );
 
 // login a captain
@@ -43,7 +44,7 @@ router.post(
       .isLength({ min: 6 })
       .withMessage("Password must be 6 characters long"),
   ],
-  captainController.loginCaptain
+  validate(), captainController.loginCaptain
 );
 
 // get captain profile

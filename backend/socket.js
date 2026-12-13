@@ -3,6 +3,19 @@ const userModel = require("./models/user.model");
 const captainModel = require("./models/captain.model");
 
 let io;
+// Saves a reported location and tells the other clients about it
+function onLocationUpdate(socket, event, model, broadcastEvent, idKey) {
+  socket.on(event, async ({ userId, ltd, lng }) => {
+    if (!userId || !ltd || !lng) {
+      return socket.emit("error", { message: "Invalid location data" });
+    }
+
+    await model.findByIdAndUpdate(userId, { location: { ltd, lng } });
+
+    socket.broadcast.emit(broadcastEvent, { [idKey]: userId, location: { ltd, lng } });
+  });
+}
+
 function initializingSocket(server) {
   io = socket(server, {
     cors: {
@@ -22,39 +35,8 @@ function initializingSocket(server) {
       }
     });
 
-    socket.on("update-location-captain", async (data) => {
-      const { userId, ltd, lng } = data;
-
-      if (!userId || !ltd || !lng) {
-        return socket.emit("error", { message: "Invalid location data" });
-      }
-
-      await captainModel.findByIdAndUpdate(userId, {
-        location: {
-          ltd: ltd,
-          lng: lng,
-        },
-      });
-
-      socket.broadcast.emit("captain-location-updated", { captainId: userId, location: { ltd, lng } });
-    });
-
-    socket.on("update-location-user", async (data) => {
-      const { userId, ltd, lng } = data;
-
-      if (!userId || !ltd || !lng) {
-        return socket.emit("error", { message: "Invalid location data" });
-      }
-
-      await userModel.findByIdAndUpdate(userId, {
-        location: {
-          ltd: ltd,
-          lng: lng,
-        },
-      });
-
-      socket.broadcast.emit("user-location-updated", { userId, location: { ltd, lng } });
-    });
+    onLocationUpdate(socket, "update-location-captain", captainModel, "captain-location-updated", "captainId");
+    onLocationUpdate(socket, "update-location-user", userModel, "user-location-updated", "userId");
 
     socket.on("disconnect", async () => {
       await userModel.updateMany({ socketId: socket.id }, { socketId: null });

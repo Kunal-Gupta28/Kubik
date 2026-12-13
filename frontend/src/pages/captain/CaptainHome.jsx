@@ -2,18 +2,20 @@ import React, { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import axios from "axios";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import SidebarHeader from "../../components/SidebarHeader";
-import LiveTracking from "../../components/LiveTracking";
-import CaptainDetails from "../../components/CaptainDetails";
-import RidePopUpPanel from "../../components/RidePopUpPanel";
-import ConfirmRidePopUpPanel from "../../components/ConfirmRidePopUpPanel";
+import SidebarHeader from "../../components/layout/SidebarHeader";
+import PopUpModal from "../../components/captain/PopUpModal";
+import { usePanelSlide } from "../../hooks/usePanelSlide";
+import { useMenuAnimation } from "../../hooks/useMenuAnimation";
+import LiveTracking from "../../components/ride/LiveTracking";
+import CaptainDetails from "../../components/captain/CaptainDetails";
+import RidePopUpPanel from "../../components/captain/RidePopUpPanel";
+import ConfirmRidePopUpPanel from "../../components/captain/ConfirmRidePopUpPanel";
 
 // context
 import { useCaptainContext } from "../../context/CaptainContext";
 import { SocketContext } from "../../context/socketContext";
 import { useRideContext } from "../../context/RideContext";
+import { apiUrl, authHeader } from "../../lib/api";
 
 const CaptainHome = () => {
   const ridePopUpPanelRef = useRef(null);
@@ -80,12 +82,10 @@ const CaptainHome = () => {
   const confirmRide = async (rideId) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BASE_URL}/rides/confirm`,
+        apiUrl("/rides/confirm"),
         { rideId:ride._id },
         {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
+          headers: authHeader(),
         }
       );
       
@@ -99,65 +99,12 @@ const CaptainHome = () => {
     }
   };
 
-  // GSAP animations for popups with backdrop opacity and slide
-  useGSAP(() => {
-    if (ridePopUpPanelRef.current) {
-      if (ridePopUpPanel) {
-        gsap.set(ridePopUpPanelRef.current, { display: 'flex' });
-        gsap.to(ridePopUpPanelRef.current, {
-          y: "0%",
-          opacity: 1,
-          duration: 0.4,
-          ease: "power3.out",
-        });
-      } else {
-        gsap.to(ridePopUpPanelRef.current, {
-          y: "100%",
-          opacity: 0,
-          duration: 0.3,
-          ease: "power3.in",
-          onComplete: () => {
-            gsap.set(ridePopUpPanelRef.current, { display: 'none' });
-          }
-        });
-      }
-    }
-  }, [ridePopUpPanel]);
+  // popup animations
+  const popUpSlide = { duration: 0.4, exitDuration: 0.3 };
+  usePanelSlide(ridePopUpPanelRef, ridePopUpPanel, popUpSlide);
+  usePanelSlide(confirmRidePopUpPanelRef, confirmRidePopUpPanel, popUpSlide);
   
-  useGSAP(() => {
-    if (confirmRidePopUpPanelRef.current) {
-      if (confirmRidePopUpPanel) {
-        gsap.set(confirmRidePopUpPanelRef.current, { display: 'flex' });
-        gsap.to(confirmRidePopUpPanelRef.current, {
-          y: "0%",
-          opacity: 1,
-          duration: 0.4,
-          ease: "power3.out",
-        });
-      } else {
-        gsap.to(confirmRidePopUpPanelRef.current, {
-          y: "100%",
-          opacity: 0,
-          duration: 0.3,
-          ease: "power3.in",
-          onComplete: () => {
-            gsap.set(confirmRidePopUpPanelRef.current, { display: 'none' });
-          }
-        });
-      }
-    }
-  }, [confirmRidePopUpPanel]);
-  
-  useGSAP(() => {
-    if (menuRef.current) {
-      gsap.to(menuRef.current, {
-        opacity: isMenuOpen ? 1 : 0,
-        y: isMenuOpen ? 0 : -100,
-        duration: 0.3,
-        ease: "power2.out",
-      });
-    }
-  }, [isMenuOpen]);
+  useMenuAnimation(menuRef, isMenuOpen);
   
 
   return (
@@ -181,32 +128,22 @@ const CaptainHome = () => {
         />
       </div>
 
-      {/* Incoming Ride Panel - Responsive Modal Container */}
-      <div
-        ref={ridePopUpPanelRef}
-        className="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 bg-black/60 dark:bg-black/80 backdrop-blur-md"
-      >
-        <div className="w-full max-w-md lg:max-w-xl max-h-[85dvh] overflow-y-auto no-scrollbar shadow-2xl">
-          <RidePopUpPanel
-            confirmRide={confirmRide}
-            setRidePopUpPanel={setRidePopUpPanel}
-            setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
-          />
-        </div>
-      </div>
+      {/* Incoming ride request */}
+      <PopUpModal ref={ridePopUpPanelRef}>
+        <RidePopUpPanel
+          confirmRide={confirmRide}
+          setRidePopUpPanel={setRidePopUpPanel}
+          setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
+        />
+      </PopUpModal>
 
-      {/* Confirm Ride Panel - Responsive Modal Container */}
-      <div
-        ref={confirmRidePopUpPanelRef}
-        className="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 bg-black/60 dark:bg-black/80 backdrop-blur-md"
-      >
-        <div className="w-full max-w-md lg:max-w-xl max-h-[85dvh] overflow-y-auto no-scrollbar shadow-2xl">
-          <ConfirmRidePopUpPanel
-            setRidePopUpPanel={setRidePopUpPanel}
-            setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
-          />
-        </div>
-      </div>
+      {/* OTP confirmation */}
+      <PopUpModal ref={confirmRidePopUpPanelRef}>
+        <ConfirmRidePopUpPanel
+          setRidePopUpPanel={setRidePopUpPanel}
+          setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
+        />
+      </PopUpModal>
     </div>
   );
 };

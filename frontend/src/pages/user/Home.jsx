@@ -6,20 +6,29 @@ import "remixicon/fonts/remixicon.css";
 import axios from "axios";
 
 // Components
-import LiveTracking from "../../components/LiveTracking";
-import LocationSearchPanel from "../../components/LocationSearchPanel";
-import Vehicle from "../../components/Vehicle";
-import ConfirmRide from "../../components/ConfirmRide";
-import LookingForDriver from "../../components/LookingForDriver";
-import WaitingForDriver from "../../components/WaitingForDriver";
-import SidebarHeader from "../../components/SidebarHeader";
-import Loader from "../../components/Loader";
+import LiveTracking from "../../components/ride/LiveTracking";
+import LocationSearchPanel from "../../components/user/LocationSearchPanel";
+import Vehicle from "../../components/user/Vehicle";
+import ConfirmRide from "../../components/user/ConfirmRide";
+import LookingForDriver from "../../components/user/LookingForDriver";
+import WaitingForDriver from "../../components/user/WaitingForDriver";
+import SidebarHeader from "../../components/layout/SidebarHeader";
+import Loader from "../../components/common/Loader";
+import BottomSheet from "../../components/user/BottomSheet";
+import LocationInput from "../../components/user/LocationInput";
+import SavedPlaces from "../../components/user/SavedPlaces";
+import { usePanelSlide } from "../../hooks/usePanelSlide";
+import { useMenuAnimation } from "../../hooks/useMenuAnimation";
 
 // Contexts
 import { SocketContext } from "../../context/socketContext";
 import { UserDataContext } from "../../context/UserContext";
 import { useRideContext } from "../../context/RideContext";
 import { useTheme } from "../../context/ThemeContext";
+import { apiUrl, authHeader } from "../../lib/api";
+import DragHandle from "../../components/common/DragHandle";
+
+const DEFAULT_LOCATION = "Current Location (28.6139, 77.2090)";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -59,50 +68,58 @@ const Home = () => {
   // handle for use my location
   const handleUseMyLocation = async () => {
     return new Promise((resolve) => {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          async ({ coords }) => {
-            const userCoordinates = `${coords.latitude}, ${coords.longitude}`;
-            try {
-              const response = await axios.get(
-                `${import.meta.env.VITE_BASE_URL}/maps/getReverseGeocode`,
-                {
-                  params: { userCoordinates },
-                  headers: {
-                    Authorization: `Bearer ${localStorage.getItem("token")}`,
-                  },
-                }
-              );
-              if (response?.data?.address) {
-                setPickup(response.data.address);
-                resolve(response.data.address);
-              } else {
-                const fallbackAddress = `Current Location (${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)})`;
-                setPickup(fallbackAddress);
-                resolve(fallbackAddress);
-              }
-            } catch (error) {
-              console.error("Error reverse geocoding:", error);
-              const fallbackAddress = `Current Location (${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)})`;
-              setPickup(fallbackAddress);
-              resolve(fallbackAddress);
-            }
-          },
-          (err) => {
-            console.warn("Geolocation error/denied:", err.message);
-            // Fallback location if user denied permission or request timed out
-            const fallbackAddress = "Current Location (28.6139, 77.2090)";
-            setPickup(fallbackAddress);
-            resolve(fallbackAddress);
-          },
-          { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-        );
-      } else {
-        const fallbackAddress = "Current Location (28.6139, 77.2090)";
-        setPickup(fallbackAddress);
-        resolve(fallbackAddress);
+      const applyPickup = (address) => {
+        setPickup(address);
+        resolve(address);
+      };
+
+      if (!navigator.geolocation) {
+        applyPickup(DEFAULT_LOCATION);
+        return;
       }
+
+      navigator.geolocation.getCurrentPosition(
+        async ({ coords }) => {
+          const userCoordinates = `${coords.latitude}, ${coords.longitude}`;
+          const fallbackAddress = `Current Location (${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)})`;
+          try {
+            const response = await axios.get(
+              apiUrl("/maps/getReverseGeocode"),
+              {
+                params: { userCoordinates },
+                headers: authHeader(),
+              }
+            );
+            applyPickup(response?.data?.address || fallbackAddress);
+          } catch (error) {
+            console.error("Error reverse geocoding:", error);
+            applyPickup(fallbackAddress);
+          }
+        },
+        (err) => {
+          console.warn("Geolocation error/denied:", err.message);
+          // Fallback location if user denied permission or request timed out
+          applyPickup(DEFAULT_LOCATION);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
     });
+  };
+
+  const fetchSuggestions = async (input) => {
+    if (input.length <= 2) return;
+    try {
+      const response = await axios.get(
+        apiUrl("/maps/get-suggestion"),
+        {
+          params: { input },
+          headers: authHeader(),
+        }
+      );
+      setSuggestion(response.data);
+    } catch (error) {
+      console.error("Error fetching suggestions:", error);
+    }
   };
 
   // loader
@@ -112,9 +129,7 @@ const Home = () => {
     </div>
   )}
   
-// sockets functions
-  useEffect(() => {
-    // Reset any stale state when component mounts
+  const resetRideState = () => {
     setPickup('');
     setDestination('');
     setRide(null);
@@ -122,47 +137,22 @@ const Home = () => {
     setConfirmRidePanel(false);
     setVehicleFound(false);
     setWaitingForDriver(false);
+  };
+
+// sockets functions
+  useEffect(() => {
+    // Reset any stale state when component mounts
+    resetRideState();
     
     // Hide all panels initially using GSAP
-    if (vehiclePanelOpenRef.current) {
-      gsap.set(vehiclePanelOpenRef.current, { 
-        display: 'none',
-        y: '100%',
-        opacity: 0 
-      });
-    }
-    if (confirmRidePanelRef.current) {
-      gsap.set(confirmRidePanelRef.current, { 
-        display: 'none',
-        y: '100%',
-        opacity: 0 
-      });
-    }
-    if (vehicleFoundRef.current) {
-      gsap.set(vehicleFoundRef.current, { 
-        display: 'none',
-        y: '100%',
-        opacity: 0 
-      });
-    }
-    if (waitingForDriverRef.current) {
-      gsap.set(waitingForDriverRef.current, { 
-        display: 'none',
-        y: '100%',
-        opacity: 0 
-      });
-    }
+    [vehiclePanelOpenRef, confirmRidePanelRef, vehicleFoundRef, waitingForDriverRef].forEach((ref) => {
+      if (ref.current) {
+        gsap.set(ref.current, { display: 'none', y: '100%', opacity: 0 });
+      }
+    });
     
-    return () => {
-      // Clean up when component unmounts
-      setPickup('');
-      setDestination('');
-      setRide(null);
-      setVehiclePanelOpen(false);
-      setConfirmRidePanel(false);
-      setVehicleFound(false);
-      setWaitingForDriver(false);
-    };
+    // Clean up when component unmounts
+    return resetRideState;
   }, []);
 
   useEffect(() => {
@@ -198,12 +188,10 @@ const Home = () => {
     e.preventDefault();
     try {
       const response = await axios.get(
-        `${import.meta.env.VITE_BASE_URL}/maps/getAddressCoordinates`,
+        apiUrl("/maps/getAddressCoordinates"),
         {
           params: { pickup, destination },
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
+          headers: authHeader(),
         }
       );
 
@@ -230,16 +218,7 @@ const Home = () => {
   }, [panelOpen, confirmRidePanel]);
 
   // menu animation
-  useGSAP(() => {
-    if (menuRef.current) {
-      gsap.to(menuRef.current, {
-        opacity: isMenuOpen ? 1 : 0,
-        y: isMenuOpen ? 0 : -100,
-        duration: 0.3,
-        ease: "power2.out",
-      });
-    }
-  }, [isMenuOpen]);
+  useMenuAnimation(menuRef, isMenuOpen);
 
   // Position line relative to pickup input
   useLayoutEffect(() => {
@@ -287,128 +266,12 @@ const Home = () => {
     }
   }, [panelOpen]);
   
-  // vehicle panel animation
-  // vehicle panel animation (Bottom slide up)
-  useGSAP(() => {
-    if (vehiclePanelOpenRef.current) {
-      if (vehiclePanelOpen) {
-        gsap.set(vehiclePanelOpenRef.current, { display: 'flex' });
-        gsap.fromTo(
-          vehiclePanelOpenRef.current,
-          { y: "100%", opacity: 0 },
-          {
-            y: "0%",
-            opacity: 1,
-            duration: 0.5,
-            ease: "power3.out",
-            force3D: true,
-          }
-        );
-      } else {
-        gsap.to(vehiclePanelOpenRef.current, {
-          y: "100%",
-          opacity: 0,
-          duration: 0.4,
-          ease: "power3.in",
-          onComplete: () => {
-            gsap.set(vehiclePanelOpenRef.current, { display: 'none' });
-          }
-        });
-      }
-    }
-  }, [vehiclePanelOpen]);
-
-  // confirm your ride panel animation (Bottom slide up)
-  useGSAP(() => {
-    if (confirmRidePanelRef.current) {
-      if (confirmRidePanel) {
-        gsap.set(confirmRidePanelRef.current, { display: 'flex' });
-        gsap.fromTo(
-          confirmRidePanelRef.current,
-          { y: "100%", opacity: 0 },
-          {
-            y: "0%",
-            opacity: 1,
-            duration: 0.5,
-            ease: "power3.out",
-            force3D: true,
-          }
-        );
-      } else {
-        gsap.to(confirmRidePanelRef.current, {
-          y: "100%",
-          opacity: 0,
-          duration: 0.4,
-          ease: "power3.in",
-          onComplete: () => {
-            gsap.set(confirmRidePanelRef.current, { display: 'none' });
-          }
-        });
-      }
-    }
-  }, [confirmRidePanel]);
-
-  // looking for driver panel animation (Bottom slide up)
-  useGSAP(() => {
-    if (vehicleFoundRef.current) {
-      if (vehicleFound) {
-        gsap.set(vehicleFoundRef.current, { display: 'flex' });
-        gsap.fromTo(
-          vehicleFoundRef.current,
-          { y: "100%", opacity: 0 },
-          {
-            y: "0%",
-            opacity: 1,
-            duration: 0.5,
-            ease: "power3.out",
-            force3D: true,
-          }
-        );
-      } else {
-        gsap.to(vehicleFoundRef.current, {
-          y: "100%",
-          opacity: 0,
-          duration: 0.4,
-          ease: "power3.in",
-          onComplete: () => {
-            gsap.set(vehicleFoundRef.current, { display: 'none' });
-          }
-        });
-      }
-    }
-  }, [vehicleFound]);
-
-  // waiting for driver panel animation (Bottom slide up)
-  useGSAP(() => {
-    if (waitingForDriverRef.current) {
-      if (waitingForDriver) {
-        gsap.set(waitingForDriverRef.current, { display: 'flex' });
-        gsap.fromTo(
-          waitingForDriverRef.current,
-          { y: "100%", opacity: 0 },
-          {
-            y: "0%",
-            opacity: 1,
-            duration: 0.5,
-            ease: "power3.out",
-            force3D: true,
-          }
-        );
-      } else {
-        gsap.to(waitingForDriverRef.current, {
-          y: "100%",
-          opacity: 0,
-          duration: 0.4,
-          ease: "power3.in",
-          onComplete: () => {
-            gsap.set(waitingForDriverRef.current, { display: 'none' });
-          }
-        });
-      }
-    }
-  }, [waitingForDriver]);
-
- 
+  // bottom sheet animations
+  const sheetSlide = { duration: 0.5, exitDuration: 0.4, fromBottom: true };
+  usePanelSlide(vehiclePanelOpenRef, vehiclePanelOpen, sheetSlide);
+  usePanelSlide(confirmRidePanelRef, confirmRidePanel, sheetSlide);
+  usePanelSlide(vehicleFoundRef, vehicleFound, sheetSlide);
+  usePanelSlide(waitingForDriverRef, waitingForDriver, sheetSlide);
 
   return (
     <div className={`h-[100dvh] w-full max-w-full overflow-hidden flex flex-col lg:flex-row relative font-sans transition-colors duration-300 ${
@@ -429,7 +292,7 @@ const Home = () => {
         }`}>
           
           {/* Top Drag Indicator Pill (Mobile only) */}
-          <div className="w-12 h-1.5 rounded-full bg-zinc-400/40 dark:bg-zinc-600/50 mx-auto mb-3 pointer-events-none lg:hidden" />
+          <DragHandle className="w-12 h-1.5 bg-zinc-400/40 dark:bg-zinc-600/50 mb-3 lg:hidden" />
         
           <div className="px-6 sm:px-8 flex justify-between items-center mb-1">
             <div className="flex items-center space-x-2.5">
@@ -450,43 +313,21 @@ const Home = () => {
           <form onSubmit={submitHandler} className="mt-2 space-y-3">
             {/* pickup input field */}
             <div ref={pickupInputRef} className="px-6 sm:px-8 relative">
-              <div className="relative flex items-center">
-                <div className="absolute left-4 z-10 w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
-                  <i className="ri-map-pin-user-fill text-base"></i>
-                </div>
-                <input
-                  className={`w-full pl-14 pr-24 py-3.5 text-sm font-medium rounded-2xl border transition-all duration-300 outline-none truncate ${
-                    isDarkMode
-                      ? "bg-[#14141b] border-zinc-800 text-white placeholder-zinc-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
-                      : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
-                  }`}
-                  type="text"
-                  onClick={() => {
-                    setPanelOpen(true);
-                    setIsPickupSelected(true);
-                  }}
-                  onChange={async (e) => {
-                    setPickup(e.target.value);
-                    if (e.target.value.length > 2) {
-                      try {
-                        const response = await axios.get(
-                          `${import.meta.env.VITE_BASE_URL}/maps/get-suggestion`,
-                          {
-                            params: { input: e.target.value },
-                            headers: {
-                              Authorization: `Bearer ${localStorage.getItem("token")}`,
-                            },
-                          }
-                        );
-                        setSuggestion(response.data);
-                      } catch (error) {
-                        console.error("Error fetching suggestions:", error);
-                      }
-                    }
-                  }}
-                  value={pickup}
-                  placeholder="Add a pick-up location"
-                />
+              <LocationInput
+                icon="ri-map-pin-user-fill"
+                iconClassName="bg-amber-500/15 border-amber-500/30 text-amber-500"
+                className="pr-24"
+                onClick={() => {
+                  setPanelOpen(true);
+                  setIsPickupSelected(true);
+                }}
+                onChange={(e) => {
+                  setPickup(e.target.value);
+                  fetchSuggestions(e.target.value);
+                }}
+                value={pickup}
+                placeholder="Add a pick-up location"
+              >
                 {pickup ? (
                   <button
                     type="button"
@@ -506,48 +347,26 @@ const Home = () => {
                     <span>Current Location</span>
                   </button>
                 )}
-              </div>
+              </LocationInput>
             </div>
 
             {/* destination input field */}
             <div className="px-6 sm:px-8 relative">
-              <div className="relative flex items-center">
-                <div className="absolute left-4 z-10 w-8 h-8 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400">
-                  <i className="ri-navigation-fill text-base"></i>
-                </div>
-                <input
-                  className={`w-full pl-14 pr-10 py-3.5 text-sm font-medium rounded-2xl border transition-all duration-300 outline-none truncate ${
-                    isDarkMode
-                      ? "bg-[#14141b] border-zinc-800 text-white placeholder-zinc-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
-                      : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
-                  }`}
-                  type="text"
-                  onClick={() => {
-                    setPanelOpen(true);
-                    setIsPickupSelected(false);
-                  }}
-                  onChange={async (e) => {
-                    setDestination(e.target.value);
-                    if (e.target.value.length > 2) {
-                      try {
-                        const response = await axios.get(
-                          `${import.meta.env.VITE_BASE_URL}/maps/get-suggestion`,
-                          {
-                            params: { input: e.target.value },
-                            headers: {
-                              Authorization: `Bearer ${localStorage.getItem("token")}`,
-                            },
-                          }
-                        );
-                        setSuggestion(response.data);
-                      } catch (error) {
-                        console.error("Error fetching suggestions:", error);
-                      }
-                    }
-                  }}
-                  value={destination}
-                  placeholder="Where to? (Enter destination)"
-                />
+              <LocationInput
+                icon="ri-navigation-fill"
+                iconClassName="bg-red-500/15 border-red-500/30 text-red-400"
+                className="pr-10"
+                onClick={() => {
+                  setPanelOpen(true);
+                  setIsPickupSelected(false);
+                }}
+                onChange={(e) => {
+                  setDestination(e.target.value);
+                  fetchSuggestions(e.target.value);
+                }}
+                value={destination}
+                placeholder="Where to? (Enter destination)"
+              >
                 {destination && (
                   <button
                     type="button"
@@ -557,7 +376,7 @@ const Home = () => {
                     <i className="ri-close-circle-fill"></i>
                   </button>
                 )}
-              </div>
+              </LocationInput>
             </div>
 
             {/* Single Full-Width Action Button */}
@@ -598,79 +417,7 @@ const Home = () => {
               <span className="text-[10px] text-zinc-400 font-semibold">Quick Destination</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setDestination("Connaught Place, New Delhi")}
-                className={`p-2.5 rounded-xl border text-left text-xs transition-all flex items-center space-x-2.5 cursor-pointer active:scale-95 ${
-                  isDarkMode
-                    ? "bg-[#14141b] border-zinc-800 hover:border-amber-400/50 text-zinc-200"
-                    : "bg-slate-50 border-slate-200 hover:border-amber-400/50 text-slate-800"
-                }`}
-              >
-                <div className="w-7 h-7 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0 font-bold">
-                  <i className="ri-home-4-fill"></i>
-                </div>
-                <div className="truncate">
-                  <span className="font-bold block leading-tight">Home</span>
-                  <span className="text-[10px] text-zinc-400 truncate block">Connaught Place</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDestination("Cyber City, DLF Phase 2, Gurugram")}
-                className={`p-2.5 rounded-xl border text-left text-xs transition-all flex items-center space-x-2.5 cursor-pointer active:scale-95 ${
-                  isDarkMode
-                    ? "bg-[#14141b] border-zinc-800 hover:border-amber-400/50 text-zinc-200"
-                    : "bg-slate-50 border-slate-200 hover:border-amber-400/50 text-slate-800"
-                }`}
-              >
-                <div className="w-7 h-7 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0 font-bold">
-                  <i className="ri-briefcase-fill"></i>
-                </div>
-                <div className="truncate">
-                  <span className="font-bold block leading-tight">Work</span>
-                  <span className="text-[10px] text-zinc-400 truncate block">Cyber City</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDestination("IGI Airport Terminal 3, New Delhi")}
-                className={`p-2.5 rounded-xl border text-left text-xs transition-all flex items-center space-x-2.5 cursor-pointer active:scale-95 ${
-                  isDarkMode
-                    ? "bg-[#14141b] border-zinc-800 hover:border-amber-400/50 text-zinc-200"
-                    : "bg-slate-50 border-slate-200 hover:border-amber-400/50 text-slate-800"
-                }`}
-              >
-                <div className="w-7 h-7 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0 font-bold">
-                  <i className="ri-plane-fill"></i>
-                </div>
-                <div className="truncate">
-                  <span className="font-bold block leading-tight">Airport</span>
-                  <span className="text-[10px] text-zinc-400 truncate block">T3 Terminal</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDestination("Select CITYWALK, Saket, New Delhi")}
-                className={`p-2.5 rounded-xl border text-left text-xs transition-all flex items-center space-x-2.5 cursor-pointer active:scale-95 ${
-                  isDarkMode
-                    ? "bg-[#14141b] border-zinc-800 hover:border-amber-400/50 text-zinc-200"
-                    : "bg-slate-50 border-slate-200 hover:border-amber-400/50 text-slate-800"
-                }`}
-              >
-                <div className="w-7 h-7 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0 font-bold">
-                  <i className="ri-shopping-bag-3-fill"></i>
-                </div>
-                <div className="truncate">
-                  <span className="font-bold block leading-tight">Shopping</span>
-                  <span className="text-[10px] text-zinc-400 truncate block">Select CITYWALK</span>
-                </div>
-              </button>
-            </div>
+            <SavedPlaces onSelect={setDestination} />
           </div>
 
           {/* Kubik Cash Wallet & Active Promo Coupon Widget */}
@@ -719,75 +466,55 @@ const Home = () => {
         
         </div>
 
-        {/* vehicle panel - Bottom Sheet Container */}
-        <div
-          ref={vehiclePanelOpenRef}
-          className="hidden fixed inset-0 z-50 flex items-end justify-center p-0 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md"
-        >
-          <div className="w-full max-w-md sm:max-w-lg max-h-[85dvh] overflow-y-auto no-scrollbar rounded-t-[2.5rem] sm:rounded-3xl bg-white dark:bg-[#0E131F] border-t sm:border border-slate-200 dark:border-amber-400/20 shadow-[0_-15px_50px_rgba(0,0,0,0.8)] p-5 relative">
-            {/* Top Drag Indicator Pill */}
-            <div className="w-12 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 pointer-events-none" />
+        {/* vehicle panel */}
+        <BottomSheet ref={vehiclePanelOpenRef} className="p-5">
+          {/* Top Drag Indicator Pill */}
+          <DragHandle className="w-12 h-1 bg-zinc-300 dark:bg-zinc-700 mb-3" />
 
-            <div className="flex justify-between items-center px-1 mb-3 pb-3 border-b border-slate-100 dark:border-white/10">
-              <div className="flex items-center space-x-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">Choose a Vehicle</h3>
-              </div>
-              <button
-                onClick={() => {
-                  setPanelOpen(true);
-                  setVehiclePanelOpen(false);
-                }}
-                className="p-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-amber-400 hover:bg-zinc-700 flex items-center justify-center transition-all cursor-pointer"
-              >
-                <i className="ri-close-line text-xl font-bold"></i>
-              </button>
+          <div className="flex justify-between items-center px-1 mb-3 pb-3 border-b border-slate-100 dark:border-white/10">
+            <div className="flex items-center space-x-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+              <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">Choose a Vehicle</h3>
             </div>
-
-            <Vehicle
-              vehiclePanelOpen={vehiclePanelOpen}
-              setConfirmRidePanel={setConfirmRidePanel}
-              setVehiclePanelOpen={setVehiclePanelOpen}
-            />
+            <button
+              onClick={() => {
+                setPanelOpen(true);
+                setVehiclePanelOpen(false);
+              }}
+              className="p-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-amber-400 hover:bg-zinc-700 flex items-center justify-center transition-all cursor-pointer"
+            >
+              <i className="ri-close-line text-xl font-bold"></i>
+            </button>
           </div>
-        </div>
 
-        {/* confirm your ride panel - Bottom Sheet Container */}
-        <div
-          ref={confirmRidePanelRef}
-          className="hidden fixed inset-0 z-50 flex items-end justify-center p-0 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md"
-        >
-          <div className="w-full max-w-md sm:max-w-lg max-h-[85dvh] overflow-y-auto no-scrollbar rounded-t-[2.5rem] sm:rounded-3xl bg-white dark:bg-[#0E131F] border-t sm:border border-slate-200 dark:border-amber-400/20 shadow-[0_-15px_50px_rgba(0,0,0,0.8)] relative">
-            <ConfirmRide
-              setConfirmRidePanel={setConfirmRidePanel}
-              setVehicleFound={setVehicleFound}
-              setPanelOpen={setPanelOpen}
-            />
-          </div>
-        </div>
+          <Vehicle
+            vehiclePanelOpen={vehiclePanelOpen}
+            setConfirmRidePanel={setConfirmRidePanel}
+            setVehiclePanelOpen={setVehiclePanelOpen}
+          />
+        </BottomSheet>
 
-        {/* looking for driver - Bottom Sheet Container */}
-        <div
-          ref={vehicleFoundRef}
-          className="hidden fixed inset-0 z-50 flex items-end justify-center p-0 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md"
-        >
-          <div className="w-full max-w-md sm:max-w-lg max-h-[85dvh] overflow-y-auto no-scrollbar rounded-t-[2.5rem] sm:rounded-3xl bg-white dark:bg-[#0E131F] border-t sm:border border-slate-200 dark:border-amber-400/20 shadow-[0_-15px_50px_rgba(0,0,0,0.8)] relative">
-            <LookingForDriver
-              setVehicleFound={setVehicleFound}
-              setConfirmRidePanel={setConfirmRidePanel}
-            />
-          </div>
-        </div>
+        {/* confirm your ride panel */}
+        <BottomSheet ref={confirmRidePanelRef}>
+          <ConfirmRide
+            setConfirmRidePanel={setConfirmRidePanel}
+            setVehicleFound={setVehicleFound}
+            setPanelOpen={setPanelOpen}
+          />
+        </BottomSheet>
 
-        {/* waiting for driver - Bottom Sheet Container */}
-        <div
-          ref={waitingForDriverRef}
-          className="hidden fixed inset-0 z-50 flex items-end justify-center p-0 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md"
-        >
-          <div className="w-full max-w-md sm:max-w-lg max-h-[85dvh] overflow-y-auto no-scrollbar rounded-t-[2.5rem] sm:rounded-3xl bg-white dark:bg-[#0E131F] border-t sm:border border-slate-200 dark:border-amber-400/20 shadow-[0_-15px_50px_rgba(0,0,0,0.8)] relative">
-            <WaitingForDriver />
-          </div>
-        </div>
+        {/* looking for driver */}
+        <BottomSheet ref={vehicleFoundRef}>
+          <LookingForDriver
+            setVehicleFound={setVehicleFound}
+            setConfirmRidePanel={setConfirmRidePanel}
+          />
+        </BottomSheet>
+
+        {/* waiting for driver */}
+        <BottomSheet ref={waitingForDriverRef}>
+          <WaitingForDriver />
+        </BottomSheet>
 
       </div>
 

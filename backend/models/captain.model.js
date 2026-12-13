@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+const authMethods = require("./authMethods");
 const { image } = require("../config/cloudinary");
 
 const captainSchema = new mongoose.Schema({
@@ -71,27 +70,7 @@ const captainSchema = new mongoose.Schema({
 }
 });
 
-captainSchema.methods.generateAuthToken = function () {
-  if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not defined in the environment variables.");
-  }
-
-  const token = jwt.sign(
-    { _id: this._id.toString() },
-    process.env.JWT_SECRET,
-    { expiresIn: "1d" }
-  );
-
-  return token;
-};
-
-captainSchema.methods.comparePassword = async function (inputPassword) {
-  return await bcrypt.compare(inputPassword, this.password);
-};
-
-captainSchema.statics.hashedPassword = async function (password) {
-  return await bcrypt.hash(password, 10);
-};
+captainSchema.plugin(authMethods);
 
 const captain = mongoose.model("Captain", captainSchema);
 

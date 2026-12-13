@@ -1,37 +1,37 @@
 import { Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AnalyticsProvider } from "./context/AnalyticsContext";
-import Start from "./pages/Start";
+import Start from "./pages/marketing/Start";
 import Home from "./pages/user/Home";
-import UserLogin from "./pages/user/UserLogin";
-import UserSignUp from "./pages/user/UserSignUp";
-import UserLogout from "./pages/user/UserLogout";
-import UserProtectorWrapper from "./pages/user/UserProtectWrapper";
+import UserLogin from "./pages/auth/UserLogin";
+import UserSignUp from "./pages/auth/UserSignUp";
+import UserLogout from "./pages/auth/UserLogout";
+import UserProtectorWrapper from "./routes/UserProtectWrapper";
 import Riding from "./pages/user/Riding";
 
-import RidePage from "./pages/RidePage";
-import CategoriesPage from "./pages/CategoriesPage";
-import DrivePage from "./pages/DrivePage";
-import SafetyPage from "./pages/SafetyPage";
-import ArchitecturePage from "./pages/ArchitecturePage";
-import PrivacyPage from "./pages/PrivacyPage";
-import AccessibilityPage from "./pages/AccessibilityPage";
-import TermsPage from "./pages/TermsPage";
+import RidePage from "./pages/marketing/RidePage";
+import CategoriesPage from "./pages/marketing/CategoriesPage";
+import DrivePage from "./pages/marketing/DrivePage";
+import SafetyPage from "./pages/marketing/SafetyPage";
+import ArchitecturePage from "./pages/marketing/ArchitecturePage";
+import PrivacyPage from "./pages/legal/PrivacyPage";
+import AccessibilityPage from "./pages/legal/AccessibilityPage";
+import TermsPage from "./pages/legal/TermsPage";
 
-import ScrollToTop from "./components/ScrollToTop";
-import CaptainLogin from "./pages/captain/CaptainLogin";
-import CaptainSignUp from "./pages/captain/CaptainSignUp";
-import CaptainProtectWrapper from "./pages/captain/captainProtectWrapper";
+import ScrollToTop from "./components/layout/ScrollToTop";
+import CaptainLogin from "./pages/auth/CaptainLogin";
+import CaptainSignUp from "./pages/auth/CaptainSignUp";
+import CaptainProtectWrapper from "./routes/CaptainProtectWrapper";
 import CaptainHome from "./pages/captain/CaptainHome";
 import CaptainRiding from "./pages/captain/CaptainRiding";
-import CaptainLogout from "./pages/captain/CaptainLogout";
+import CaptainLogout from "./pages/auth/CaptainLogout";
 import { Toaster } from "react-hot-toast";
-import UserProfile from "./components/UserProfile";
-import CaptainProfile from "./components/CaptainProfile";
+import UserProfile from "./pages/user/UserProfile";
+import CaptainProfile from "./pages/captain/CaptainProfile";
 import NotFound from "./pages/NotFound";
-import AnalyticsDashboard from "./pages/AnalyticsDashboard";
+import AnalyticsDashboard from "./pages/admin/AnalyticsDashboard";
 
-import ErrorBoundary from "./components/ErrorBoundary";
+import ErrorBoundary from "./components/common/ErrorBoundary";
 
 function App() {
   return (

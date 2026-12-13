@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const { body } = require('express-validator');
 const paymentController = require('../controllers/payment.controller');
+const validate = require("../middlewares/validate.middleware");
 
 
 // Create order with validation
@@ -25,7 +26,7 @@ body('notes')
 .optional()
 .isObject()
 .withMessage('Notes must be an object'), 
-paymentController.createOrder);
+validate("error"), paymentController.createOrder);
 
 // Verify payment with validation
 router.post("/verify", 
@@ -48,6 +49,6 @@ body("socketId")
 .isString()
 .notEmpty()
 .withMessage("Captain socket is id missing"),
-paymentController.verifyPayment);
+validate("error"), paymentController.verifyPayment);
 
 module.exports = router;

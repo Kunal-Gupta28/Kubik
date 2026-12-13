@@ -1,12 +1,13 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useRef, useState } from "react";
-import LiveTracking from "../../components/LiveTracking";
-import SidebarHeader from "../../components/SidebarHeader";
+import LiveTracking from "../../components/ride/LiveTracking";
+import SidebarHeader from "../../components/layout/SidebarHeader";
 import axios from "axios";
 import gsap from "gsap";
 import { SocketContext } from "../../context/socketContext";
 import { useRideContext } from "../../context/RideContext";
 import { toast } from "react-hot-toast";
+import { apiUrl, authHeader } from "../../lib/api";
 
 const CaptainRiding = () => {
   const location = useLocation();
@@ -68,12 +69,10 @@ const CaptainRiding = () => {
   const handleFinishRide = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BASE_URL}/rides/end-ride`,
+        apiUrl("/rides/end-ride"),
         { rideId: ride?._id },
         {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
+          headers: authHeader(),
         }
       );
       if (response.data.success) {

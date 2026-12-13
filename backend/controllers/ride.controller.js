@@ -1,7 +1,6 @@
 const rideService = require("../services/ride.service");
 const mapService = require("../services/map.service");
 const rideModel = require("../models/ride.model");
-const { validationResult } = require("express-validator");
 const { sendMessageToSocketId } = require("../socket");
 
 module.exports.getFare = async (req, res) => {
@@ -21,12 +20,6 @@ module.exports.getFare = async (req, res) => {
 };
 
 module.exports.createRide = async (req, res) => {
-  const error = validationResult(req);
-
-  if (!error.isEmpty()) {
-    return res.status(400).json({ error: error.array() });
-  }
-
   const { pickupPoint, destination, fare, distance, duration  } = req.body;
 
   try {
@@ -71,12 +64,6 @@ module.exports.createRide = async (req, res) => {
 };
 
 module.exports.confirmRide = async (req, res) => {
-  const error = validationResult(req);
-
-  if (!error.isEmpty()) {
-    return res.status(400).json({ error: error.array() });
-  }
-
   const { rideId } = req.body;
   try {
     const ride = await rideService.confirmRide({ rideId, captain: req.captain });
@@ -101,12 +88,6 @@ module.exports.confirmRide = async (req, res) => {
 };
 
 module.exports.startRide = async (req,res)=>{
-  const error = validationResult(req)
-
-  if(!error.isEmpty()){
-    return res.status(400).json({error:error.array()})
-  }
-
   const {rideId,otp} = req.query
 
   try {
@@ -123,11 +104,6 @@ module.exports.startRide = async (req,res)=>{
 };
 
 module.exports.endRide = async (req, res) => {
-  const error = validationResult(req);
-  if (!error.isEmpty()) {
-    return res.status(400).json({ error: error.array() });
-  }
-
   const { rideId } = req.body;
 
   try {
@@ -144,36 +120,31 @@ module.exports.endRide = async (req, res) => {
   }
 };
 
-module.exports.getUserRideHistory = async (req, res) => {
+// Newest first ride list for one side of the ride, with the other side populated
+const sendRideHistory = async (res, { filter, populate, label }) => {
   try {
     const rides = await rideModel
-      .find({ user: req.user._id })
-      .populate({
-        path: "captain",
-        select: "fullname vehicle image status",
-      })
+      .find(filter)
+      .populate(populate)
       .sort({ createdAt: -1 });
 
     res.status(200).json({ success: true, rides });
   } catch (error) {
-    console.error("Error fetching user ride history:", error);
+    console.error(`Error fetching ${label} ride history:`, error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
 
-module.exports.getCaptainRideHistory = async (req, res) => {
-  try {
-    const rides = await rideModel
-      .find({ captain: req.captain._id })
-      .populate({
-        path: "user",
-        select: "fullname email image",
-      })
-      .sort({ createdAt: -1 });
+module.exports.getUserRideHistory = (req, res) =>
+  sendRideHistory(res, {
+    filter: { user: req.user._id },
+    populate: { path: "captain", select: "fullname vehicle image status" },
+    label: "user",
+  });
 
-    res.status(200).json({ success: true, rides });
-  } catch (error) {
-    console.error("Error fetching captain ride history:", error);
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
+module.exports.getCaptainRideHistory = (req, res) =>
+  sendRideHistory(res, {
+    filter: { captain: req.captain._id },
+    populate: { path: "user", select: "fullname email image" },
+    label: "captain",
+  });

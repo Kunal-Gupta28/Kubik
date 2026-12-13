@@ -3,6 +3,7 @@ const { query } = require("express-validator");
 const router = express.Router();
 const authMiddleware = require("../middlewares/auth.middlewares");
 const mapController = require("../controllers/map.controller");
+const validate = require("../middlewares/validate.middleware");
 
 // Route for converting address into coordinates
 router.get(
@@ -27,7 +28,7 @@ router.get(
       }
     },
   ],
-  mapController.getAddressCoordinate
+  validate("error"), mapController.getAddressCoordinate
 );
 
 
@@ -40,7 +41,7 @@ router.get(
       .withMessage("userCoordinates must be a string like 'latitude,longitude'"),
   ],
   authMiddleware.authUser,
-  mapController.getReverseGeocode
+  validate("error"), mapController.getReverseGeocode
 );
 
 
@@ -58,7 +59,7 @@ router.get(
       .withMessage("Destination must be at least 3 characters long"),
   ],
   authMiddleware.authUser,
-  mapController.getDistanceTime 
+  validate("error"), mapController.getDistanceTime 
 );
  
 // Route to get address suggestions
@@ -71,7 +72,7 @@ router.get(
       .withMessage("Input query must be at least 3 characters long"),
   ],
   authMiddleware.authUser,
-  mapController.getAutoCompleteSuggestion
+  validate(), mapController.getAutoCompleteSuggestion
 );
 
 module.exports = router;    

@@ -3,6 +3,10 @@ const crypto = require("crypto");
 const mapService = require("./map.service");
 const rideModel = require("../models/ride.model");
 
+// Loads the ride's user, captain and otp along with it
+const withRideDetails = (query) =>
+  query.populate("user").populate("captain").select("+otp");
+
 // Get fare estimates based on pickup and destination
 module.exports.getFare = async (pickupPoint, destination) => {
   if (!pickupPoint || !destination) {
@@ -78,11 +82,11 @@ module.exports.confirmRide = async ({ rideId, captain }) => {
     throw new Error("Ride ID and captain are required");
   }
 
-  const updated = await rideModel.findOneAndUpdate(
+  const updated = await withRideDetails(rideModel.findOneAndUpdate(
     { _id: rideId },
     { status: "accepted", captain: captain._id },
     { new: true }
-  ).populate("user").populate("captain").select("+otp");
+  ));
 
   if (!updated) {
     throw new Error("Ride not found");
@@ -97,10 +101,7 @@ module.exports.startRide = async ({ rideId, otp, captain }) => {
     throw new Error("Ride ID, OTP, and captain are required");
   }
 
-  const ride = await rideModel.findOne({ _id: rideId })
-    .populate("user")
-    .populate("captain")
-    .select("+otp");
+  const ride = await withRideDetails(rideModel.findOne({ _id: rideId }));
 
   if (!ride) throw new Error("Ride not found");
   if (ride.status !== "accepted") throw new Error("Ride not accepted");
@@ -118,10 +119,7 @@ module.exports.endRide = async ({ rideId, captain }) => {
     throw new Error("Ride ID and captain are required");
   }
 
-  const ride = await rideModel.findOne({ _id: rideId, captain: captain._id })
-    .populate("user")
-    .populate("captain")
-    .select("+otp");
+  const ride = await withRideDetails(rideModel.findOne({ _id: rideId, captain: captain._id }));
 
   if (!ride) throw new Error("Ride not found");
   if (ride.status !== "ongoing") throw new Error("Ride is not ongoing");
