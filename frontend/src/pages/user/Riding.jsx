@@ -132,7 +132,6 @@ const Riding = () => {
       <div
         ref={rideDetailsRef}
         className="fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 bg-black/60 dark:bg-black/80 backdrop-blur-md translate-y-full transition-transform duration-500"
-        style={{ transform: "translateY(100%)" }}
       >
         <div className="w-full max-w-lg bg-white dark:bg-[#0E131F] border-t lg:border border-slate-200 dark:border-amber-400/20 shadow-2xl rounded-t-[2.5rem] lg:rounded-3xl p-6 sm:p-8 max-h-[90dvh] overflow-y-auto no-scrollbar relative space-y-4">
           <DragHandle className="w-12 h-1 bg-slate-300 dark:bg-zinc-700 -mt-2 mb-1 lg:hidden" />

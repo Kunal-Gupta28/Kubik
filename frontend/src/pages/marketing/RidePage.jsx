@@ -1,6 +1,5 @@
 import HighlightedTitle from "../../components/common/HighlightedTitle";
 import { Link, useNavigate } from 'react-router-dom';
-import KubikLogoIcon from '../../components/common/KubikLogoIcon';
 import RideInput from '../../components/marketing/RideInput';
 import { useTheme } from '../../context/ThemeContext';
 import { useFareSearch } from '../../hooks/useFareSearch';

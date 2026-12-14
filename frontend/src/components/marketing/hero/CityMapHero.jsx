@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { useEffect, useId, useRef, useState } from 'react';
-import './city-map-hero.css';
+
 import { advanceTraffic, createTraffic, crossings, pedestrians, riderPosition, signalColor, traffic, trips, walkerPositions } from './cityTraffic';
 
 // Each lot ends before the sidewalk. The last number selects a rooftop tile.

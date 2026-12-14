@@ -53,7 +53,6 @@ class ErrorBoundary extends Component {
           <div className="absolute bottom-10 right-10 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 max-w-lg w-full bg-[#0E131F]/90 border border-zinc-800/90 rounded-3xl p-6 sm:p-8 backdrop-blur-2xl shadow-2xl space-y-6 text-center">
-            
             {/* Warning Icon Badge */}
             <div className="w-16 h-16 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 mx-auto flex items-center justify-center text-3xl shadow-lg shadow-red-500/10">
               <i className="ri-error-warning-fill"></i>
@@ -68,7 +67,8 @@ class ErrorBoundary extends Component {
                 Something went wrong
               </h1>
               <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed max-w-sm mx-auto">
-                An unexpected error occurred in this view. Don't worry, your trip data and session remain protected.
+                An unexpected error occurred in this view. Don't worry, your
+                trip data and session remain protected.
               </p>
             </div>
 
@@ -96,11 +96,19 @@ class ErrorBoundary extends Component {
               <div className="flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => this.setState({ showDetails: !this.state.showDetails })}
+                  onClick={() =>
+                    this.setState({ showDetails: !this.state.showDetails })
+                  }
                   className="text-[11px] font-bold text-zinc-400 hover:text-amber-400 transition-colors flex items-center space-x-1.5 cursor-pointer"
                 >
-                  <i className={`ri-arrow-right-s-line text-sm transition-transform ${this.state.showDetails ? "rotate-90" : ""}`}></i>
-                  <span>{this.state.showDetails ? "Hide Technical Details" : "Show Technical Details"}</span>
+                  <i
+                    className={`ri-arrow-right-s-line text-sm transition-transform ${this.state.showDetails ? "rotate-90" : ""}`}
+                  ></i>
+                  <span>
+                    {this.state.showDetails
+                      ? "Hide Technical Details"
+                      : "Show Technical Details"}
+                  </span>
                 </button>
 
                 {this.state.showDetails && (
@@ -124,7 +132,6 @@ class ErrorBoundary extends Component {
                 </div>
               )}
             </div>
-
           </div>
         </div>
       );

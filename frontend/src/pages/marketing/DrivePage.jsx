@@ -48,7 +48,7 @@ const DrivePage = () => {
 
           <div className="drive-actions flex items-center justify-center space-x-4 pt-8">
             <Link
-              to="/captains/signup"
+              to="/captains/register"
               className="px-8 py-4 rounded-2xl font-extrabold text-base bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/25 btn-shimmer btn-interactive btn-icon-slide cursor-pointer flex items-center space-x-2"
             >
               <span>Register as Captain</span>

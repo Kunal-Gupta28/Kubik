@@ -69,7 +69,7 @@ const UserProfile = () => {
   const handleLogout = async () => {
     if (!(await logout("user"))) return;
     setUser(null);
-    navigate("/login");
+    navigate("/users/login");
   };
 
   if (isLoading) return <ProfileLoading />;

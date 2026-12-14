@@ -17,12 +17,6 @@ import OsmMap from "./OsmMap";
 import { getVehicleIcon } from "./vehicleIcons";
 import { apiUrl } from "../../lib/api";
 
-const containerStyle = {
-  width: "100%",
-  height: "100%",
-  position: "relative",
-};
-
 const libraries = ["places"];
 
 const GOOGLE_KEY = import.meta.env.VITE_GOOGLE_MAP_API_KEY;
@@ -538,7 +532,7 @@ const MyMap = (props) => {
   ].filter(Boolean);
 
   return (
-    <div style={containerStyle} className="relative w-full h-full overflow-hidden">
+    <div className="relative w-full h-full overflow-hidden">
       {useGoogle ? (
         <GoogleMap
           mapContainerStyle={{ width: "100%", height: "100%" }}

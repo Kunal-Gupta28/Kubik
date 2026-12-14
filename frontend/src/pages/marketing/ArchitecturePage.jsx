@@ -360,7 +360,7 @@ captainSchema.index({ location: '2dsphere' });`
               <i className="ri-shield-user-line text-2xl text-yellow-500"></i>
               <h4 className="font-bold text-lg">Role Access Guards</h4>
               <p className={`text-xs sm:text-sm leading-relaxed ${mutedText(isDarkMode)}`}>
-                &lt;UserProtectorWrapper&gt; and &lt;CaptainProtectWrapper&gt; validate the session (JWT in an httpOnly cookie) before rendering protected riding screens, auto-redirecting unauthenticated requests.
+                The &lt;RequireAuth&gt; route guard validates the session (JWT in an httpOnly cookie) before rendering protected riding screens, auto-redirecting unauthenticated requests.
               </p>
             </div>
           </div>

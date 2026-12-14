@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import CityMapHero from "../components/marketing/hero/CityMapHero";
 import { useTheme } from "../context/ThemeContext";
-import "./not-found.css";
+
 import DarkModeToggle from "../components/common/DarkModeToggle";
 import KubikLogoIcon from "../components/common/KubikLogoIcon";
 
