@@ -1,6 +1,6 @@
 const http = require("http");
-const app = require("./app");
-const {initializingSocket} = require('./socket')
+const app = require("./src/app");
+const {initializingSocket} = require('./src/sockets/socket')
 const port = process.env.PORT || 3000;
 const server = http.createServer(app);
 

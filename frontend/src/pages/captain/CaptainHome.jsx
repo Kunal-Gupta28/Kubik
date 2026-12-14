@@ -1,19 +1,21 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import axios from "axios";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import SidebarHeader from "../../components/SidebarHeader";
-import LiveTracking from "../../components/LiveTracking";
-import CaptainDetails from "../../components/CaptainDetails";
-import RidePopUpPanel from "../../components/RidePopUpPanel";
-import ConfirmRidePopUpPanel from "../../components/ConfirmRidePopUpPanel";
+import SidebarHeader from "../../components/layout/SidebarHeader";
+import PopUpModal from "../../components/captain/PopUpModal";
+import { usePanelSlide } from "../../hooks/usePanelSlide";
+import { useMenuAnimation } from "../../hooks/useMenuAnimation";
+import LiveTracking from "../../components/ride/LiveTracking";
+import CaptainDetails from "../../components/captain/CaptainDetails";
+import RidePopUpPanel from "../../components/captain/RidePopUpPanel";
+import ConfirmRidePopUpPanel from "../../components/captain/ConfirmRidePopUpPanel";
 
 // context
 import { useCaptainContext } from "../../context/CaptainContext";
 import { SocketContext } from "../../context/socketContext";
 import { useRideContext } from "../../context/RideContext";
+import { apiUrl } from "../../lib/api";
+import { getPosition } from "../../lib/location";
 
 const CaptainHome = () => {
   const ridePopUpPanelRef = useRef(null);
@@ -29,26 +31,27 @@ const CaptainHome = () => {
   const { captain } = useCaptainContext();
   const { ride, setRide } = useRideContext()
 
-  const navigate = useNavigate();
-  const [setActiveRide] = useState(null);
+  const [accepting, setAccepting] = useState(false);
 
   useEffect(() => {
-    if (!captain) return;
+    if (!captain?._id || !socket) return;
 
     socket.emit("join", {
       userId: captain._id,
       userType: "captain",
     });
 
-    const updateLocation = () => {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition((position) => {
-          socket.emit("update-location-captain", {
-            userId: captain._id,
-            ltd: position.coords.latitude,
-            lng: position.coords.longitude,
-          });
+    const updateLocation = async () => {
+      try {
+        const { coords } = await getPosition();
+        setCoordinates({ lat: coords.latitude, lng: coords.longitude });
+        socket.emit("update-location-captain", {
+          userId: captain._id,
+          ltd: coords.latitude,
+          lng: coords.longitude,
         });
+      } catch (error) {
+        console.warn("Could not get captain location:", error.message);
       }
     };
 
@@ -56,6 +59,7 @@ const CaptainHome = () => {
     updateLocation();
 
     socket.on("new-ride", (data) => {
+      if (ride?.status === "accepted" || ride?.status === "ongoing") return;
       setRide(data);
       setRidePopUpPanel(true);
     });
@@ -64,100 +68,45 @@ const CaptainHome = () => {
       clearInterval(intervalId);
       socket.off("new-ride");
     };
-  }, [captain]);
+  }, [captain, socket, ride?.status]);
 
   useEffect(() => {
-    const handleRideRequest = (ride) => {
+    const handleRideRequest = (incomingRide) => {
+      if (ride?.status === "accepted" || ride?.status === "ongoing") return;
       toast.success("New ride request received!");
-      setActiveRide(ride);
+      setRide(incomingRide);
+      setRidePopUpPanel(true);
     };
 
     socket?.on("ride-request", handleRideRequest);
     return () => socket?.off("ride-request", handleRideRequest);
-  }, [socket]);
+  }, [socket, ride?.status, setRide]);
 
 
-  const confirmRide = async (rideId) => {
+  const confirmRide = async () => {
+    if (accepting || !ride?._id) return;
+    setAccepting(true);
     try {
-      const response = await axios.post(
-        `${import.meta.env.VITE_BASE_URL}/rides/confirm`,
-        { rideId:ride._id },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }
-      );
-      
-      if (response.data.success) {
-        navigate("/captains/riding", {
-          state: { ride: response.data.ride },
-        });
-      }
+      const response = await axios.post(apiUrl("/rides/confirm"), { rideId: ride._id });
+      const accepted = response.data.ride || response.data;
+      if (!accepted._id) throw new Error("Invalid ride response");
+      setRide(accepted);
+      setRidePopUpPanel(false);
+      setConfirmRidePopUpPanel(true);
+      toast.success("Ride accepted. Meet your passenger at pickup.");
     } catch (error) {
-      toast.error("Failed to accept ride");
+      toast.error(error.response?.data?.message || "Unable to accept this ride. Please try again.");
+    } finally {
+      setAccepting(false);
     }
   };
 
-  // GSAP animations for popups with backdrop opacity and slide
-  useGSAP(() => {
-    if (ridePopUpPanelRef.current) {
-      if (ridePopUpPanel) {
-        gsap.set(ridePopUpPanelRef.current, { display: 'flex' });
-        gsap.to(ridePopUpPanelRef.current, {
-          y: "0%",
-          opacity: 1,
-          duration: 0.4,
-          ease: "power3.out",
-        });
-      } else {
-        gsap.to(ridePopUpPanelRef.current, {
-          y: "100%",
-          opacity: 0,
-          duration: 0.3,
-          ease: "power3.in",
-          onComplete: () => {
-            gsap.set(ridePopUpPanelRef.current, { display: 'none' });
-          }
-        });
-      }
-    }
-  }, [ridePopUpPanel]);
+  // popup animations
+  const popUpSlide = { duration: 0.4, exitDuration: 0.3 };
+  usePanelSlide(ridePopUpPanelRef, ridePopUpPanel, popUpSlide);
+  usePanelSlide(confirmRidePopUpPanelRef, confirmRidePopUpPanel, popUpSlide);
   
-  useGSAP(() => {
-    if (confirmRidePopUpPanelRef.current) {
-      if (confirmRidePopUpPanel) {
-        gsap.set(confirmRidePopUpPanelRef.current, { display: 'flex' });
-        gsap.to(confirmRidePopUpPanelRef.current, {
-          y: "0%",
-          opacity: 1,
-          duration: 0.4,
-          ease: "power3.out",
-        });
-      } else {
-        gsap.to(confirmRidePopUpPanelRef.current, {
-          y: "100%",
-          opacity: 0,
-          duration: 0.3,
-          ease: "power3.in",
-          onComplete: () => {
-            gsap.set(confirmRidePopUpPanelRef.current, { display: 'none' });
-          }
-        });
-      }
-    }
-  }, [confirmRidePopUpPanel]);
-  
-  useGSAP(() => {
-    if (menuRef.current) {
-      gsap.to(menuRef.current, {
-        opacity: isMenuOpen ? 1 : 0,
-        y: isMenuOpen ? 0 : -100,
-        duration: 0.3,
-        ease: "power2.out",
-      });
-    }
-  }, [isMenuOpen]);
+  useMenuAnimation(menuRef, isMenuOpen);
   
 
   return (
@@ -167,6 +116,12 @@ const CaptainHome = () => {
         {/* Sidebar Header inside Left Panel */}
         <SidebarHeader userType="captain" />
         
+        {ride?.status === "accepted" && (
+          <button onClick={() => setConfirmRidePopUpPanel(true)} className="m-4 p-4 rounded-2xl bg-amber-400 text-black text-left font-semibold">
+            <span className="block text-xs mb-1">ACTIVE PICKUP</span>
+            Meet your passenger · Verify OTP →
+          </button>
+        )}
         {/* Scrollable Captain Details Body */}
         <div className="flex-1 overflow-y-auto no-scrollbar">
           <CaptainDetails captain={captain} />
@@ -181,32 +136,23 @@ const CaptainHome = () => {
         />
       </div>
 
-      {/* Incoming Ride Panel - Responsive Modal Container */}
-      <div
-        ref={ridePopUpPanelRef}
-        className="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 bg-black/60 dark:bg-black/80 backdrop-blur-md"
-      >
-        <div className="w-full max-w-md lg:max-w-xl max-h-[85dvh] overflow-y-auto no-scrollbar shadow-2xl">
-          <RidePopUpPanel
-            confirmRide={confirmRide}
-            setRidePopUpPanel={setRidePopUpPanel}
-            setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
-          />
-        </div>
-      </div>
+      {/* Incoming ride request */}
+      <PopUpModal ref={ridePopUpPanelRef}>
+        <RidePopUpPanel
+          confirmRide={confirmRide}
+          accepting={accepting}
+          setRidePopUpPanel={setRidePopUpPanel}
+          setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
+        />
+      </PopUpModal>
 
-      {/* Confirm Ride Panel - Responsive Modal Container */}
-      <div
-        ref={confirmRidePopUpPanelRef}
-        className="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 bg-black/60 dark:bg-black/80 backdrop-blur-md"
-      >
-        <div className="w-full max-w-md lg:max-w-xl max-h-[85dvh] overflow-y-auto no-scrollbar shadow-2xl">
-          <ConfirmRidePopUpPanel
-            setRidePopUpPanel={setRidePopUpPanel}
-            setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
-          />
-        </div>
-      </div>
+      {/* OTP confirmation */}
+      <PopUpModal ref={confirmRidePopUpPanelRef}>
+        <ConfirmRidePopUpPanel
+          setRidePopUpPanel={setRidePopUpPanel}
+          setConfirmRidePopUpPanel={setConfirmRidePopUpPanel}
+        />
+      </PopUpModal>
     </div>
   );
 };

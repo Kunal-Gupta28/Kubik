@@ -1,12 +1,13 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useRef, useState } from "react";
-import LiveTracking from "../../components/LiveTracking";
-import SidebarHeader from "../../components/SidebarHeader";
+import LiveTracking from "../../components/ride/LiveTracking";
+import SidebarHeader from "../../components/layout/SidebarHeader";
 import axios from "axios";
 import gsap from "gsap";
 import { SocketContext } from "../../context/socketContext";
 import { useRideContext } from "../../context/RideContext";
 import { toast } from "react-hot-toast";
+import { apiUrl } from "../../lib/api";
 
 const CaptainRiding = () => {
   const location = useLocation();
@@ -28,6 +29,7 @@ const CaptainRiding = () => {
   }, [state.ride, setRide]);
 
   const [finishRidePanel, setFinishRidePanel] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const finishRideRef = useRef(null);
 
   // Listen for payment success event
@@ -66,24 +68,25 @@ const CaptainRiding = () => {
   };
 
   const handleFinishRide = async () => {
+    if (finishing || !ride?._id) return;
+    setFinishing(true);
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BASE_URL}/rides/end-ride`,
-        { rideId: ride?._id },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }
+        apiUrl("/rides/end-ride"),
+        { rideId: ride?._id }
       );
       if (response.data.success) {
-        navigate("/captains/home");
+        setRide(null);
+        toast.success("Trip completed. You are ready for your next ride.");
+        navigate("/captains/home", { replace: true });
       } else {
         toast.error(response.data.message || "Failed to finish ride");
       }
     } catch (error) {
       toast.error("Something went wrong while finishing the ride.");
       console.error("Error finishing ride:", error);
+    } finally {
+      setFinishing(false);
     }
   };
 
@@ -110,14 +113,14 @@ const CaptainRiding = () => {
         />
 
         {/* Floating Control Panel Bar */}
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-lg lg:max-w-xl z-40 p-4 sm:p-5 bg-white/95 dark:bg-[#111116]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex items-center justify-between gap-4">
+        <div className="day-panel fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-lg lg:max-w-xl z-40 p-4 sm:p-5 bg-white/95 dark:bg-[#111116]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-lg">
               <i className="ri-navigation-fill animate-pulse"></i>
             </div>
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">Distance to Destination</span>
-              <span className="text-sm font-bold text-slate-900 dark:text-white">{ride?.distance || distance ? `~${ride?.distance || distance}` : "4.2 Km"} Remaining</span>
+              <span className="text-sm font-bold text-slate-900 dark:text-white">{ride?.distance || distance ? `~${ride?.distance || distance}` : "Distance unavailable"} Remaining</span>
             </div>
           </div>
 
@@ -156,10 +159,11 @@ const CaptainRiding = () => {
                 Cancel
               </button>
               <button
+                disabled={finishing || !ride?._id}
                 onClick={handleFinishRide}
                 className="py-3 px-4 rounded-xl bg-[#06C167] hover:bg-[#05a85a] text-black font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.98] cursor-pointer"
               >
-                Confirm Drop-off
+                {finishing ? "Completing…" : "Confirm Drop-off"}
               </button>
             </div>
           </div>

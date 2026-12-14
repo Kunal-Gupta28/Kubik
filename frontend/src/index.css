@@ -161,74 +161,27 @@ html:not(.dark) select option {
   color: #0f172a !important;
 }
 
-/* Light Mode Premium Elevation & Soft Layered Shadows System */
-html:not(.dark) {
-  --shadow-subtle: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
-  --shadow-medium: 0 12px 32px -4px rgba(15, 23, 42, 0.09), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
-  --shadow-floating: 0 24px 60px -8px rgba(15, 23, 42, 0.14), 0 8px 24px -4px rgba(15, 23, 42, 0.06);
+/* Dark theme for the OpenStreetMap fallback tiles */
+.osm-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
 }
 
-html:not(.dark) input,
-html:not(.dark) select,
-html:not(.dark) textarea {
-  box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.05);
-  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+/* App screens (.kb) stay flat: no global shadows, lifts or amber hover glow */
+.kb,
+.kb *,
+.kb *:hover,
+.kb *:focus {
+  box-shadow: none !important;
 }
-
-html:not(.dark) input:focus,
-html:not(.dark) select:focus,
-html:not(.dark) textarea:focus {
-  box-shadow: 0 6px 20px -2px rgba(245, 158, 11, 0.25), 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+.kb button:active {
+  transform: scale(0.99) !important;
 }
-
-html:not(.dark) .btn-interactive,
-html:not(.dark) button:not(.bg-transparent) {
-  box-shadow: 0 6px 18px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+.kb .kb-raised {
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.25) !important;
 }
-
-html:not(.dark) .btn-interactive:hover,
-html:not(.dark) button:not(.bg-transparent):hover {
-  box-shadow: 0 12px 28px -3px rgba(245, 158, 11, 0.32), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+html:not(.dark) .kb input:focus {
+  box-shadow: none !important;
 }
-
-html:not(.dark) .shadow-soft {
-  box-shadow: var(--shadow-subtle);
+.kb input:focus-visible {
+  outline: none;
 }
-
-html:not(.dark) .shadow-medium {
-  box-shadow: var(--shadow-medium);
-}
-
-html:not(.dark) .shadow-floating {
-  box-shadow: var(--shadow-floating);
-}
-
-html:not(.dark) header,
-html:not(.dark) nav {
-  box-shadow: 0 6px 24px -4px rgba(15, 23, 42, 0.07);
-}
-
-/* Light Mode Global Card Shadows System */
-html:not(.dark) .bg-white,
-html:not(.dark) .bg-slate-50,
-html:not(.dark) .bg-gray-50,
-html:not(.dark) .bg-gray-100 {
-  box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
-}
-
-html:not(.dark) .rounded-3xl,
-html:not(.dark) .rounded-2xl,
-html:not(.dark) .rounded-xl {
-  box-shadow: 0 12px 35px -5px rgba(15, 23, 42, 0.09), 0 4px 14px -2px rgba(15, 23, 42, 0.05);
-  transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
-}
-
-html:not(.dark) .rounded-3xl:hover,
-html:not(.dark) .rounded-2xl:hover {
-  box-shadow: 0 18px 45px -6px rgba(15, 23, 42, 0.12), 0 6px 18px -3px rgba(15, 23, 42, 0.06);
-}
-
-
-
-
-

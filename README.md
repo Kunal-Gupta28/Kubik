@@ -100,12 +100,9 @@ kubik/
 │   │   └── App.jsx
 │   └── package.json
 ├── backend/
-│   ├── controllers/           # user.controller, captain.controller, ride.controller, map.controller
-│   ├── models/                # user.model, captain.model, ride.model, blacklistToken.model
-│   ├── routes/                # user, captain, ride, map routes
-│   ├── services/              # ride.service, maps.service
-│   ├── socket.js              # Socket.IO connection & event handlers
-│   └── server.js              # Express app entry point
+│   ├── src/                   # app.js, routes, validators, middlewares, controllers,
+│   │                          # services, models, sockets, config, seeds
+│   └── server.js              # HTTP + Socket.IO entry point
 └── README.md
 ```
 
@@ -134,6 +131,8 @@ Create a `.env` file in `backend/`:
 PORT=4000
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_key
+# Frontend URL(s) allowed to send the auth cookie, comma separated (required in production)
+CLIENT_URL=http://localhost:5173
 GOOGLE_MAPS_API_KEY=your_google_maps_api_key
 ```
 Start backend:
