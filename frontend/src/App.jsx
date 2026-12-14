@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Route, Navigate } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AnalyticsProvider } from "./context/AnalyticsContext";
 import Start from "./pages/marketing/Start";
@@ -33,13 +33,15 @@ import AnalyticsDashboard from "./pages/admin/AnalyticsDashboard";
 
 import ErrorBoundary from "./components/common/ErrorBoundary";
 
+import RememberedRoutes from "./components/common/RememberedRoutes";
+
 function App() {
   return (
     <ThemeProvider>
       <AnalyticsProvider>
         <ScrollToTop />
         <ErrorBoundary>
-          <Routes>
+          <RememberedRoutes>
           <Route path="/" element={<Start />} />
           <Route path="/ride" element={<RidePage />} />
           <Route path="/categories" element={<CategoriesPage />} />
@@ -132,8 +134,9 @@ function App() {
             }
           />
 
+          <Route path="/captain-home" element={<Navigate to="/captains/home" replace />} />
           <Route path="*" element={<NotFound />} />
-        </Routes>
+        </RememberedRoutes>
         </ErrorBoundary>
 
         <Toaster

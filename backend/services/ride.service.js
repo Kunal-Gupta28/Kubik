@@ -76,20 +76,36 @@ module.exports.createRideModel = async (user, pickupPoint, destination, fare, di
   }
 };
 
+// How long a ride request waits for a captain (the rider's screen counts down the same time)
+const SEARCH_TIMEOUT_MS = 120 * 1000;
+
+// Rider stops searching; only a ride nobody has accepted can be cancelled
+module.exports.cancelRide = ({ rideId, user }) =>
+  rideModel.findOneAndUpdate(
+    { _id: rideId, user: user._id, status: "pending" },
+    { status: "cancel" },
+    { new: true }
+  );
+
 // Accept ride (Captain confirms)
 module.exports.confirmRide = async ({ rideId, captain }) => {
   if (!rideId || !captain) {
     throw new Error("Ride ID and captain are required");
   }
 
+  // Cancelled, taken or expired requests cannot be accepted
   const updated = await withRideDetails(rideModel.findOneAndUpdate(
-    { _id: rideId },
+    {
+      _id: rideId,
+      status: "pending",
+      createdAt: { $gte: new Date(Date.now() - SEARCH_TIMEOUT_MS) },
+    },
     { status: "accepted", captain: captain._id },
     { new: true }
   ));
 
   if (!updated) {
-    throw new Error("Ride not found");
+    throw new Error("This ride is no longer available");
   }
 
   return updated;

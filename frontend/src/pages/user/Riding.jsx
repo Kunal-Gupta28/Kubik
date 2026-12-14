@@ -73,7 +73,7 @@ const Riding = () => {
   };
 
   return (
-    <main className="h-[100dvh] w-full flex flex-col overflow-hidden bg-slate-900 dark:bg-[#07090E] text-white relative font-sans">
+    <main className="h-[100dvh] w-full flex flex-col overflow-hidden bg-slate-50 dark:bg-[#07090E] text-slate-900 dark:text-white relative font-sans">
       {/* Top Floating Glass Header */}
       <div className="fixed top-4 left-4 sm:left-6 z-50 flex items-center space-x-3">
         <div className="px-4 py-2 rounded-2xl bg-amber-400 text-black font-black text-lg shadow-lg shadow-amber-400/20 flex items-center space-x-2">
@@ -95,7 +95,7 @@ const Riding = () => {
       </section>
 
       {/* Floating Control Panel Bar */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-lg lg:max-w-xl z-40 p-4 sm:p-5 bg-white/95 dark:bg-[#0E131F]/95 backdrop-blur-2xl rounded-3xl border border-slate-200 dark:border-amber-400/20 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex items-center justify-between gap-4">
+      <div className="day-panel fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-lg lg:max-w-xl z-40 p-4 sm:p-5 bg-white/95 dark:bg-[#0E131F]/95 backdrop-blur-2xl rounded-3xl border border-slate-200 dark:border-amber-400/20 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-2xl bg-[#06C167]/15 border border-[#06C167]/30 text-[#06C167] flex items-center justify-center text-lg">
             <i className="ri-[#06C167] ri-navigation-fill animate-pulse"></i>

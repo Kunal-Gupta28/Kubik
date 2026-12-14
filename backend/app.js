@@ -12,12 +12,10 @@ const connectedToDB = require("./config/database.config");
 const pageNotFound = require('./routes/pageNotFound')
 connectedToDB();
 const cookie = require("cookie-parser");
+const { corsOptions, blockForeignOrigins } = require("./config/origin");
 
-app.use(cors())
-// app.use(cors({
-//   origin: 'https://kuber-tau.vercel.app',
-//   credentials: true
-// }));
+app.use(cors(corsOptions));
+app.use(blockForeignOrigins);
 app.use(express.json());
 app.use(express.text({ type: ['text/plain', 'application/json'] }));
 app.use(express.urlencoded({extended:true}));

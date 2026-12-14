@@ -7,7 +7,7 @@ const Footer = () => {
 
   return (
     <footer className={`w-full max-w-full py-14 px-6 md:px-12 lg:px-16 border-t mt-auto transition-colors duration-300 ${
-      isDarkMode ? 'bg-[#000000] text-white border-zinc-800' : 'bg-[#0F172A] text-white border-slate-900'
+      isDarkMode ? 'bg-[#000000] text-white border-zinc-800' : 'day-footer bg-[#0F172A] text-white border-slate-900'
     }`}>
       <div className="w-full max-w-full flex flex-col justify-between gap-10">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-slate-800/80">

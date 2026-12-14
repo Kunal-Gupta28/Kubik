@@ -60,7 +60,7 @@ function bindWalker(element) {
   };
 }
 
-function CityMapHero({ isDarkMode }) {
+function CityMapHero({ isDarkMode, recovery = false }) {
   const cityImage = isDarkMode ? '/images/city-blocks.webp' : '/images/city-blocks-day.webp';
   const scene = useRef(null);
   const uniqueId = useId().replaceAll(':', '');
@@ -243,13 +243,13 @@ function CityMapHero({ isDarkMode }) {
       <div className="city-map-hero__vignette" />
       <div className="city-map-hero__copy">
         <div className="city-map-hero__metadata"><span><i className="ri-route-line" aria-hidden="true" /> {isDarkMode ? 'FROM YOUR CORNER TO EVERYWHERE' : 'CITY TRAFFIC'}</span><span className="city-map-hero__demo" data-signal-label>Signals on · Pedestrians wait</span></div>
-        <h3>Your city. Your ride.<br /><span>Connected in a moment.</span></h3>
-        <p>A few taps. A nearby captain. And you’re on your way.</p>
+        <h3>{recovery ? "The city keeps moving." : "Your city. Your ride."}<br /><span>{recovery ? "Let’s find your way." : "Connected in a moment."}</span></h3>
+        <p>{recovery ? "Your next journey is just around the corner." : "A few taps. A nearby captain. And you’re on your way."}</p>
       </div>
     </div>
   );
 }
 
-CityMapHero.propTypes = { isDarkMode: PropTypes.bool.isRequired };
+CityMapHero.propTypes = { isDarkMode: PropTypes.bool.isRequired, recovery: PropTypes.bool };
 
 export default CityMapHero;

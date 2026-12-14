@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { SLIDE_UP_MOTION, PASSENGER_PLACEHOLDER } from "./popUpShared";
 import { toast } from "react-hot-toast";
 import { useRideContext } from "../../context/RideContext";
-import { apiUrl, authHeader } from "../../lib/api";
+import { apiUrl } from "../../lib/api";
 import DragHandle from "../common/DragHandle";
 
 const ConfirmRidePopUpPanel = ({
@@ -28,6 +28,7 @@ const ConfirmRidePopUpPanel = ({
 
   const submitHandler = async (e) => {
     e.preventDefault();
+    if (isLoading || !ride?._id) return;
     setIsLoading(true);
 
     if (!/^\d{6}$/.test(OTP)) {
@@ -41,7 +42,6 @@ const ConfirmRidePopUpPanel = ({
         apiUrl("/rides/start-ride"),
         {
           params: { rideId: ride._id, otp: OTP },
-          headers: authHeader(),
         }
       );
 
@@ -49,7 +49,7 @@ const ConfirmRidePopUpPanel = ({
         toast.success("Ride started successfully!");
         navigate("/captains/riding", {
           state: {
-            ride,
+            ride: response.data.ride || response.data,
             pickupMain,
             pickupDetails,
             destinationMain,
@@ -59,7 +59,7 @@ const ConfirmRidePopUpPanel = ({
       }
     } catch (error) {
       toast.error("Failed to start ride. Please try again.");
-      setError("Invalid OTP. Please try again.");
+      setError(error.response?.data?.message || "Could not verify OTP. Check the code and try again.");
     } finally {
       setIsLoading(false);
     }
@@ -68,7 +68,7 @@ const ConfirmRidePopUpPanel = ({
   return (
     <motion.div
       {...SLIDE_UP_MOTION}
-      className="w-full h-full bg-white dark:bg-[#111116] text-slate-900 dark:text-white p-5 sm:p-6 rounded-t-3xl lg:rounded-3xl border-t lg:border border-slate-200 dark:border-white/10 backdrop-blur-2xl shadow-2xl space-y-4 overflow-y-auto no-scrollbar relative"
+      className="captain-sheet w-full h-full bg-white dark:bg-[#111116] text-slate-900 dark:text-white p-5 sm:p-6 rounded-t-3xl lg:rounded-3xl border-t lg:border border-slate-200 dark:border-white/10 backdrop-blur-2xl shadow-2xl space-y-4 overflow-y-auto no-scrollbar relative"
     >
       {/* Top Drag Indicator Pill (Mobile only) */}
       <DragHandle className="w-10 h-1 bg-slate-300 dark:bg-zinc-700 -mt-1 mb-1 lg:hidden" />
@@ -78,7 +78,7 @@ const ConfirmRidePopUpPanel = ({
         <div className="flex items-center space-x-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            Verify & Start Trip
+            Pickup · Verify passenger
           </h2>
         </div>
         <button
@@ -103,13 +103,13 @@ const ConfirmRidePopUpPanel = ({
             <h3 className="font-bold text-sm text-slate-900 dark:text-white">
               {ride?.user?.fullname?.firstname || "Demo"} {ride?.user?.fullname?.lastname || "Rider"}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Passenger Boarding</p>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Ask the passenger for their 6-digit OTP</p>
           </div>
         </div>
 
         <div className="text-right">
           <span className="text-xl font-bold text-slate-900 dark:text-emerald-400 font-mono block">
-            ₹{ride?.fare || "100"}
+            ₹{ride?.fare ?? "—"}
           </span>
           <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-medium uppercase">Upfront Fare</span>
         </div>
@@ -122,7 +122,7 @@ const ConfirmRidePopUpPanel = ({
       <form onSubmit={submitHandler} className="space-y-3 pt-0.5">
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#181820] border border-slate-200/80 dark:border-white/5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400">
+            <label htmlFor="captain-trip-otp" className="block text-xs font-medium text-slate-600 dark:text-zinc-400">
               Enter 6-Digit SafeRide OTP
             </label>
 
@@ -138,6 +138,10 @@ const ConfirmRidePopUpPanel = ({
           </div>
           
           <input
+            id="captain-trip-otp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            aria-invalid={!!error}
             type="text"
             value={OTP}
             onChange={(e) => {
@@ -166,7 +170,7 @@ const ConfirmRidePopUpPanel = ({
             }}
             className="flex-1 py-3 px-4 bg-slate-100 dark:bg-[#181820] hover:bg-slate-200 dark:hover:bg-[#22222C] rounded-xl text-slate-700 dark:text-zinc-300 font-semibold text-xs sm:text-sm transition-all border border-slate-200/80 dark:border-white/5 active:scale-[0.98] cursor-pointer"
           >
-            Cancel
+            Back to pickup
           </button>
           
           <button

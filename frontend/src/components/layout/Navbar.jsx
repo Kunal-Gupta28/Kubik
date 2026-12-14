@@ -5,6 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useNavigate } from "react-router-dom";
 import { useUserContext } from "../../context/UserContext";
 import { useCaptainContext } from "../../context/CaptainContext";
+import { logout } from "../../lib/api";
 import KubikLogoIcon from "../common/KubikLogoIcon";
 
 const NavBar = ({userType}) => {
@@ -56,8 +57,8 @@ const NavBar = ({userType}) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
+  const handleLogout = async () => {
+    if (!(await logout(userType))) return;
     navigate(userType==="user" ? "/users/login" : "/captains/login");
   };
 

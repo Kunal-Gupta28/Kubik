@@ -78,7 +78,6 @@ const CaptainSignUp = () => {
       );
       if (res.status === 201) {
         setCaptain(res.data.captain);
-        localStorage.setItem("token", res.data.token);
         navigate("/captains/home");
       }
     } catch (error) {

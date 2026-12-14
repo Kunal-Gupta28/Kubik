@@ -14,8 +14,7 @@ const FinishRide = (props) => {
       `${import.meta.env.VITE_BASE_URL}/rides/end-ride`,
       {
         rideId: ride._id,
-      },
-      { headers: { Authorization: `bearer ${localStorage.getItem("token")}` } }
+      }
     );
 
     if (response.status === 200) {

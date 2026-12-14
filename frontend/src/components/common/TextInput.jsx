@@ -23,6 +23,7 @@ const TextInput = ({ error, type = "text", className = "", errorClassName = "tex
           {input}
           <button
             type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"}
             onClick={() => setShowPassword(!showPassword)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 p-0.5"
           >

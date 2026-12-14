@@ -21,6 +21,7 @@ const BookingInput = ({ markerClassName, value, onChange, onClear, ...props }) =
       {value && (
         <button
           type="button"
+          aria-label="Clear location"
           onClick={onClear}
           className="absolute right-12 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 p-0.5 z-10"
         >

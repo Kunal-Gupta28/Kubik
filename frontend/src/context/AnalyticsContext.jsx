@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { ROLE_KEY } from "../lib/api";
 import { useLocation } from 'react-router-dom';
 
 const AnalyticsContext = createContext();
@@ -79,10 +80,9 @@ export const AnalyticsProvider = ({ children }) => {
         let userInfo = {};
 
         try {
-            const token = localStorage.getItem('token');
-            const captainToken = localStorage.getItem('captain-token');
-            if (token) userType = isRecruiterRef ? 'recruiter' : 'user';
-            else if (captainToken) userType = 'captain';
+            const role = localStorage.getItem(ROLE_KEY);
+            if (role === 'user') userType = isRecruiterRef ? 'recruiter' : 'user';
+            else if (role === 'captain') userType = 'captain';
         } catch (e) { }
 
         const fullPayload = {

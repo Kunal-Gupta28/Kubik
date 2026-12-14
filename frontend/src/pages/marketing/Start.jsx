@@ -1,3 +1,4 @@
+import HighlightedTitle from "../../components/common/HighlightedTitle";
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Header from '../../components/layout/Header';
@@ -66,14 +67,14 @@ const Start = () => {
   const handleBookNow = (vehicleId) => {
     const chosen = commitBooking(vehicleId);
     const bookingState = { pickup, destination, vehicle: chosen.id };
-    navigate(localStorage.getItem('token') ? '/home' : '/users/login', { state: bookingState });
+    navigate('/home', { state: bookingState }); // route guard redirects to login
   };
 
   return (
     <div className={`min-h-[100dvh] min-h-[100svh] w-full max-w-full flex flex-col font-sans transition-colors duration-300 overflow-x-hidden ${
       isDarkMode 
         ? 'bg-[#000000] text-white selection:bg-white selection:text-black' 
-        : 'bg-[#F8FAFC] text-[#0F172A] selection:bg-[#0F172A] selection:text-white'
+        : 'day-home text-[#0F172A] selection:bg-[#0F172A] selection:text-white'
     }`}>
       {/* Header */}
       <Header activePage="start" />
@@ -82,14 +83,14 @@ const Start = () => {
       <section id="ride-box" className={`w-full min-h-[calc(100dvh-68px)] min-h-[calc(100svh-68px)] py-[4dvh] px-6 md:px-12 lg:px-16 relative overflow-hidden border-b flex items-center transition-colors duration-300 ${
         isDarkMode 
           ? 'bg-[#000000] border-zinc-800 text-white' 
-          : 'bg-gradient-to-b from-[#F1F5F9] via-[#F8FAFC] to-[#F8FAFC] border-slate-200 text-[#0F172A]'
+          : 'day-hero border-slate-200 text-[#0F172A]'
       }`}>
         <div className="w-full max-w-full flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16">
           {/* Booking Card - Optimal Comfort Dimensions */}
           <div className={`w-full lg:w-[420px] xl:w-[440px] shrink-0 border rounded-3xl p-5 sm:p-6 transition-all duration-300 ${
             isDarkMode 
               ? 'bg-[#0d0d12]/95 border-zinc-800/90 text-white shadow-2xl backdrop-blur-2xl' 
-              : 'bg-white/95 border-slate-200/90 text-[#0F172A] shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)] backdrop-blur-2xl'
+              : 'day-panel bg-white border-slate-200 text-[#0F172A] backdrop-blur-2xl'
           }`}>
             {/* Segmented Mode Switcher Tabs */}
             <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl border mb-5 bg-slate-100/90 dark:bg-zinc-900/90 border-slate-200/80 dark:border-zinc-800">
@@ -118,7 +119,7 @@ const Start = () => {
                 </div>
 
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight mb-4 leading-tight text-slate-900 dark:text-white">
-                  Go anywhere with Kubik
+                  <HighlightedTitle phrase="anywhere">Go anywhere with Kubik</HighlightedTitle>
                 </h1>
 
                 {errorMsg && (
@@ -314,7 +315,7 @@ const Start = () => {
               <div>
                 <Eyebrow>Captain Partner</Eyebrow>
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight mb-3 leading-tight">
-                  Drive & earn on your schedule
+                  <HighlightedTitle phrase="your schedule">Drive & earn on your schedule</HighlightedTitle>
                 </h1>
                 <p className={`text-sm mb-5 leading-relaxed ${
                   isDarkMode ? 'text-zinc-400' : 'text-slate-600'
@@ -363,7 +364,7 @@ const Start = () => {
           <div>
             <Eyebrow>Ride Fleet</Eyebrow>
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight">
-              A ride for every journey
+              <HighlightedTitle phrase="every journey">A ride for every journey</HighlightedTitle>
             </h2>
           </div>
           <p className={`text-base max-w-md ${
@@ -446,7 +447,7 @@ const Start = () => {
           <div className="flex-1 max-w-2xl">
             <span className="text-xs font-bold text-amber-500 uppercase tracking-widest mb-3 block">Captain Opportunity</span>
             <h2 className="text-3xl sm:text-6xl font-black tracking-tight mb-6 leading-tight">
-              Drive when you want, make what you need
+              <HighlightedTitle phrase="what you need">Drive when you want, make what you need</HighlightedTitle>
             </h2>
             <p className={`text-lg mb-10 leading-relaxed ${
               isDarkMode ? 'text-zinc-400' : 'text-slate-600'
@@ -506,7 +507,7 @@ const Start = () => {
         <div className="mb-14">
           <span className="text-xs font-bold text-amber-500 uppercase tracking-widest mb-2 block">Safety First Standard</span>
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-4">
-            Your safety drives us
+            <HighlightedTitle phrase="safety">Your safety drives us</HighlightedTitle>
           </h2>
           <p className={`text-lg max-w-2xl ${
             isDarkMode ? 'text-zinc-400' : 'text-slate-600'

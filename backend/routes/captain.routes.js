@@ -58,7 +58,7 @@ router.get(
 router.post('/upload-profile-image', authMiddleware.authCaptain, upload.single('image'), captainController.uploadImage);
 
 // update captain profile
-router.get(
+router.put(
   "/update-profile",
   authMiddleware.authCaptain,
   captainController.updatateProfile

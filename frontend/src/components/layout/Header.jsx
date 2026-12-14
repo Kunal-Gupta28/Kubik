@@ -18,7 +18,7 @@ const Header = ({ activePage = '' }) => {
     <header className={`w-full sticky top-0 z-50 border-b h-[68px] transition-colors duration-300 backdrop-blur-2xl ${
       isDarkMode 
         ? 'bg-[#000000]/90 border-zinc-800 text-white' 
-        : 'bg-white/85 border-slate-200/80 text-[#0F172A] shadow-xs'
+        : 'day-header bg-white/85 border-slate-200/80 text-[#0F172A] shadow-xs'
     }`}>
       <div className="w-full max-w-full px-6 md:px-12 lg:px-16 h-full flex items-center justify-between">
         {/* Logo & Main Nav */}
@@ -41,6 +41,7 @@ const Header = ({ activePage = '' }) => {
                 <Link
                   key={item.id}
                   to={item.path}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`transition-colors ${
                     isActive
                       ? (isDarkMode ? 'text-amber-400 font-extrabold' : 'text-amber-600 font-extrabold')

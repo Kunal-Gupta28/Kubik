@@ -3,13 +3,12 @@ import {CaptainDataContext} from '../context/CaptainContext'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import Loader from '../components/common/Loader'
-import { apiUrl, authHeader } from "../lib/api";
+import { apiUrl, ROLE_KEY } from "../lib/api";
 
 const CaptainProtectWrapper = ({
     children
 }) => {
 
-    const token = localStorage.getItem('token')
     const navigate = useNavigate()
     const { setCaptain } = useContext(CaptainDataContext)
     const [ isLoading, setIsLoading ] = useState(true)
@@ -18,24 +17,19 @@ const CaptainProtectWrapper = ({
 
 
     useEffect(() => {
-        if (!token) {
-            navigate('/captains/login')
-        }
-
-        axios.get(apiUrl("/captains/profile"), {
-            headers: authHeader(token)
-        }).then(response => {
+        axios.get(apiUrl("/captains/profile")).then(response => {
             if (response.status === 200) {
+                localStorage.setItem(ROLE_KEY, 'captain')
                 setCaptain(response.data)
                 setIsLoading(false)
             }
         })
             .catch(err => {
                 console.log(err)
-                localStorage.removeItem('token')
-                navigate('/captains/login')
+                localStorage.removeItem(ROLE_KEY)
+                navigate('/captains/login', { replace: true })
             })
-    }, [ token ])
+    }, [])
 
     
 

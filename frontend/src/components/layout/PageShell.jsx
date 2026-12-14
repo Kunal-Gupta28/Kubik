@@ -8,7 +8,7 @@ const PageShell = ({ activePage, children }) => {
 
   return (
     <div className={`min-h-screen w-full flex flex-col font-sans transition-colors duration-300 ${
-      isDarkMode ? "bg-[#050505] text-white" : "bg-[#F8FAFC] text-[#0F172A]"
+      isDarkMode ? "bg-[#050505] text-white" : "day-page text-[#0F172A]"
     }`}>
       <Header activePage={activePage} />
       {children}

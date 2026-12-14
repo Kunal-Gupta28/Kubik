@@ -1,3 +1,4 @@
+const { setAuthCookie, clearAuthCookie } = require('../config/authCookie');
 const captainModel = require('../models/captain.model');
 const captainService = require('../services/captain.service');
 const blacklistTokenModel = require('../models/blacklistToken.model');
@@ -29,7 +30,8 @@ module.exports.registerCaptain = async (req, res, next) => {
         // Generate authentication token
         const token = captain.generateAuthToken();
 
-        res.status(201).json({ token, captain});
+        setAuthCookie(res, token);
+        res.status(201).json({ captain });
     } catch (error) {
 
         next(error);
@@ -54,9 +56,9 @@ module.exports.loginCaptain = async (req, res, next) => {
 
     const token = captain.generateAuthToken();
 
-    res.cookie('token', token);
+    setAuthCookie(res, token);
 
-    res.status(200).json({ token, captain });
+    res.status(200).json({ captain });
 }
 
 module.exports.uploadImage = async (req, res) => {
@@ -91,55 +93,34 @@ module.exports.getCaptainProfile = async (req, res, next) => {
 };
 
 module.exports.updatateProfile = async (req, res, next) => {
-    const {name,email,phone,profilePicture,vehicleNumber,vehicleModel,licenseNumber} = req.body;
-      const captainId = req.captain._id;
     try {
-
-        // Check if email is already taken by another captain
-        if (email) {
-            const existingCaptain = await captainModel.findOne({
-                email,
-                _id: { $ne: captainId },
-            });
-            if (existingCaptain) {
-                return res.status(400).json({ message: 'Email is already taken' });
-            }
+        const updates = {};
+        for (const key of ["firstname", "lastname"]) {
+            if (req.body.fullname?.[key] !== undefined) updates["fullname." + key] = req.body.fullname[key];
         }
-
-        const updatedCaptain = await captainModel.findByIdAndUpdate(
-            captainId,
-            {
-                firstname: fullname.firstname,
-                lastname: fullname.lastname,
-                email,
-                password,
-                color: vehicle.color,
-                plate: vehicle.plate,
-                capacity: vehicle.capacity,
-                vehicleType: vehicle.vehicleType,
-            },
-            { new: true, select: '-password' }
-        );
-
-        if (!updatedCaptain) {
-            return res.status(404).json({ message: 'Captain not found' });
+        if (req.body.phone !== undefined) updates.phone = req.body.phone;
+        for (const key of ["plate", "color", "capacity", "vehicleType", "model"]) {
+            if (req.body.vehicle?.[key] !== undefined) updates["vehicle." + key] = req.body.vehicle[key];
         }
-
-        res.json(updatedCaptain);
+        const captain = await captainModel.findByIdAndUpdate(req.captain._id, { $set: updates }, {
+            new: true, runValidators: true, select: "-password"
+        });
+        if (!captain) return res.status(404).json({ message: "Captain not found" });
+        res.json(captain);
     } catch (error) {
+        if (error.name === "ValidationError" || error.name === "CastError") {
+            return res.status(400).json({ message: "Please check your profile details.", error: error.message });
+        }
         next(error);
     }
-}   
+};
+
 
 module.exports.logoutCaptain = async (req, res, next) => {
     try {
-        const token = req.cookies.token || (req.headers.authorization && req.headers.authorization.split(' ')[1]);
-        if (!token) {
-            return res.status(400).json({ message: 'No token provided for logout' });
-        }
-
-        await blacklistTokenModel.create({ token });
-        res.clearCookie('token', { httpOnly: true, secure: true }); // Ensure cookies are securely cleared
+        const { token } = req.cookies; // authCaptain already checked it
+        await blacklistTokenModel.updateOne({ token }, { token }, { upsert: true });
+        clearAuthCookie(res);
         res.status(200).json({ message: 'Logged out successfully' });
     } catch (error) {
 

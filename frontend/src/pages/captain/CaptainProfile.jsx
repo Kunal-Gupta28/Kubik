@@ -1,3 +1,4 @@
+import { toast } from "react-hot-toast";
 import { useState } from "react";
 import { useCaptainContext } from "../../context/CaptainContext";
 import { useNavigate } from "react-router-dom";
@@ -11,16 +12,18 @@ import FieldCaption from "../../components/profile/FieldCaption";
 import { EDIT_INPUT } from "../../components/profile/editInput";
 import { uploadProfileImage } from "../../lib/uploadProfileImage";
 import { useProfileForm } from "../../hooks/useProfileForm";
-import { apiUrl, authHeader } from "../../lib/api";
+import { apiUrl, logout } from "../../lib/api";
 
 const toFormData = (captain) => ({
   firstname: captain?.fullname?.firstname || "",
   lastname: captain?.fullname?.lastname || "",
   email: captain?.email || "",
-  phone: captain?.phone || "+91 98765 12345",
-  vehiclePlate: captain?.vehicle?.plate || captain?.vehicleNumber || "KA-01-AB-1234",
-  vehicleType: captain?.vehicle?.vehicleType || captain?.vehicleModel || "Premier Sedan",
-  vehicleColor: captain?.vehicle?.color || "Silver",
+  phone: captain?.phone || "",
+  vehiclePlate: captain?.vehicle?.plate || captain?.vehicleNumber || "",
+  vehicleType: captain?.vehicle?.vehicleType || "",
+  vehicleModel: captain?.vehicle?.model || captain?.vehicleModel || "",
+  vehicleCapacity: captain?.vehicle?.capacity || "",
+  vehicleColor: captain?.vehicle?.color || "",
 });
 
 const CaptainProfile = () => {
@@ -34,40 +37,26 @@ const CaptainProfile = () => {
   const handleSubmit = async (section) => {
     setIsLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      if (token) {
-        await axios.put(
-          apiUrl("/captains/update-profile"),
-          {
-            fullname: { firstname: formData.firstname, lastname: formData.lastname },
-            phone: formData.phone,
-            vehicle: {
-              plate: formData.vehiclePlate,
-              vehicleType: formData.vehicleType,
-              color: formData.vehicleColor,
-            },
+      const response = await axios.put(
+        apiUrl("/captains/update-profile"),
+        {
+          fullname: { firstname: formData.firstname, lastname: formData.lastname },
+          phone: formData.phone,
+          vehicle: {
+            model: formData.vehicleModel,
+            capacity: Number(formData.vehicleCapacity),
+            plate: formData.vehiclePlate,
+            vehicleType: formData.vehicleType,
+            color: formData.vehicleColor,
           },
-          { headers: authHeader(token) }
-        ).catch(() => {});
-      }
+        }
+      );
 
-      setCaptain((prev) => ({
-        ...prev,
-        fullname: {
-          firstname: formData.firstname,
-          lastname: formData.lastname,
-        },
-        phone: formData.phone,
-        vehicle: {
-          ...prev?.vehicle,
-          plate: formData.vehiclePlate,
-          vehicleType: formData.vehicleType,
-          color: formData.vehicleColor,
-        },
-      }));
+      setCaptain(response.data);
+      toast.success("Profile updated");
       setEditingField(null);
     } catch (err) {
-      console.error("Failed to update captain profile", err);
+      toast.error(err.response?.data?.message || "Could not save profile. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -81,10 +70,10 @@ const CaptainProfile = () => {
       onUploaded: (data) => setCaptain((prev) => ({ ...prev, image: data.image || data.url })),
     });
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
+  const handleLogout = async () => {
+    if (!(await logout("captain"))) return;
     setCaptain(null);
-    navigate("/captain-login");
+    navigate("/captains/login");
   };
 
   if (isLoading) return <ProfileLoading />;
@@ -95,7 +84,7 @@ const CaptainProfile = () => {
     <ProfileLayout
       bannerGradient="from-amber-400 via-yellow-500 to-amber-500"
       backLabel="Captain Dashboard"
-      backTo="/captain-home"
+      backTo="/captains/home"
       image={captain?.image}
       initials={initials}
       uploadId="captainImageUpload"
@@ -103,7 +92,7 @@ const CaptainProfile = () => {
       name={<>{captain?.fullname?.firstname} {captain?.fullname?.lastname}</>}
       badge={
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-black shadow-sm">
-          <i className="ri-steering-2-fill"></i> Verified Captain
+          <i className="ri-steering-2-fill"></i> Captain Partner
         </span>
       }
       email={captain?.email}
@@ -116,13 +105,13 @@ const CaptainProfile = () => {
             label="Earnings"
             valueClassName="text-lg sm:text-xl font-bold mt-0.5 text-emerald-600 dark:text-emerald-400"
           >
-            ₹{captain?.totalEarnings || "2,450"}
+            ₹{captain?.totalEarnings ?? "—"}
           </StatCard>
           <StatCard icon={<i className="ri-star-fill"></i>} label="Rating">
-            {captain?.averageRating || "4.9"} ★
+            {captain?.averageRating ?? "—"} ★
           </StatCard>
           <StatCard icon={<i className="ri-taxi-fill"></i>} label="Trips Completed">
-            {captain?.totalTrips || 48}
+            {captain?.totalTrips ?? "—"}
           </StatCard>
         </>
       }
@@ -147,6 +136,20 @@ const CaptainProfile = () => {
         onSave={() => handleSubmit("vehicle")}
         onCancel={() => setEditingField(null)}
       >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[
+            ["vehicleModel", "Vehicle model", "e.g. Maruti Suzuki Dzire"],
+            ["vehicleCapacity", "Passenger capacity", "e.g. 4"],
+          ].map(([field, label, placeholder]) => (
+            <div key={field}>
+              <label htmlFor={field} className="block text-xs text-slate-500 dark:text-zinc-400 mb-1">{label}</label>
+              {editingField === "vehicle" ? (
+                <input id={field} name={field} type={field === "vehicleCapacity" ? "number" : "text"} min="1" maxLength={80}
+                  value={formData[field]} onChange={handleChange} placeholder={placeholder} className={`w-full px-3 py-2 ${EDIT_INPUT}`} />
+              ) : <p className="font-semibold">{formData[field] || "Not added"}</p>}
+            </div>
+          ))}
+        </div>
         {/* License plate graphic */}
         <div>
           <FieldCaption className="mb-1">License Plate</FieldCaption>
@@ -176,10 +179,10 @@ const CaptainProfile = () => {
                 onChange={handleChange}
                 className={`w-full mt-1 px-2.5 py-1.5 ${EDIT_INPUT}`}
               >
-                <option value="Premier Sedan">Premier Sedan</option>
-                <option value="KUberGo Hatchback">KUberGo Hatchback</option>
-                <option value="KUberAuto 3-Wheeler">KUberAuto 3-Wheeler</option>
-                <option value="MOTO Bike">MOTO Bike</option>
+                <option value="Premier">Premier Sedan</option>
+                <option value="KUberGo">KUberGo Hatchback</option>
+                <option value="KUberAuto">KUberAuto 3-Wheeler</option>
+                <option value="MOTO">MOTO Bike</option>
               </select>
             ) : (
               <p className="font-semibold mt-0.5">{formData.vehicleType}</p>

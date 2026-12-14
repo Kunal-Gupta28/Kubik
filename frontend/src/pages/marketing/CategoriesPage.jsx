@@ -1,3 +1,4 @@
+import HighlightedTitle from "../../components/common/HighlightedTitle";
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import PageShell from "../../components/layout/PageShell";
@@ -64,12 +65,7 @@ const CategoriesPage = () => {
   const { isDarkMode } = useTheme();
 
   const handleBookNow = (vehicleId) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      navigate('/home', { state: { vehicle: vehicleId } });
-    } else {
-      navigate('/users/login', { state: { vehicle: vehicleId } });
-    }
+    navigate('/home', { state: { vehicle: vehicleId } }); // route guard redirects to login
   };
 
   return (
@@ -80,7 +76,7 @@ const CategoriesPage = () => {
         <div className="text-center max-w-2xl mx-auto">
           <Eyebrow>Fleet Options</Eyebrow>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4">
-            Kubik Vehicle Fleet
+            <HighlightedTitle phrase="Vehicle Fleet">Kubik Vehicle Fleet</HighlightedTitle>
           </h1>
           <p className={`text-base sm:text-lg ${mutedText(isDarkMode)}`}>
             Explore our tailored transit options designed for every travel need, budget, and group size.

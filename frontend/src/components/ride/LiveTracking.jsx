@@ -15,7 +15,7 @@ import "remixicon/fonts/remixicon.css";
 import axios from "axios";
 import OsmMap from "./OsmMap";
 import { getVehicleIcon } from "./vehicleIcons";
-import { apiUrl, authHeader } from "../../lib/api";
+import { apiUrl } from "../../lib/api";
 
 const containerStyle = {
   width: "100%",
@@ -41,7 +41,6 @@ const geocodeViaBackend = async (address, userType) => {
   try {
     const { data } = await axios.get(apiUrl("/maps/getAddressCoordinates"), {
       params: { pickup: address, destination: address, userType },
-      headers: authHeader(),
     });
     if (!data?.pickup) return null;
     const coords = { lat: data.pickup.latitude, lng: data.pickup.longitude };
@@ -202,7 +201,7 @@ const MyMap = (props) => {
         console.warn("Geolocation watch warning:", error);
       };
 
-      navigator.geolocation.getCurrentPosition(handleSuccess, handleError, { enableHighAccuracy: true });
+      navigator.geolocation.getCurrentPosition(handleSuccess, handleError, { enableHighAccuracy: false });
       watchId = navigator.geolocation.watchPosition(handleSuccess, handleError, {
         enableHighAccuracy: true,
         maximumAge: 10000,
@@ -346,9 +345,9 @@ const MyMap = (props) => {
       setDestinationCoords(dCoords);
     };
 
-    if (mapReady) {
-      updateCoordinates();
-    }
+    if (!mapReady) return;
+    const timer = setTimeout(updateCoordinates, 600);
+    return () => clearTimeout(timer);
   }, [pickup_1, destination_1, coordinates, mapReady, useGoogle, ride, contextPickup, contextDestination, userPos, captainPos]);
 
   // Fetch directions and set route path with OSRM real-road fallback
@@ -442,13 +441,7 @@ const MyMap = (props) => {
     } else if (window.google?.maps?.LatLngBounds) {
       const bounds = new window.google.maps.LatLngBounds();
       points.forEach((point) => bounds.extend(point));
-      const isDesktop = window.innerWidth >= 1024;
-      mapRef.current.fitBounds(bounds, {
-        top: 90,
-        right: 70,
-        bottom: 80,
-        left: isDesktop ? 480 : 70,
-      });
+      mapRef.current.fitBounds(bounds, { top: 90, right: 70, bottom: 80, left: 70 });
     }
   }, [userPos, captainPos, pickupCoords, destinationCoords, userType, ride, customClientLoc, customCaptainLoc]);
 
@@ -604,15 +597,11 @@ const MyMap = (props) => {
       )}
 
       {/* Right Side Map Controls Panel (Recenter, Zoom In, Zoom Out) */}
-      <div className="absolute bottom-8 right-6 sm:right-8 z-30 flex flex-col space-y-2.5">
+      <div className="kb absolute bottom-8 right-6 sm:right-8 z-30 flex flex-col space-y-2.5">
         {/* Recenter Button */}
         <button
           onClick={recenterMap}
-          className={`w-11 h-11 rounded-2xl shadow-2xl backdrop-blur-xl border transition-all active:scale-95 cursor-pointer flex items-center justify-center btn-interactive ${
-            isDarkMode
-              ? "bg-[#090A0C]/90 text-amber-400 border-amber-500/30 hover:scale-110 hover:bg-amber-400 hover:text-black"
-              : "bg-white/90 text-slate-800 border-slate-200 hover:scale-110 hover:bg-amber-400 hover:text-black"
-          }`}
+          className="w-11 h-11 rounded-full border transition-colors cursor-pointer flex items-center justify-center bg-white text-neutral-900 border-neutral-200 hover:bg-neutral-100 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 dark:hover:bg-neutral-800"
           title="Recenter Map"
         >
           <i className="ri-focus-3-line text-xl font-bold"></i>
@@ -621,11 +610,7 @@ const MyMap = (props) => {
         {/* Zoom In Button */}
         <button
           onClick={zoomIn}
-          className={`w-11 h-11 rounded-2xl shadow-2xl backdrop-blur-xl border transition-all active:scale-95 cursor-pointer flex items-center justify-center btn-interactive ${
-            isDarkMode
-              ? "bg-[#090A0C]/90 text-amber-400 border-amber-500/30 hover:scale-110 hover:bg-amber-400 hover:text-black"
-              : "bg-white/90 text-slate-800 border-slate-200 hover:scale-110 hover:bg-amber-400 hover:text-black"
-          }`}
+          className="w-11 h-11 rounded-full border transition-colors cursor-pointer flex items-center justify-center bg-white text-neutral-900 border-neutral-200 hover:bg-neutral-100 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 dark:hover:bg-neutral-800"
           title="Zoom In"
         >
           <i className="ri-add-line text-xl font-bold"></i>
@@ -634,11 +619,7 @@ const MyMap = (props) => {
         {/* Zoom Out Button */}
         <button
           onClick={zoomOut}
-          className={`w-11 h-11 rounded-2xl shadow-2xl backdrop-blur-xl border transition-all active:scale-95 cursor-pointer flex items-center justify-center btn-interactive ${
-            isDarkMode
-              ? "bg-[#090A0C]/90 text-amber-400 border-amber-500/30 hover:scale-110 hover:bg-amber-400 hover:text-black"
-              : "bg-white/90 text-slate-800 border-slate-200 hover:scale-110 hover:bg-amber-400 hover:text-black"
-          }`}
+          className="w-11 h-11 rounded-full border transition-colors cursor-pointer flex items-center justify-center bg-white text-neutral-900 border-neutral-200 hover:bg-neutral-100 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 dark:hover:bg-neutral-800"
           title="Zoom Out"
         >
           <i className="ri-subtract-line text-xl font-bold"></i>

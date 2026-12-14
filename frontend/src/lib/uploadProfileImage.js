@@ -1,5 +1,5 @@
 import axios from "axios";
-import { apiUrl, authHeader } from "./api";
+import { apiUrl } from "./api";
 
 // Validates the chosen file, uploads it and hands the response to onUploaded
 export const uploadProfileImage = async ({ event, endpoint, setIsLoading, onUploaded }) => {
@@ -27,7 +27,6 @@ export const uploadProfileImage = async ({ event, endpoint, setIsLoading, onUplo
       {
         headers: {
           "Content-Type": "multipart/form-data",
-          ...authHeader(),
         },
       }
     );

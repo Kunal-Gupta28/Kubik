@@ -3,7 +3,7 @@ import KubikLogoIcon from './KubikLogoIcon';
 
 const Loader = ({ message }) => {
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center h-full w-full bg-black/60 dark:bg-[#090A0C]/80 backdrop-blur-md transition-all">
+    <div className="day-loader fixed inset-0 z-[9999] flex flex-col items-center justify-center h-full w-full bg-black/60 dark:bg-[#090A0C]/80 backdrop-blur-md transition-all">
       {/* Sleek Minimal Taxi Amber Spinner Container */}
       <div className="relative w-20 h-20 mb-4 flex items-center justify-center">
         {/* Outer Pulsing Amber Ring */}
@@ -36,7 +36,7 @@ const Loader = ({ message }) => {
 
 export const MapLoader = ({ message }) => {
   return (
-    <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/50 dark:bg-[#090A0C]/70 backdrop-blur-md">
+    <div className="day-loader absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/50 dark:bg-[#090A0C]/70 backdrop-blur-md">
       <div className="relative w-14 h-14 mb-2 flex items-center justify-center">
         <div className="absolute inset-0 rounded-full border-3 border-transparent border-t-amber-500 border-r-amber-400 animate-spin" />
         <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-md">

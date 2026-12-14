@@ -15,7 +15,7 @@ const AuthLayout = ({ title, subtitle, role, mode, error, footer, heroProps, chi
 
   return (
     <div className={`min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 font-sans transition-colors duration-300 relative overflow-x-hidden ${
-      isDarkMode ? "bg-[#050507] text-zinc-100" : "bg-[#F8FAFC] text-zinc-900"
+      isDarkMode ? "bg-[#050507] text-zinc-100" : "day-auth text-zinc-900"
     }`}>
       {/* Top Floating Bar */}
       <div className="absolute top-5 left-5 right-5 z-50 flex items-center justify-between pointer-events-none">
@@ -46,7 +46,7 @@ const AuthLayout = ({ title, subtitle, role, mode, error, footer, heroProps, chi
           <div className={`w-full rounded-3xl p-6 sm:p-8 border transition-all ${
             isDarkMode
               ? "bg-[#0d0d12]/90 border-zinc-800/80 backdrop-blur-xl shadow-2xl"
-              : "bg-white border-slate-200/90 shadow-[0_20px_60px_rgba(15,23,42,0.12)]"
+              : "bg-white border-slate-200/90 day-panel"
           }`}>
             {/* Header Branding */}
             <div className="text-center mb-6">

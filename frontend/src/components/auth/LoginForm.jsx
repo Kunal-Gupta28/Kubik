@@ -50,7 +50,6 @@ const LoginForm = ({
 
     if (response.status === 200) {
       onSuccess(response.data);
-      localStorage.setItem("token", response.data.token);
       navigate(redirectTo);
     }
   };

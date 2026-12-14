@@ -1,3 +1,4 @@
+import HighlightedTitle from "../../components/common/HighlightedTitle";
 import { useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import PageShell from "../../components/layout/PageShell";
@@ -135,7 +136,7 @@ captainSchema.index({ location: '2dsphere' });`
               <span>Engineering Recruiter Showcase</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight mb-4 leading-tight">
-              Kubik System Architecture & Specs
+              <HighlightedTitle phrase="Architecture">Kubik System Architecture & Specs</HighlightedTitle>
             </h1>
             <p className={`text-base sm:text-lg leading-relaxed ${mutedText(isDarkMode)}`}>
               Deep dive into full-stack ride-hailing architecture: WebSockets event queues, MongoDB 2dsphere spatial indexing, dynamic theme tokens, and distance matrix engines.
@@ -359,7 +360,7 @@ captainSchema.index({ location: '2dsphere' });`
               <i className="ri-shield-user-line text-2xl text-yellow-500"></i>
               <h4 className="font-bold text-lg">Role Access Guards</h4>
               <p className={`text-xs sm:text-sm leading-relaxed ${mutedText(isDarkMode)}`}>
-                &lt;UserProtectorWrapper&gt; and &lt;CaptainProtectWrapper&gt; validate JWT tokens in localStorage before rendering protected riding screens, auto-redirecting unauthenticated requests.
+                &lt;UserProtectorWrapper&gt; and &lt;CaptainProtectWrapper&gt; validate the session (JWT in an httpOnly cookie) before rendering protected riding screens, auto-redirecting unauthenticated requests.
               </p>
             </div>
           </div>

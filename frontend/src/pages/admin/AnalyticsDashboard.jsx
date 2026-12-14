@@ -1,3 +1,4 @@
+import HighlightedTitle from "../../components/common/HighlightedTitle";
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../../components/layout/Header';
@@ -169,7 +170,7 @@ const AnalyticsDashboard = () => {
 
     return (
         <div className={`min-h-screen font-sans transition-colors duration-300 ${
-            isDarkMode ? 'bg-[#090A0C] text-white' : 'bg-slate-50 text-slate-900'
+            isDarkMode ? 'bg-[#090A0C] text-white' : 'day-admin bg-slate-50 text-slate-900'
         }`}>
             {/* Standard Kubik Header */}
             <Header activePage="admin" />
@@ -185,7 +186,7 @@ const AnalyticsDashboard = () => {
                             <div>
                                 <div className="flex items-center space-x-2">
                                     <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-                                        Kubik Admin Intelligence
+                                        <HighlightedTitle phrase="Intelligence">Kubik Admin Intelligence</HighlightedTitle>
                                     </h1>
                                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-500/15 text-amber-500 border border-amber-500/30">
                                         PRO ANALYTICS

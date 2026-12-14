@@ -1,36 +1,31 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { UserDataContext } from '../context/UserContext'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import Loader from '../components/common/Loader'
-import { apiUrl, authHeader } from "../lib/api";
+import { apiUrl, ROLE_KEY } from "../lib/api";
 
 const UserProtectWrapper = ({
     children
 }) => {
-    const token = localStorage.getItem('token')
     const navigate = useNavigate()
+    const location = useLocation()
     const { user, setUser } = useContext(UserDataContext)
     const [ isLoading, setIsLoading ] = useState(true)
 
     useEffect(() => {
-        if (!token) {
-            navigate('/login')
-        }
-
-        axios.get(apiUrl("/users/profile"), {
-            headers: authHeader(token)
-        }).then(response => {
+        axios.get(apiUrl("/users/profile")).then(response => {
             if (response.status === 200) {
+                localStorage.setItem(ROLE_KEY, 'user')
                 setUser(response.data)
                 setIsLoading(false)
             }
         })
             .catch(err => {
-                localStorage.removeItem('token')
-                navigate('/users/login')
+                localStorage.removeItem(ROLE_KEY)
+                navigate('/users/login', { state: location.state, replace: true })
             })
-    }, [ token ])
+    }, [])
 
     if (isLoading) {
         return (

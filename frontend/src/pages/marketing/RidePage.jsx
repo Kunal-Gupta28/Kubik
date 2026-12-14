@@ -1,3 +1,4 @@
+import HighlightedTitle from "../../components/common/HighlightedTitle";
 import { Link, useNavigate } from 'react-router-dom';
 import KubikLogoIcon from '../../components/common/KubikLogoIcon';
 import RideInput from '../../components/marketing/RideInput';
@@ -32,11 +33,8 @@ const RidePage = () => {
   const handleBookNow = () => {
     const chosen = commitBooking();
 
-    if (localStorage.getItem('token')) {
-      navigate('/home');
-    } else {
-      navigate('/users/login', { state: { pickup, destination, vehicle: chosen.id } });
-    }
+    // route guard redirects to login when signed out
+    navigate('/home', { state: { pickup, destination, vehicle: chosen.id } });
   };
 
   return (
@@ -49,7 +47,7 @@ const RidePage = () => {
             <span>⚡ Instant On-Demand Dispatch</span>
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4 leading-tight">
-            Book Your Next Ride
+            <HighlightedTitle phrase="Next Ride">Book Your Next Ride</HighlightedTitle>
           </h1>
           <p className={`text-base sm:text-lg ${mutedText(isDarkMode)}`}>
             Enter pickup & destination for guaranteed upfront fares and instant driver dispatch.
@@ -57,7 +55,7 @@ const RidePage = () => {
         </div>
 
         <div className={`max-w-xl mx-auto w-full border rounded-3xl p-8 shadow-2xl transition-colors ${
-          isDarkMode ? 'bg-[#090A0C] border-zinc-800 text-white' : 'bg-white border-slate-200 text-[#0F172A]'
+          isDarkMode ? 'bg-[#090A0C] border-zinc-800 text-white' : 'day-panel bg-white border-slate-200 text-[#0F172A]'
         }`}>
           {errorMsg && (
             <ErrorBanner message={errorMsg} className="mb-4 px-4 py-3 border-red-500/30 text-sm font-semibold" iconClassName="ri-error-warning-fill text-lg" />

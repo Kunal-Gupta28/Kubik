@@ -11,7 +11,7 @@ import FieldCaption from "../../components/profile/FieldCaption";
 import { EDIT_INPUT } from "../../components/profile/editInput";
 import { uploadProfileImage } from "../../lib/uploadProfileImage";
 import { useProfileForm } from "../../hooks/useProfileForm";
-import { apiUrl, authHeader } from "../../lib/api";
+import { apiUrl, logout } from "../../lib/api";
 
 const toFormData = (user) => ({
   firstname: user?.fullname?.firstname || "",
@@ -32,18 +32,14 @@ const UserProfile = () => {
   const handleSubmit = async (section) => {
     setIsLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      if (token) {
-        await axios.put(
-          apiUrl("/users/update-profile"),
-          {
-            name: { firstname: formData.firstname, lastname: formData.lastname },
-            phone: formData.phone,
-            preferredPayment: formData.preferredPayment,
-          },
-          { headers: authHeader(token) }
-        ).catch(() => {});
-      }
+      await axios.put(
+        apiUrl("/users/update-profile"),
+        {
+          name: { firstname: formData.firstname, lastname: formData.lastname },
+          phone: formData.phone,
+          preferredPayment: formData.preferredPayment,
+        }
+      ).catch(() => {});
 
       setUser((prev) => ({
         ...prev,
@@ -70,8 +66,8 @@ const UserProfile = () => {
       onUploaded: (data) => setUser((prev) => ({ ...prev, image: data.url })),
     });
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
+  const handleLogout = async () => {
+    if (!(await logout("user"))) return;
     setUser(null);
     navigate("/login");
   };

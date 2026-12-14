@@ -1,3 +1,4 @@
+const { setAuthCookie, clearAuthCookie } = require("../config/authCookie");
 const userModel = require("../models/user.model");
 const userService = require("../services/user.service");
 const blacklistTokenModel = require("../models/blacklistToken.model");
@@ -23,7 +24,8 @@ module.exports.registerUser = async (req, res, next) => {
     // Generate authentication token
     const token = user.generateAuthToken();
 
-    res.status(201).json({ token, user });
+    setAuthCookie(res, token);
+    res.status(201).json({ user });
   } catch (error) {
     console.error("Error during user registration:", error);
     next(error);
@@ -49,7 +51,8 @@ module.exports.loginUser = async (req, res, next) => {
 
     const token = user.generateAuthToken();
 
-    res.status(200).json({ token, user });
+    setAuthCookie(res, token);
+    res.status(200).json({ user });
   } catch (error) {
     console.error("Error during user login:", error);
     next(error);
@@ -73,10 +76,16 @@ module.exports.updateProfile = async (req, res, next) => {
 };
 
 module.exports.logoutUser = async (req, res, next) => {
-  res.clearCookie("token");
-  const token = req.cookies.token || req.headers.authorization.split(" ")[1];
-  await blacklistTokenModel.create({ token });
-  res.status(200).json({ message: "Logged out successfully" });
+  const { token } = req.cookies;
+  clearAuthCookie(res);
+  try {
+    if (token) {
+      await blacklistTokenModel.updateOne({ token }, { token }, { upsert: true });
+    }
+    res.status(200).json({ message: "Logged out successfully" });
+  } catch (error) {
+    next(error);
+  }
 };
 
 exports.uploadImage = async (req, res) => {

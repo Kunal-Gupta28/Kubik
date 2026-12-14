@@ -1,31 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { apiUrl, authHeader } from "../../lib/api";
+import { logout } from "../../lib/api";
 
 const CaptainLogout = () => {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    try {
-      const token = localStorage.getItem('token');
-
-      const response = await axios.get(
-        apiUrl("/captains/logout"),
-        {
-          headers: authHeader(token),
-        }
-      );
-
-      if (response.status === 200) {
-        localStorage.removeItem('token');
-        navigate('/captains/login');
-      } else {
-        console.error('Logout failed');
-      }
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
+    if (await logout("captain")) navigate("/captains/login");
   };
 
   return (

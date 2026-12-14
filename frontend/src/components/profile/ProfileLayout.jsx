@@ -21,12 +21,12 @@ const ProfileLayout = ({
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-[#0c0c0e] text-gray-900 dark:text-gray-100 transition-colors duration-300 py-6 sm:py-10 px-4 sm:px-6">
+    <div className="day-profile min-h-screen bg-gray-100 dark:bg-[#0c0c0e] text-gray-900 dark:text-gray-100 transition-colors duration-300 py-6 sm:py-10 px-4 sm:px-6">
       <div className="max-w-3xl mx-auto">
         {/* Main Card */}
-        <div className="bg-white dark:bg-[#16161a] rounded-3xl shadow-xl border border-gray-200/80 dark:border-zinc-800/80 overflow-hidden">
+        <div className="bg-white dark:bg-[#16161a] day-panel rounded-3xl shadow-xl border border-gray-200/80 dark:border-zinc-800/80 overflow-hidden">
           {/* Header Banner */}
-          <div className={`relative h-44 sm:h-48 bg-gradient-to-r ${bannerGradient} dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-950 p-6 flex items-start justify-between border-b border-amber-500/20 dark:border-zinc-800`}>
+          <div className={`day-banner relative h-44 sm:h-48 bg-gradient-to-r ${bannerGradient} dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-950 p-6 flex items-start justify-between border-b border-amber-500/20 dark:border-zinc-800`}>
             <div className="absolute inset-0 opacity-10 dark:opacity-20 pointer-events-none bg-[radial-gradient(#000_1px,transparent_1px)] dark:bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
 
             <button

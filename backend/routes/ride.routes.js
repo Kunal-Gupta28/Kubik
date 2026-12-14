@@ -43,6 +43,13 @@ router.get(
 );
 
 router.post(
+  "/cancel",
+  authMiddleware.authUser,
+  body("rideId").isMongoId().withMessage("Invalid ride id"),
+  validate("error"), rideController.cancelRide
+);
+
+router.post(
   "/confirm",
   authMiddleware.authCaptain,
   body("rideId").isMongoId().withMessage("Invalid ride id"),

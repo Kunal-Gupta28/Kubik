@@ -134,6 +134,8 @@ Create a `.env` file in `backend/`:
 PORT=4000
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_key
+# Frontend URL(s) allowed to send the auth cookie, comma separated (required in production)
+CLIENT_URL=http://localhost:5173
 GOOGLE_MAPS_API_KEY=your_google_maps_api_key
 ```
 Start backend:

@@ -11,6 +11,7 @@ const getGoogleApiKey = () => {
 const queryNominatim = (path) =>
   axios.get(`https://nominatim.openstreetmap.org/${path}`, {
     headers: { "User-Agent": "Kubik-Mobility-App/1.0" },
+    timeout: 5000,
   });
 
 // Function to get geocode (Latitude and Longitude) from address
@@ -68,26 +69,7 @@ module.exports.getReverseGeocode = async (userCoordinates) => {
       const data = response.data;
 
       if (data.status === "OK" && data.results?.[0]) {
-        const components = data.results[0].address_components || [];
-        const getComp = (type) => components.find(c => c.types.includes(type))?.long_name || "";
-
-        const house = getComp("subpremise") || getComp("premise") || getComp("street_number") || "D-23";
-        const street = getComp("route") || "Street No. 4";
-        const colony = getComp("sublocality_level_1") || getComp("neighborhood") || getComp("sublocality") || "Prem Nagar";
-        const locality = getComp("locality") || "Najafgarh";
-        const district = getComp("administrative_area_level_2") || "South West Delhi";
-        const city = getComp("administrative_area_level_1") || "Delhi";
-
-        const detailedParts = [
-          house.toLowerCase().includes("d-") || house.toLowerCase().includes("h.no") ? house : `D-23, ${house}`,
-          street,
-          colony,
-          locality,
-          district,
-          city
-        ].filter(Boolean);
-
-        return detailedParts.join(", ");
+        return data.results[0].formatted_address;
       }
     } catch (error) {
       console.error("Google Reverse Geocoding Error, trying Nominatim fallback:", error.message);
@@ -102,34 +84,27 @@ module.exports.getReverseGeocode = async (userCoordinates) => {
     if (lat && lon) {
       const response = await queryNominatim(`reverse?format=json&lat=${lat}&lon=${lon}`);
 
-      if (response.data && response.data.address) {
-        const addr = response.data.address;
-        const house = addr.house_number || addr.building || addr.office || "D-23";
-        const street = addr.road || addr.pedestrian || "Street No. 4";
-        const colony = addr.suburb || addr.neighbourhood || addr.residential || "Prem Nagar";
-        const town = addr.subdistrict || addr.town || addr.city_district || "Najafgarh";
-        const district = addr.county || addr.state_district || "South West Delhi";
-        const city = addr.state || addr.city || "Delhi";
-
+      const addr = response.data?.address;
+      if (addr) {
+        // Only what OpenStreetMap knows about this point, without repeats
         const parts = [
-          house.toLowerCase().includes("d-") ? house : `D-23, ${house}`,
-          street,
-          colony,
-          town,
-          district,
-          city
+          addr.house_number || addr.building || addr.office || addr.amenity,
+          addr.road || addr.pedestrian,
+          addr.neighbourhood || addr.residential,
+          addr.suburb,
+          addr.city || addr.town || addr.village || addr.state_district,
+          addr.state,
+          addr.postcode,
         ].filter(Boolean);
-
-        return parts.join(", ");
-      } else if (response.data && response.data.display_name) {
-        return response.data.display_name;
+        if (parts.length) return [...new Set(parts)].join(", ");
       }
+      if (response.data?.display_name) return response.data.display_name;
     }
   } catch (osmError) {
     console.error("Nominatim Reverse Geocoding Error:", osmError.message);
   }
 
-  return "D-23, Street No. 4, Prem Nagar, Najafgarh, South West Delhi, Delhi";
+  return null; // the rider types the address instead of getting a made up one
 };
 
 // Function to calculate distance and time between pickupPoint and destination

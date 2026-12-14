@@ -30,7 +30,14 @@ const OsmMap = ({ center, markers, path, isDarkMode, onLoad }) => {
       setCenter: (point) => map.panTo(toLatLng(point)),
       setZoom: (zoom) => map.setZoom(zoom),
       getZoom: () => map.getZoom(),
-      fitPoints: (points) => map.fitBounds(points.map(toLatLng), { padding: [60, 60], maxZoom: 16 }),
+      // No animation: a fit arriving during a zoom animation would be ignored
+      fitPoints: (points) =>
+        map.fitBounds(points.map(toLatLng), {
+          paddingTopLeft: [60, 60],
+          paddingBottomRight: [100, 60],
+          maxZoom: 16,
+          animate: false,
+        }),
     });
 
     return () => {
@@ -65,10 +72,11 @@ const OsmMap = ({ center, markers, path, isDarkMode, onLoad }) => {
   });
 
   return (
-    <div
-      ref={containerRef}
-      className={`w-full h-full z-0 ${isDarkMode ? "osm-dark" : ""}`}
-    />
+    // Leaflet adds its own classes to the map element, so React must never change
+    // that element's className. The theme class goes on the wrapper instead.
+    <div className={`w-full h-full ${isDarkMode ? "osm-dark" : ""}`}>
+      <div ref={containerRef} className="w-full h-full z-0" />
+    </div>
   );
 };
 

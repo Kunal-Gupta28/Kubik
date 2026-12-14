@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
 import { useTheme } from "../../context/ThemeContext";
-import { apiUrl, authHeader } from "../../lib/api";
+import { apiUrl } from "../../lib/api";
 import { subtleText } from "../../lib/theme";
 import SummaryStat from "./SummaryStat";
 
@@ -135,13 +135,10 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
 
     const fetchHistory = async () => {
       setLoading(true);
-      const token = localStorage.getItem("token");
 
       try {
         const endpoint = userType === "captain" ? "/rides/captain-history" : "/rides/user-history";
-        const response = await axios.get(apiUrl(endpoint), {
-          headers: authHeader(token)
-        });
+        const response = await axios.get(apiUrl(endpoint));
 
         if (response.data.success && response.data.rides && response.data.rides.length > 0) {
           setRides(response.data.rides);
@@ -203,7 +200,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200">
+    <div className="day-history fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200">
       {/* DIGITAL TAX INVOICE MODAL OVERLAY */}
       {invoiceRide && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-in zoom-in-95 duration-200">

@@ -1,3 +1,4 @@
+import HighlightedTitle from "../../components/common/HighlightedTitle";
 import { Link } from 'react-router-dom';
 import FeatureCard from '../../components/marketing/FeatureCard';
 import { useTheme } from '../../context/ThemeContext';
@@ -39,13 +40,13 @@ const DrivePage = () => {
         <div className="text-center max-w-2xl mx-auto">
           <Eyebrow>Captain Partner Program</Eyebrow>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4">
-            Drive & Earn with Kubik
+            <HighlightedTitle phrase="Drive & Earn">Drive & Earn with Kubik</HighlightedTitle>
           </h1>
           <p className={`text-base sm:text-lg ${mutedText(isDarkMode)}`}>
             Join 10,000+ driver partners earning higher daily income with low commissions and instant cashouts.
           </p>
 
-          <div className="flex items-center justify-center space-x-4 pt-8">
+          <div className="drive-actions flex items-center justify-center space-x-4 pt-8">
             <Link
               to="/captains/signup"
               className="px-8 py-4 rounded-2xl font-extrabold text-base bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/25 btn-shimmer btn-interactive btn-icon-slide cursor-pointer flex items-center space-x-2"

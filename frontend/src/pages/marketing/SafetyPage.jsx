@@ -1,3 +1,4 @@
+import HighlightedTitle from "../../components/common/HighlightedTitle";
 import { Link } from 'react-router-dom';
 import FeatureCard from '../../components/marketing/FeatureCard';
 import { useTheme } from '../../context/ThemeContext';
@@ -39,7 +40,7 @@ const SafetyPage = () => {
         <div className="text-center max-w-2xl mx-auto">
           <Eyebrow>Safety Standards</Eyebrow>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4">
-            Your Safety Drives Us
+            <HighlightedTitle phrase="Safety">Your Safety Drives Us</HighlightedTitle>
           </h1>
           <p className={`text-base sm:text-lg ${mutedText(isDarkMode)}`}>
             Built-in protection standards designed to keep riders and captain partners safe before, during, and after every trip.

@@ -30,6 +30,7 @@ const captainSchema = new mongoose.Schema({
     required: true,
     select: false,
   },
+  phone: { type: String, trim: true, maxlength: 25 },
   socketId: {
     type: String,
   },
@@ -39,6 +40,7 @@ const captainSchema = new mongoose.Schema({
     default: "active",
   },
   vehicle:{
+    model: { type: String, trim: true, maxlength: 80 },
     color:{
       type: String,
       required: true,

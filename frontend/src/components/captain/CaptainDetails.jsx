@@ -44,7 +44,7 @@ const CaptainDetails = ({ captain }) => {
 
   return (
     <div className={`w-full h-full p-4 sm:p-5 transition-colors duration-300 flex flex-col justify-between overflow-y-auto ${
-      isDarkMode ? "bg-[#090A0C]/95 text-white" : "bg-slate-50/95 text-slate-900"
+      isDarkMode ? "bg-[#090A0C]/95 text-white" : "day-captain bg-slate-50/95 text-slate-900"
     }`}>
       <div className="space-y-4">
         {/* 1. Top Profile Header Bar */}

@@ -8,6 +8,7 @@ const RidePopUpPanel = ({
   setRidePopUpPanel,
   setConfirmRidePopUpPanel,
   confirmRide,
+  accepting,
 }) => {
   const { ride } = useRideContext();
 
@@ -16,7 +17,7 @@ const RidePopUpPanel = ({
   return (
     <motion.div
       {...SLIDE_UP_MOTION}
-      className="w-full bg-white dark:bg-[#0E131F] text-slate-900 dark:text-white p-5 sm:p-6 rounded-t-[2.5rem] lg:rounded-3xl border-t lg:border border-slate-200 dark:border-amber-400/20 backdrop-blur-2xl shadow-2xl space-y-4 relative"
+      className="captain-sheet w-full bg-white dark:bg-[#0E131F] text-slate-900 dark:text-white p-5 sm:p-6 rounded-t-[2.5rem] lg:rounded-3xl border-t lg:border border-slate-200 dark:border-amber-400/20 backdrop-blur-2xl shadow-2xl space-y-4 relative"
     >
       {/* Top Drag Indicator Pill (Mobile only) */}
       <DragHandle className="w-12 h-1 bg-slate-300 dark:bg-zinc-700 -mt-1 mb-2 lg:hidden" />
@@ -30,6 +31,7 @@ const RidePopUpPanel = ({
           </h2>
         </div>
         <button
+          disabled={accepting}
           onClick={() => setRidePopUpPanel(false)}
           className="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
         >
@@ -63,10 +65,10 @@ const RidePopUpPanel = ({
 
         <div className="text-right pl-2">
           <span className="text-2xl font-black text-slate-900 dark:text-amber-400 font-mono tracking-tight block drop-shadow-[0_2px_4px_rgba(245,158,11,0.2)]">
-            ₹{ride?.fare || "180"}
+            ₹{ride?.fare ?? "—"}
           </span>
           <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-400">
-            Est. Earnings
+            Trip fare
           </span>
         </div>
       </div>
@@ -79,6 +81,7 @@ const RidePopUpPanel = ({
       {/* Action Buttons */}
       <div className="flex gap-3 pt-1">
         <button
+          disabled={accepting}
           onClick={() => setRidePopUpPanel(false)}
           className="flex-1 py-3.5 px-4 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 rounded-2xl text-slate-700 dark:text-zinc-300 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700/60 active:scale-95 cursor-pointer"
         >
@@ -87,15 +90,12 @@ const RidePopUpPanel = ({
         </button>
 
         <button
-          onClick={() => {
-            setConfirmRidePopUpPanel(true);
-            setRidePopUpPanel(false);
-            confirmRide();
-          }}
+          disabled={accepting}
+          onClick={confirmRide}
           className="flex-1 py-3.5 px-4 bg-amber-400 hover:bg-amber-300 rounded-2xl text-black font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 btn-shimmer btn-interactive shadow-lg shadow-amber-400/25 active:scale-95 cursor-pointer"
         >
           <i className="ri-check-line text-base font-extrabold"></i>
-          <span>Accept Ride</span>
+          <span>{accepting ? "Accepting…" : "Accept & go to pickup"}</span>
         </button>
       </div>
     </motion.div>

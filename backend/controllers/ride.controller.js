@@ -63,6 +63,20 @@ module.exports.createRide = async (req, res) => {
   }
 };
 
+module.exports.cancelRide = async (req, res) => {
+  try {
+    const ride = await rideService.cancelRide({ rideId: req.body.rideId, user: req.user });
+
+    if (!ride) {
+      return res.status(409).json({ message: "Ride can no longer be cancelled" });
+    }
+
+    return res.status(200).json({ message: "Ride cancelled" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports.confirmRide = async (req, res) => {
   const { rideId } = req.body;
   try {

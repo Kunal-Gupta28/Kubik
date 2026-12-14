@@ -1,5 +1,6 @@
 const userModel = require("../models/user.model");
 const captainModel = require("../models/captain.model");
+const seedDemoRides = require("./seedDemoRides");
 
 async function seedDemoUsers() {
   try {
@@ -47,6 +48,11 @@ async function seedDemoUsers() {
       });
       console.log("✅ Seeded Demo Captain: demo.captain@kubik.com");
     }
+
+    // 3. Ride history for the two demo accounts
+    const rider = await userModel.findOne({ email: demoRiderEmail });
+    const captain = await captainModel.findOne({ email: demoCaptainEmail });
+    await seedDemoRides(rider, captain);
   } catch (error) {
     console.error("⚠️ Failed to seed demo users:", error.message);
   }
