@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const authMethods = require("./authMethods");
-const { image } = require("../config/cloudinary");
+const { image } = require("../config/cloudinary.config");
 
 const captainSchema = new mongoose.Schema({
   fullname: {

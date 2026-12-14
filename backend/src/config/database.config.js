@@ -7,7 +7,7 @@ async function connectedToDB() {
     }
     await mongoose.connect(process.env.MONGODB_URI);
     console.log("✅ Connected to MongoDB successfully");
-    const seedDemoUsers = require("./seedDemoUsers");
+    const seedDemoUsers = require("../seeds/seedDemoUsers");
     await seedDemoUsers();
   } catch (error) {
     console.error("❌ database connection error:",error.message);

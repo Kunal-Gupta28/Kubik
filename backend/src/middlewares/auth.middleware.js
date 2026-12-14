@@ -78,3 +78,10 @@ module.exports.authCaptain = async (req, res, next) => {
         res.status(401).json({ message: errorMessage });
     }
 };
+
+// For routes both sides call: the client says who it is with userType
+module.exports.authByUserType = (req, res, next) => {
+    const userType = req.query.userType || req.headers.usertype;
+    const auth = userType === "captain" ? module.exports.authCaptain : module.exports.authUser;
+    return auth(req, res, next);
+};

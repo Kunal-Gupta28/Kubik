@@ -1,5 +1,5 @@
 const paymentService = require("../services/payment.service");
-const  {sendMessageToSocketId}  = require("../socket")
+const  {sendMessageToSocketId}  = require("../sockets/socket")
 
 const sendServerError = (res, label, error) => {
   console.error(`${label}:`, error);

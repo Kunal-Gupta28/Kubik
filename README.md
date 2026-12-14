@@ -100,12 +100,9 @@ kubik/
 │   │   └── App.jsx
 │   └── package.json
 ├── backend/
-│   ├── controllers/           # user.controller, captain.controller, ride.controller, map.controller
-│   ├── models/                # user.model, captain.model, ride.model, blacklistToken.model
-│   ├── routes/                # user, captain, ride, map routes
-│   ├── services/              # ride.service, maps.service
-│   ├── socket.js              # Socket.IO connection & event handlers
-│   └── server.js              # Express app entry point
+│   ├── src/                   # app.js, routes, validators, middlewares, controllers,
+│   │                          # services, models, sockets, config, seeds
+│   └── server.js              # HTTP + Socket.IO entry point
 └── README.md
 ```
 

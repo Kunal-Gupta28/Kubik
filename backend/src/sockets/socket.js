@@ -1,6 +1,6 @@
 const socket = require("socket.io");
-const userModel = require("./models/user.model");
-const captainModel = require("./models/captain.model");
+const userModel = require("../models/user.model");
+const captainModel = require("../models/captain.model");
 
 let io;
 // Saves a reported location and tells the other clients about it

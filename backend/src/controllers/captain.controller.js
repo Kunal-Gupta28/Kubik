@@ -1,4 +1,4 @@
-const { setAuthCookie, clearAuthCookie } = require('../config/authCookie');
+const { setAuthCookie, clearAuthCookie } = require('../config/cookie.config');
 const captainModel = require('../models/captain.model');
 const captainService = require('../services/captain.service');
 const blacklistTokenModel = require('../models/blacklistToken.model');

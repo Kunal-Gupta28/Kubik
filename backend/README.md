@@ -1,95 +1,50 @@
+# Kubik Backend
 
+Express + MongoDB + Socket.IO API.
 
-The documentation for the User Profile and Logout endpoints is clear and well-structured. Below is a revised version with consistent formatting and minor improvements for clarity:
+## Run
 
----
+```bash
+npm install
+npm run dev   # restarts on change
+npm start
+```
 
-## User Profile Endpoint Documentation
+Settings live in `backend/.env`; the root README lists them.
 
-### Endpoint
-**`GET /users/profile`**
+## Structure
 
-### Description
-Retrieve the profile information of the authenticated user.
+```text
+backend/
+├── server.js           # creates the HTTP server, attaches Socket.IO
+└── src/
+    ├── app.js          # Express setup and global middleware
+    ├── routes/         # URL → middleware → controller; index.js holds the prefixes
+    ├── validators/     # request rules used by the routes
+    ├── middlewares/    # auth, origin check, validation errors, upload, 404
+    ├── controllers/    # read the request, send the response
+    ├── services/       # business logic and outside APIs
+    ├── models/         # Mongoose schemas
+    ├── sockets/        # Socket.IO events
+    ├── config/         # database, cookie, CORS, Cloudinary, Razorpay
+    └── seeds/          # demo accounts and rides, added on startup
+```
 
-### Request
+A new endpoint: add its rules in `validators/`, the handler in `controllers/`
+(logic in `services/`), then one line in `routes/`.
 
-#### Headers
-- **`Authorization`** (string, required): The authentication token of the user.
+## Authentication
 
-### Response
+Login and register set an httpOnly cookie named `token` (valid for one day). Clients send
+requests with credentials; there is no `Authorization` header.
 
-#### Success
-- **Status Code**: `200 OK`
-- **Body**:
-    ```json
-    {
-        "username": "user's username",
-        "email": "user's email",
-        "createdAt": "account creation date"
-    }
-    ```
+## Endpoints
 
-#### Errors
-- **`401 Unauthorized`**  
-    - **Reason**: Missing or invalid authentication token.  
-    - **Body**:
-        ```json
-        {
-            "error": "Unauthorized access"
-        }
-        ```
-
-- **`500 Internal Server Error`**  
-    - **Reason**: An error occurred while processing the request.  
-    - **Body**:
-        ```json
-        {
-            "error": "An error occurred while processing the request"
-        }
-        ```
-
----
-
-## User Logout Endpoint Documentation
-
-### Endpoint
-**`POST /users/logout`**
-
-### Description
-Log out the authenticated user by invalidating their authentication token.
-
-### Request
-
-#### Headers
-- **`Authorization`** (string, required): The authentication token of the user.
-
-### Response
-
-#### Success
-- **Status Code**: `200 OK`
-- **Body**:
-    ```json
-    {
-        "message": "User logged out successfully"
-    }
-    ```
-
-#### Errors
-- **`401 Unauthorized`**  
-    - **Reason**: Missing or invalid authentication token.  
-    - **Body**:
-        ```json
-        {
-            "error": "Unauthorized access"
-        }
-        ```
-
-- **`500 Internal Server Error`**  
-    - **Reason**: An error occurred while processing the request.  
-    - **Body**:
-        ```json
-        {
-            "error": "An error occurred while processing the request"
-        }
-        ```
+| Prefix | Endpoints |
+|---|---|
+| `/users` | `POST register`, `POST login`, `GET logout`, `GET profile`, `PUT update-profile`, `POST upload-profile-image` |
+| `/captains` | `POST register`, `POST login`, `GET logout`, `GET profile`, `PUT update-profile`, `POST upload-profile-image` |
+| `/rides` | rider: `GET get-fare`, `POST create`, `POST cancel`, `GET user-history` · captain: `POST confirm`, `GET start-ride`, `POST end-ride`, `GET captain-history` |
+| `/maps` | `GET getAddressCoordinates`, `GET getReverseGeocode`, `GET get-distance-time`, `GET get-suggestion` |
+| `/payment` | `POST create-order`, `POST verify` |
+| `/analytics` | `POST track`, `GET dashboard`, `GET session/:sessionId`, `DELETE clear` |

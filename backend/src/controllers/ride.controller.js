@@ -1,7 +1,7 @@
 const rideService = require("../services/ride.service");
 const mapService = require("../services/map.service");
 const rideModel = require("../models/ride.model");
-const { sendMessageToSocketId } = require("../socket");
+const { sendMessageToSocketId } = require("../sockets/socket");
 
 module.exports.getFare = async (req, res) => {
   try {

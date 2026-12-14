@@ -1,14 +1,7 @@
 {
   "watch": [
-    "app.js",
     "server.js",
-    "controllers",
-    "routes",
-    "models",
-    "services",
-    "middlewares",
-    "config",
-    "db",
+    "src",
     ".env"
   ],
   "ext": "js,json",

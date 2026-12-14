@@ -1,4 +1,4 @@
-const razorpayInstance = require("../config/payment.config");
+const razorpayInstance = require("../config/razorpay.config");
 const crypto = require("crypto");
 
 module.exports.createOrder = async ({ fare }) => {
