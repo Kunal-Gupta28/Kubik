@@ -5,11 +5,8 @@ export const apiUrl = (path) => `${import.meta.env.VITE_BASE_URL}${path}`;
 // The auth token is an httpOnly cookie set by the backend; send it with every API call
 axios.defaults.withCredentials = true;
 
-// Older builds kept the token in localStorage
-localStorage.removeItem("token");
-
-// Not a secret: only remembers who is signed in, for analytics
-export const ROLE_KEY = "kubik_role";
+// // Older builds kept the token in localStorage
+// localStorage.removeItem("token");
 
 // Resolves true when the session is over, so the caller can leave the page
 export const logout = async (role) => {
@@ -21,6 +18,5 @@ export const logout = async (role) => {
       return false;
     }
   }
-  localStorage.removeItem(ROLE_KEY);
   return true;
 };

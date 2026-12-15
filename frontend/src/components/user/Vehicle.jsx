@@ -4,13 +4,9 @@ import { useRideContext } from "../../context/RideContext";
 import { apiUrl } from "../../lib/api";
 import Button from "../ui/Button";
 import ErrorBanner from "../common/ErrorBanner";
+import { vehiclesInOrder } from "../../lib/vehicles";
 
-const VEHICLES = [
-  { vehicleType: "KUberGo", image: "/images/UberSelect-White.webp", capacity: 4, description: "Affordable compact rides" },
-  { vehicleType: "MOTO", image: "/images/UberMoto.webp", capacity: 1, description: "Quick motorcycle rides" },
-  { vehicleType: "Premier", image: "/images/UberComfort-Premium.webp", capacity: 4, description: "Comfortable sedans" },
-  { vehicleType: "KUberAuto", image: "/images/UberAuto.webp", capacity: 3, description: "Doorstep auto rides" },
-];
+const OPTIONS = vehiclesInOrder("go", "moto", "premier", "auto");
 
 // Vehicle list with live fares; reports the selected vehicle and its fare
 const Vehicle = ({ selected, onSelect }) => {
@@ -30,7 +26,7 @@ const Vehicle = ({ selected, onSelect }) => {
       setTrip(data.distanceTime);
       setDistance(data.distanceTime.distance);
       setDuration(data.distanceTime.duration);
-      onSelect({ ...VEHICLES[0], fare: byType[VEHICLES[0].vehicleType] });
+      onSelect({ ...OPTIONS[0], fare: byType[OPTIONS[0].vehicleType] });
     } catch (error) {
       console.error("Error fetching fares:", error);
       setFailed(true);
@@ -57,7 +53,7 @@ const Vehicle = ({ selected, onSelect }) => {
   if (!fares) {
     return (
       <div className="space-y-2" aria-label="Loading fares">
-        {VEHICLES.map((v) => (
+        {OPTIONS.map((v) => (
           <div key={v.vehicleType} className="h-[76px] rounded-xl bg-neutral-100 dark:bg-neutral-900 animate-pulse" />
         ))}
       </div>
@@ -71,7 +67,7 @@ const Vehicle = ({ selected, onSelect }) => {
           {trip.distance} · about {trip.duration}
         </p>
       )}
-      {VEHICLES.map((vehicle) => (
+      {OPTIONS.map((vehicle) => (
         <button
           key={vehicle.vehicleType}
           type="button"
@@ -92,10 +88,10 @@ const Vehicle = ({ selected, onSelect }) => {
             <span className="block text-base font-semibold">
               {vehicle.vehicleType}
               <span className="ml-2 text-xs font-normal text-neutral-500">
-                <i className="ri-user-line" /> {vehicle.capacity}
+                <i className="ri-user-line" /> {vehicle.seats}
               </span>
             </span>
-            <span className="block text-xs text-neutral-500 truncate">{vehicle.description}</span>
+            <span className="block text-xs text-neutral-500 truncate">{vehicle.shortDesc}</span>
           </span>
           <span className="text-lg font-semibold tabular-nums">₹{fares[vehicle.vehicleType] ?? "--"}</span>
         </button>

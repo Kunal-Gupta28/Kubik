@@ -47,4 +47,3 @@ requests with credentials; there is no `Authorization` header.
 | `/rides` | rider: `GET get-fare`, `POST create`, `POST cancel`, `GET user-history` · captain: `POST confirm`, `GET start-ride`, `POST end-ride`, `GET captain-history` |
 | `/maps` | `GET getAddressCoordinates`, `GET getReverseGeocode`, `GET get-distance-time`, `GET get-suggestion` |
 | `/payment` | `POST create-order`, `POST verify` |
-| `/analytics` | `POST track`, `GET dashboard`, `GET session/:sessionId`, `DELETE clear` |

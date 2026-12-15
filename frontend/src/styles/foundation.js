@@ -1,9 +1,9 @@
 // Tailwind utilities for foundation surfaces and interactions.
 export default [
   // html, body, #root
-  String.raw`foundation-001:[min-height:100dvh] foundation-001:w-full foundation-001:[max-width:100vw] foundation-001:m-0 foundation-001:p-0 foundation-001:box-border foundation-001:![overflow-x:hidden] foundation-001:[transition-property:color,_background-color,_border-color,_text-decoration-color,_fill,_stroke] foundation-001:[transition-timing-function:cubic-bezier(0.4,_0,_0.2,_1)] foundation-001:[transition-duration:500ms]`,
+  String.raw`foundation-001:[min-height:100dvh] foundation-001:w-full foundation-001:[max-width:100vw] foundation-001:m-0 foundation-001:p-0 foundation-001:box-border foundation-001:![overflow-x:clip] foundation-001:[transition-property:color,_background-color,_border-color,_text-decoration-color,_fill,_stroke] foundation-001:[transition-timing-function:cubic-bezier(0.4,_0,_0.2,_1)] foundation-001:[transition-duration:500ms]`,
   // body
-  String.raw`foundation-002:[--tw-bg-opacity:1] foundation-002:[background-color:rgb(255_255_255_/_var(--tw-bg-opacity,_1))] foundation-002:[--tw-text-opacity:1] foundation-002:[color:rgb(0_0_0_/_var(--tw-text-opacity,_1))] foundation-002:![overflow-x:hidden]`,
+  String.raw`foundation-002:[--tw-bg-opacity:1] foundation-002:[background-color:rgb(255_255_255_/_var(--tw-bg-opacity,_1))] foundation-002:[--tw-text-opacity:1] foundation-002:[color:rgb(0_0_0_/_var(--tw-text-opacity,_1))] foundation-002:![overflow-x:clip]`,
   // html.dark body, body.dark
   String.raw`foundation-003:[--tw-bg-opacity:1] foundation-003:[background-color:rgb(0_0_0_/_var(--tw-bg-opacity,_1))] foundation-003:[--tw-text-opacity:1] foundation-003:[color:rgb(255_255_255_/_var(--tw-text-opacity,_1))]`,
   // .no-scrollbar::-webkit-scrollbar

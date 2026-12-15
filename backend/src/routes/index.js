@@ -6,6 +6,5 @@ router.use("/captains", require("./captain.routes"));
 router.use("/maps", require("./map.routes"));
 router.use("/rides", require("./ride.routes"));
 router.use("/payment", require("./payment.routes"));
-router.use("/analytics", require("./analytics.routes"));
 
 module.exports = router;

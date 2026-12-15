@@ -23,11 +23,13 @@ const LoginForm = ({
 }) => {
   const navigate = useNavigate();
 
+  // states variables
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
+  // form validation
   const validateForm = () => {
     const newErrors = {};
 

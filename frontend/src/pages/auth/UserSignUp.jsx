@@ -19,6 +19,7 @@ const UserSignUp = () => {
   const navigate = useNavigate();
   const { setUser } = useContext(UserDataContext);
 
+  // validation
   const validate = () => {
     const newErrors = {};
 
@@ -33,6 +34,7 @@ const UserSignUp = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  // from submit handler 
   const formHandler = async (e) => {
     e.preventDefault();
     if (!validate()) return;

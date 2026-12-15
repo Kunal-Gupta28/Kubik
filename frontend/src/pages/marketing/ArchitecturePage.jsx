@@ -1,123 +1,56 @@
 import HighlightedTitle from "../../components/common/HighlightedTitle";
 import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import RideSimulator from "../../components/marketing/architecture/RideSimulator";
+import Stage, { Packet } from "../../components/marketing/architecture/Stage";
 import { useTheme } from '../../context/ThemeContext';
 import PageShell from "../../components/layout/PageShell";
+import FeatureCard from "../../components/marketing/FeatureCard";
 import { mutedText } from "../../lib/theme";
+import {
+  AUTH_POINTS,
+  DB_MODELS,
+  FLOW_CARDS,
+  FRONTEND_NOTES,
+  LAYERS,
+  NEXT_STEPS,
+  SOCKET_EVENTS,
+  TECH_STACK,
+} from "../../lib/architectureContent";
+
+const TABS = [
+  ["overview", "Overview", "ri-flow-chart"],
+  ["ride", "Ride Flow", "ri-route-line"],
+  ["auth", "Sign In", "ri-shield-user-line"],
+  ["events", "Socket Events", "ri-radar-line"],
+  ["models", "Data Models", "ri-database-2-line"],
+  ["frontend", "Frontend", "ri-window-line"],
+];
+
+const SUMMARY = `Kubik: full stack ride booking app
+${TECH_STACK.map(([name, value]) => `- ${name}: ${value}`).join("\n")}
+- Ride flow: fare estimate, booking, live dispatch, accept, OTP start, Razorpay payment, finish
+- Sign in: bcrypt, one day JWT in an httpOnly cookie, logout blacklist`;
 
 const ArchitecturePage = () => {
   const { isDarkMode } = useTheme();
-  const [activeTab, setActiveTab] = useState('diagram'); // 'diagram' | 'events' | 'schemas' | 'challenges'
-  const [activeEvent, setActiveEvent] = useState('new-ride');
+  const [activeTab, setActiveTab] = useState("overview");
+  const [eventName, setEventName] = useState("new-ride");
   const [copied, setCopied] = useState(false);
+  const reducedMotion = useReducedMotion();
 
-  const socketEvents = {
-    'join': {
-      title: '1. Socket Join Handshake',
-      direction: 'Client ➔ Server',
-      desc: 'Sent immediately when user/captain logs into app to map their MongoDB User ID to active Socket ID.',
-      payload: `{
-  "userType": "user",
-  "userId": "66f4a8e1b23c4d5e6f7a8b9c"
-}`
-    },
-    'new-ride': {
-      title: '2. Geospatial Broadcast to Captains',
-      direction: 'Server ➔ Captains (2km radius)',
-      desc: 'Triggered when user requests ride. Uses MongoDB $geoNear spatial index to query available Captains within 2,000m radius.',
-      payload: `{
-  "event": "new-ride",
-  "data": {
-    "_id": "66f4b901a1b2c3d4e5f6a7b8",
-    "user": { "fullname": { "firstname": "Kunal", "lastname": "Gupta" } },
-    "pickup": "Harphool Vihar, Najafgarh, New Delhi",
-    "destination": "DTU - Rohini, Delhi",
-    "fare": 165,
-    "distance": "14.2 km",
-    "duration": "28 mins"
-  }
-}`
-    },
-    'ride-confirmed': {
-      title: '3. Captain Acceptance & OTP Dispatch',
-      direction: 'Server ➔ User Client',
-      desc: 'Sent to rider when captain accepts trip. Generates 4-digit security OTP and exposes driver vehicle details.',
-      payload: `{
-  "event": "ride-confirmed",
-  "data": {
-    "rideId": "66f4b901a1b2c3d4e5f6a7b8",
-    "captain": { "fullname": { "firstname": "Vikram", "lastname": "Singh" }, "plate": "DL-01-AB-1234" },
-    "otp": "4921",
-    "status": "accepted"
-  }
-}`
-    },
-    'ride-start': {
-      title: '4. OTP Security Verification & Trip Start',
-      direction: 'Server ➔ Both Clients',
-      desc: 'Captain enters OTP at pickup location. Server verifies hash and transitions ride status to "ongoing".',
-      payload: `{
-  "event": "ride-start",
-  "data": { "rideId": "66f4b901a1b2c3d4e5f6a7b8", "status": "ongoing", "startTime": "2026-09-14T01:22:00Z" }
-}`
-    }
-  };
+  const event = SOCKET_EVENTS.find((item) => item.name === eventName);
+  const panel = `p-6 sm:p-8 rounded-3xl border ${isDarkMode ? "bg-[#090A0C] border-zinc-800" : "bg-white border-slate-200 shadow-md"}`;
+  const tile = `p-5 rounded-2xl border ${isDarkMode ? "bg-[#141416] border-zinc-800" : "bg-slate-50 border-slate-200"}`;
+  const code = `p-4 rounded-2xl text-xs font-mono overflow-x-auto border text-amber-300 ${isDarkMode ? "bg-[#000000] border-zinc-800" : "bg-slate-900 border-slate-800"}`;
+  const muted = mutedText(isDarkMode);
+  const text = `text-sm leading-relaxed ${muted}`;
+  const heading = "text-2xl font-bold mb-5";
 
-  const dbSchemas = [
-    {
-      name: 'User Schema',
-      code: `const userSchema = new mongoose.Schema({
-  fullname: {
-    firstname: { type: String, required: true, minlength: 3 },
-    lastname: { type: String }
-  },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true, select: false },
-  socketId: { type: String }
-});`
-    },
-    {
-      name: 'Captain Schema (GeoJSON Spatial Index)',
-      code: `const captainSchema = new mongoose.Schema({
-  fullname: { firstname: String, lastname: String },
-  email: { type: String, required: true, unique: true },
-  status: { type: String, enum: ['active', 'inactive'], default: 'inactive' },
-  vehicle: {
-    color: String,
-    plate: String,
-    capacity: Number,
-    vehicleType: { type: String, enum: ['car', 'auto', 'moto'] }
-  },
-  location: {
-    type: { type: String, default: 'Point' },
-    coordinates: [Number] // [longitude, latitude]
-  }
-});
-captainSchema.index({ location: '2dsphere' });`
-    },
-    {
-      name: 'Ride Schema',
-      code: `const rideSchema = new mongoose.Schema({
-  user: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true },
-  captain: { type: mongoose.Schema.Types.ObjectId, ref: 'captain' },
-  pickup: { type: String, required: true },
-  destination: { type: String, required: true },
-  fare: { type: Number, required: true },
-  status: { type: String, enum: ['pending', 'accepted', 'ongoing', 'completed', 'cancelled'], default: 'pending' },
-  duration: String,
-  distance: String,
-  otp: { type: String, select: false }
-});`
-    }
-  ];
+  const loop = (delay) => ({ delay, repeat: Infinity, repeatDelay: 1.2 });
 
   const handleCopyTechSummary = () => {
-    const text = `Kubik Mobility Architecture Showcase:
-- Frontend: React 18, Vite, Tailwind CSS, GSAP, Context API
-- Backend: Node.js, Express.js, MongoDB (GeoJSON 2dsphere indexing)
-- Real-time: Socket.IO bidirectional event pipeline (join, new-ride, ride-confirmed, ride-start)
-- Geospatial: Google Maps JS API, Reverse Geocoding, Distance Matrix
-- Security: JWT route wrappers, Bcrypt password hashing, Express Validator`;
-    navigator.clipboard.writeText(text);
+    navigator.clipboard.writeText(SUMMARY);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -129,7 +62,7 @@ captainSchema.index({ location: '2dsphere' });`
       <section className={`w-full py-14 px-6 md:px-12 lg:px-16 border-b transition-colors ${
         isDarkMode ? 'bg-[#000000] border-zinc-800' : 'bg-white border-slate-200'
       }`}>
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="w-full flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex-1 text-center md:text-left">
             <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 bg-amber-500/15 text-amber-500 border border-amber-500/30">
               <i className="ri-code-s-slash-line text-base"></i>
@@ -139,7 +72,7 @@ captainSchema.index({ location: '2dsphere' });`
               <HighlightedTitle phrase="Architecture">Kubik System Architecture & Specs</HighlightedTitle>
             </h1>
             <p className={`text-base sm:text-lg leading-relaxed ${mutedText(isDarkMode)}`}>
-              Deep dive into full-stack ride-hailing architecture: WebSockets event queues, MongoDB 2dsphere spatial indexing, dynamic theme tokens, and distance matrix engines.
+              How Kubik works end to end: the ride flow, sign in, live socket events, database models and the frontend.
             </p>
           </div>
 
@@ -160,211 +93,169 @@ captainSchema.index({ location: '2dsphere' });`
       </section>
 
       {/* Main Content Area */}
-      <main className="max-w-6xl mx-auto px-6 md:px-12 py-12 w-full flex-1 space-y-10">
-        {/* Navigation Tabs */}
-        <div className={`flex items-center space-x-2 p-1.5 rounded-2xl border ${
-          isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-slate-200/70 border-slate-300/80'
+      <main className="w-full px-6 md:px-12 lg:px-16 py-12 flex-1 space-y-8">
+        <div className={`flex flex-wrap gap-2 p-1.5 rounded-2xl border ${
+          isDarkMode ? "bg-[#090A0C] border-zinc-800" : "bg-slate-200/70 border-slate-300/80"
         }`}>
-          <button
-            onClick={() => setActiveTab('diagram')}
-            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 btn-interactive cursor-pointer ${
-              activeTab === 'diagram'
-                ? 'bg-amber-500 text-black font-extrabold shadow-md'
-                : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
-            }`}
-          >
-            <i className="ri-flow-chart text-lg"></i>
-            <span>System Diagram</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('events')}
-            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 btn-interactive cursor-pointer ${
-              activeTab === 'events'
-                ? 'bg-amber-500 text-black font-extrabold shadow-md'
-                : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
-            }`}
-          >
-            <i className="ri-radar-line text-lg"></i>
-            <span>WebSocket Events</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('schemas')}
-            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 btn-interactive cursor-pointer ${
-              activeTab === 'schemas'
-                ? 'bg-amber-500 text-black font-extrabold shadow-md'
-                : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
-            }`}
-          >
-            <i className="ri-database-2-line text-lg"></i>
-            <span>MongoDB Models</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('challenges')}
-            className={`flex-1 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center space-x-2 btn-interactive cursor-pointer ${
-              activeTab === 'challenges'
-                ? 'bg-amber-500 text-black font-extrabold shadow-md'
-                : (isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
-            }`}
-          >
-            <i className="ri-shield-flash-line text-lg"></i>
-            <span>Frontend UX Specs</span>
-          </button>
+          {TABS.map(([id, label, icon]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={activeTab === id}
+              onClick={() => setActiveTab(id)}
+              className={`flex-1 whitespace-nowrap px-3 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                activeTab === id
+                  ? "bg-amber-500 text-black font-extrabold shadow-md"
+                  : (isDarkMode ? "text-zinc-400 hover:text-white" : "text-slate-600 hover:text-slate-900")
+              }`}
+            >
+              <i className={`${icon} text-lg`}></i>
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
 
-        {/* TAB 1: System Diagram */}
-        {activeTab === 'diagram' && (
-          <div className={`p-8 rounded-3xl border space-y-8 animate-in fade-in duration-300 ${
-            isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-md'
-          }`}>
-            <div className="flex items-center justify-between border-b pb-4 border-slate-200 dark:border-zinc-800">
-              <div>
-                <h3 className="text-2xl font-bold">End-to-End High Level Architecture</h3>
-                <p className={`text-xs sm:text-sm ${mutedText(isDarkMode)}`}>
-                  Bi-directional Socket.IO protocol, Google Maps distance matrix engine, and MongoDB spatial indexing.
+        <motion.div
+          key={activeTab}
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+        {activeTab === "overview" && (
+          <div className="space-y-8">
+            <section className={panel}>
+              <h2 className={heading}>How the parts connect</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {FLOW_CARDS.map((card) => (
+                  <div key={card.title} className={tile}>
+                    <h3 className="font-extrabold text-lg mb-2">{card.title}</h3>
+                    <p className={text}>{card.text}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6">
+                <Stage>
+                  {!reducedMotion && (
+                    <>
+                      <Packet from="rider" to="server" {...loop(0)} />
+                      <Packet from="server" to="captain" {...loop(0.6)} />
+                      <Packet from="server" to="database" {...loop(1.2)} />
+                      <Packet from="server" to="services" {...loop(1.8)} />
+                    </>
+                  )}
+                </Stage>
+                <p className={`text-center ${text}`}>
+                  Services are Google Maps with an OpenStreetMap fallback, Razorpay and Cloudinary.
                 </p>
               </div>
-              <span className="text-xs font-bold text-amber-500 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30">
-                Interactive Flow
-              </span>
-            </div>
+            </section>
 
-            {/* Architecture Flow Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#141416] border-zinc-800' : 'bg-slate-50 border-slate-200'}`}>
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl font-bold">1</div>
-                <h4 className="font-extrabold text-lg">User App Client</h4>
-                <p className={`text-xs leading-relaxed ${mutedText(isDarkMode)}`}>
-                  React 18 + Context API. Captures origin/destination, requests upfront fares via REST, renders Live Tracking maps with Google Maps JS API.
-                </p>
-              </div>
+            <section className={panel}>
+              <h2 className={heading}>Tech stack</h2>
+              <dl className="space-y-3">
+                {TECH_STACK.map(([name, value]) => (
+                  <div key={name} className="sm:flex gap-4">
+                    <dt className="font-bold sm:w-32 shrink-0">{name}</dt>
+                    <dd className={text}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
 
-              <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#141416] border-zinc-800' : 'bg-slate-50 border-slate-200'}`}>
-                <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-xl font-bold">2</div>
-                <h4 className="font-extrabold text-lg">Node.js API & Socket Gateway</h4>
-                <p className={`text-xs leading-relaxed ${mutedText(isDarkMode)}`}>
-                  Express.js + Socket.IO. Handles JWT authentication, calculates distance matrix, manages socket connection registries, and executes $geoNear queries.
-                </p>
-              </div>
+            <section className={panel}>
+              <h2 className={heading}>Backend layers</h2>
+              <dl className="space-y-3">
+                {LAYERS.map(([name, value]) => (
+                  <div key={name} className="sm:flex gap-4">
+                    <dt className="font-mono font-bold text-amber-500 sm:w-32 shrink-0">{name}</dt>
+                    <dd className={text}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
 
-              <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#141416] border-zinc-800' : 'bg-slate-50 border-slate-200'}`}>
-                <div className="w-10 h-10 rounded-xl bg-yellow-500/15 text-yellow-500 flex items-center justify-center text-xl font-bold">3</div>
-                <h4 className="font-extrabold text-lg">Captain Partner App</h4>
-                <p className={`text-xs leading-relaxed ${mutedText(isDarkMode)}`}>
-                  Receives instant trip modals via WebSockets, verifies rider 4-digit OTP, updates location coordinates continuously, completes rides.
-                </p>
-              </div>
-            </div>
+            <section className={panel}>
+              <h2 className={heading}>What comes next</h2>
+              <ul className={`space-y-2 ${text}`}>
+                {NEXT_STEPS.map((step) => (
+                  <li key={step} className="flex gap-2">
+                    <i className="ri-arrow-right-line text-amber-500"></i>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
         )}
 
-        {/* TAB 2: WebSocket Events */}
-        {activeTab === 'events' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in duration-300">
-            <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Select Socket Event</span>
-              {Object.keys(socketEvents).map((evtKey) => (
+        {activeTab === "ride" && <RideSimulator />}
+
+        {activeTab === "auth" && (
+          <section className={panel}>
+            <h2 className={heading}>Sign in and access control</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {AUTH_POINTS.map(([title, value]) => (
+                <div key={title} className={tile}>
+                  <h3 className="font-extrabold mb-1">{title}</h3>
+                  <p className={text}>{value}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeTab === "events" && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="space-y-2">
+              {SOCKET_EVENTS.map((item) => (
                 <button
-                  key={evtKey}
-                  onClick={() => setActiveEvent(evtKey)}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all btn-interactive cursor-pointer ${
-                    activeEvent === evtKey
-                      ? 'bg-amber-500 text-black border-amber-500 shadow-md font-bold'
-                      : (isDarkMode ? 'bg-[#090A0C] border-zinc-800 text-zinc-400' : 'bg-white border-slate-200 text-slate-600')
+                  key={item.name}
+                  type="button"
+                  aria-pressed={eventName === item.name}
+                  onClick={() => setEventName(item.name)}
+                  className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer ${
+                    eventName === item.name
+                      ? "bg-amber-500 text-black border-amber-500 shadow-md"
+                      : (isDarkMode ? "bg-[#090A0C] border-zinc-800 text-zinc-400" : "bg-white border-slate-200 text-slate-600")
                   }`}
                 >
-                  <div className="font-bold text-sm mb-1">{socketEvents[evtKey].title}</div>
-                  <span className={`text-[10px] font-bold uppercase ${activeEvent === evtKey ? 'text-black' : 'text-amber-500'}`}>{socketEvents[evtKey].direction}</span>
+                  <span className="block font-mono font-bold text-sm break-all">{item.name}</span>
+                  <span className="text-[11px] font-bold uppercase">{item.direction}</span>
                 </button>
               ))}
             </div>
-
-            <div className={`lg:col-span-2 p-8 rounded-3xl border space-y-4 ${
-              isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-md'
-            }`}>
-              <div className="flex items-center justify-between border-b pb-4 border-slate-200 dark:border-zinc-800">
-                <h3 className="text-xl font-bold">{socketEvents[activeEvent].title}</h3>
-                <span className="text-xs font-mono font-bold text-amber-500 bg-amber-500/15 px-3 py-1 rounded-full border border-amber-500/30">
-                  {socketEvents[activeEvent].direction}
-                </span>
-              </div>
-              <p className={`text-xs sm:text-sm leading-relaxed ${mutedText(isDarkMode)}`}>
-                {socketEvents[activeEvent].desc}
-              </p>
-              <div className="space-y-2 pt-2">
-                <span className="text-xs font-bold uppercase text-slate-400">Event Payload (JSON)</span>
-                <pre className={`p-4 rounded-2xl text-xs font-mono overflow-x-auto border ${
-                  isDarkMode ? 'bg-[#000000] border-zinc-800 text-amber-400' : 'bg-slate-900 text-amber-300 border-slate-800'
-                }`}>
-                  <code>{socketEvents[activeEvent].payload}</code>
-                </pre>
-              </div>
+            <div className={`lg:col-span-2 self-start min-w-0 space-y-4 ${panel}`}>
+              <h2 className="text-xl font-bold font-mono break-all">{event.name}</h2>
+              <p className={text}>{event.desc}</p>
+              <Stage active={[event.from, event.to]}>
+                <Packet key={event.name} from={event.from} to={event.to} {...(reducedMotion ? { duration: 0 } : loop(0))} />
+              </Stage>
+              <span className="block text-xs font-bold uppercase text-slate-400">Example payload (shortened)</span>
+              <pre className={code}>{event.payload}</pre>
             </div>
           </div>
         )}
 
-        {/* TAB 3: MongoDB Models */}
-        {activeTab === 'schemas' && (
-          <div className="space-y-6 animate-in fade-in duration-300">
-            {dbSchemas.map((schema, idx) => (
-              <div
-                key={idx}
-                className={`p-6 sm:p-8 rounded-3xl border space-y-4 ${
-                  isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-md'
-                }`}
-              >
-                <h3 className="text-xl font-bold flex items-center space-x-2">
-                  <i className="ri-database-2-line text-amber-500"></i>
-                  <span>{schema.name}</span>
-                </h3>
-                <pre className={`p-5 rounded-2xl text-xs font-mono overflow-x-auto border ${
-                  isDarkMode ? 'bg-[#000000] border-zinc-800 text-amber-300' : 'bg-slate-900 text-amber-300 border-slate-800'
-                }`}>
-                  <code>{schema.code}</code>
-                </pre>
-              </div>
+        {activeTab === "models" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {DB_MODELS.map((model) => (
+              <section key={model.name} className={`min-w-0 ${panel}`}>
+                <h2 className="text-xl font-bold">{model.name}</h2>
+                <p className={`${text} mb-3`}>{model.note}</p>
+                <pre className={code}>{model.code}</pre>
+              </section>
             ))}
           </div>
         )}
 
-        {/* TAB 4: Frontend UX Specs */}
-        {activeTab === 'challenges' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in duration-300">
-            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <i className="ri-pantone-line text-2xl text-amber-500"></i>
-              <h4 className="font-bold text-lg">Taxi Amber & Obsidian Design System</h4>
-              <p className={`text-xs sm:text-sm leading-relaxed ${mutedText(isDarkMode)}`}>
-                Custom curated HSL color tokens (`#F8FAFC` slate light mode, `#0C0C0E` pitch obsidian dark mode, `#F59E0B` Taxi Amber accent) providing smooth 60fps transitions without eye strain.
-              </p>
-            </div>
-
-            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <i className="ri-aspect-ratio-line text-2xl text-amber-400"></i>
-              <h4 className="font-bold text-lg">Dynamic Viewport Standards</h4>
-              <p className={`text-xs sm:text-sm leading-relaxed ${mutedText(isDarkMode)}`}>
-                Uses modern CSS units (`dvh`, `svh`) combined with strict `w-full max-w-full overflow-x-hidden` rules, eliminating all horizontal scrollbar glitches across iOS Safari and Android Chrome.
-              </p>
-            </div>
-
-            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <i className="ri-layout-line text-2xl text-amber-500"></i>
-              <h4 className="font-bold text-lg">Floating Overlay Dropdowns</h4>
-              <p className={`text-xs sm:text-sm leading-relaxed ${mutedText(isDarkMode)}`}>
-                Location autocomplete panels position absolutely (`absolute top-full z-50 backdrop-blur-xl`), preserving fixed parent form heights during active focus states.
-              </p>
-            </div>
-
-            <div className={`p-6 rounded-3xl border space-y-3 ${isDarkMode ? 'bg-[#090A0C] border-zinc-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <i className="ri-shield-user-line text-2xl text-yellow-500"></i>
-              <h4 className="font-bold text-lg">Role Access Guards</h4>
-              <p className={`text-xs sm:text-sm leading-relaxed ${mutedText(isDarkMode)}`}>
-                The &lt;RequireAuth&gt; route guard validates the session (JWT in an httpOnly cookie) before rendering protected riding screens, auto-redirecting unauthenticated requests.
-              </p>
-            </div>
+        {activeTab === "frontend" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {FRONTEND_NOTES.map((note) => (
+              <FeatureCard key={note.title} {...note} />
+            ))}
           </div>
         )}
+        </motion.div>
       </main>
 
     </PageShell>

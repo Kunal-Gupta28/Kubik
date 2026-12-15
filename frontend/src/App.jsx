@@ -1,6 +1,5 @@
 import { Toaster } from "react-hot-toast";
 import { ThemeProvider } from "./context/ThemeContext";
-import { AnalyticsProvider } from "./context/AnalyticsContext";
 import ScrollToTop from "./components/layout/ScrollToTop";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import AppRoutes from "./routes/AppRoutes";
@@ -8,7 +7,6 @@ import AppRoutes from "./routes/AppRoutes";
 function App() {
   return (
     <ThemeProvider>
-      <AnalyticsProvider>
         
         {/* Scrolls to the top whenever the route changes. */}
         <ScrollToTop />
@@ -37,7 +35,6 @@ function App() {
             },
           }}
         />
-      </AnalyticsProvider>
     </ThemeProvider>
   );
 }

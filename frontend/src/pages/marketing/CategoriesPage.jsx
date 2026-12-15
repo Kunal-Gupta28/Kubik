@@ -1,134 +1,129 @@
 import HighlightedTitle from "../../components/common/HighlightedTitle";
-import { useNavigate } from 'react-router-dom';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme } from "../../context/ThemeContext";
 import PageShell from "../../components/layout/PageShell";
 import { mutedText } from "../../lib/theme";
 import Eyebrow from "../../components/marketing/Eyebrow";
+import { PER_KM, vehiclesInOrder } from "../../lib/vehicles";
 
-const categories = [
-  {
-    id: 'auto',
-    name: 'Kubik Auto',
-    desc: 'Doorstep 3-wheeler auto rides designed for quick urban commutes without traffic delays.',
-    capacity: '3 Passengers',
-    speed: 'Quick City Short Trips',
-    basePrice: '₹35 base + ₹12/km',
-    avgWait: '2 mins average ETA',
-    luggage: 'Light hand luggage',
-    icon: 'ri-taxi-line',
-    badge: 'Most Popular',
-    color: 'from-amber-500 to-yellow-400'
-  },
-  {
-    id: 'go',
-    name: 'Kubik Go',
-    desc: 'Comfortable air-conditioned hatchbacks for everyday city travel with luggage support.',
-    capacity: '4 Passengers',
-    speed: 'Everyday Comfort & AC',
-    basePrice: '₹50 base + ₹15/km',
-    avgWait: '3 mins average ETA',
-    luggage: '2 Medium Suitcases',
-    icon: 'ri-car-fill',
-    badge: 'Fastest ETA',
-    color: 'from-emerald-500 to-teal-400'
-  },
-  {
-    id: 'premier',
-    name: 'Premier Sedan',
-    desc: 'Top-rated captains in high-end sedans for executive business travel and luxury comfort.',
-    capacity: '4 Passengers',
-    speed: 'Executive Luxury Tier',
-    basePrice: '₹80 base + ₹22/km',
-    avgWait: '5 mins average ETA',
-    luggage: '4 Large Suitcases',
-    icon: 'ri-car-washing-line',
-    badge: 'Executive',
-    color: 'from-blue-600 to-indigo-500'
-  },
-  {
-    id: 'moto',
-    name: 'Kubik Moto',
-    desc: 'Fast motorbikes with helmet safety provided to zip through rush-hour traffic.',
-    capacity: '1 Passenger',
-    speed: 'Traffic Beat Specialist',
-    basePrice: '₹20 base + ₹7/km',
-    avgWait: '1 min average ETA',
-    luggage: 'Backpack / Handbag',
-    icon: 'ri-motorbike-line',
-    badge: 'Budget Economy',
-    color: 'from-purple-600 to-pink-500'
-  }
+const FLEET = vehiclesInOrder("moto", "auto", "go", "premier");
+const EXAMPLE_TRIPS = [5, 10, 20]; // km
+
+const RIDE_STEPS = [
+  ["ri-map-pin-line", "Enter your trip", "Choose where you are and where you want to go."],
+  ["ri-price-tag-3-line", "Compare fares", "Every vehicle shows its fare for your route before you confirm."],
+  ["ri-lock-password-line", "Share your OTP", "Your trip starts only after the captain enters your OTP."],
 ];
 
-const CategoriesPage = () => {
-  const navigate = useNavigate();
-  const { isDarkMode } = useTheme();
+const fareFor = (vehicle, km) => vehicle.baseFare + km * PER_KM;
 
-  const handleBookNow = (vehicleId) => {
-    navigate('/home', { state: { vehicle: vehicleId } }); // route guard redirects to login
-  };
+const CategoriesPage = () => {
+  const { isDarkMode } = useTheme();
+  const card = isDarkMode ? "bg-[#090A0C] border-zinc-800/80" : "bg-white border-slate-200 shadow-sm";
+  const divider = isDarkMode ? "border-zinc-800" : "border-slate-200";
+  const muted = mutedText(isDarkMode);
 
   return (
     <PageShell activePage="categories">
-
-      {/* Fleet Categories */}
-      <main className="max-w-6xl mx-auto px-6 md:px-12 py-16 w-full space-y-12">
+      <main className="w-full px-6 md:px-12 lg:px-16 py-16 space-y-20">
         <div className="text-center max-w-2xl mx-auto">
           <Eyebrow>Fleet Options</Eyebrow>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4">
             <HighlightedTitle phrase="Vehicle Fleet">Kubik Vehicle Fleet</HighlightedTitle>
           </h1>
-          <p className={`text-base sm:text-lg ${mutedText(isDarkMode)}`}>
-            Explore our tailored transit options designed for every travel need, budget, and group size.
+          <p className={`text-base sm:text-lg ${muted}`}>
+            Four ways to travel, from a quick solo ride to a roomy sedan. Here is what each one offers and what it costs.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {categories.map((cat) => (
-            <div
-              key={cat.id}
-              className={`p-8 rounded-3xl border flex flex-col justify-between transition-all ${
-                isDarkMode ? 'bg-[#090A0C] border-zinc-800/80 hover:border-amber-500/40' : 'bg-white border-slate-200 shadow-md hover:shadow-xl'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${cat.color} text-white flex items-center justify-center text-3xl shadow-lg`}>
-                    <i className={cat.icon}></i>
+        {/* Vehicle details */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {FLEET.map((vehicle) => (
+            <article key={vehicle.name} className={`p-8 rounded-3xl border flex flex-col ${card}`}>
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <img src={vehicle.image} alt={vehicle.name} className="h-24 w-36 object-contain" />
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                  {vehicle.highlight}
+                </span>
+              </div>
+
+              <h2 className="text-2xl font-bold mb-2">{vehicle.name}</h2>
+              <p className={`text-sm leading-relaxed mb-6 ${muted}`}>{vehicle.longDesc}</p>
+
+              <dl className={`grid grid-cols-2 gap-4 py-5 border-y text-sm ${divider}`}>
+                {[
+                  ["Seats", `${vehicle.seats} ${vehicle.seats === 1 ? "passenger" : "passengers"}`],
+                  ["Air conditioning", vehicle.ac ? "Yes" : "No"],
+                  ["Fare", `₹${vehicle.baseFare} + ₹${PER_KM}/km`],
+                  ["Luggage", vehicle.luggage],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-xs font-semibold text-slate-400 mb-1">{label}</dt>
+                    <dd className="font-bold">{value}</dd>
                   </div>
-                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
-                    {cat.badge}
-                  </span>
-                </div>
+                ))}
+              </dl>
 
-                <h3 className="text-2xl font-bold mb-2">{cat.name}</h3>
-                <p className={`text-sm leading-relaxed mb-6 ${mutedText(isDarkMode)}`}>
-                  {cat.desc}
-                </p>
-              </div>
-
-              <div className="space-y-4 pt-6 border-t border-slate-200 dark:border-zinc-800">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-400">Capacity:</span>
-                  <span>{cat.capacity}</span>
-                </div>
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-400">Rate Standard:</span>
-                  <span className="text-amber-500 font-bold">{cat.basePrice}</span>
-                </div>
-                <button
-                  onClick={() => handleBookNow(cat.id)}
-                  className="w-full py-3.5 rounded-2xl font-extrabold text-center text-sm transition-all cursor-pointer bg-amber-500 hover:bg-amber-400 text-black shadow-md shadow-amber-500/20 btn-shimmer btn-interactive btn-icon-slide flex items-center justify-center space-x-2"
-                >
-                  <span>Book {cat.name} Now</span>
-                  <i className="ri-arrow-right-line text-base btn-icon-target"></i>
-                </button>
-              </div>
-            </div>
+              <h3 className="text-xs font-bold uppercase tracking-widest text-amber-500 mt-5 mb-3">Best for</h3>
+              <ul className="space-y-2 text-sm">
+                {vehicle.bestFor.map((use) => (
+                  <li key={use} className="flex items-center gap-2">
+                    <i className="ri-check-line text-amber-500"></i>
+                    <span>{use}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
           ))}
-        </div>
-      </main>
+        </section>
 
+        {/* Fare comparison */}
+        <section>
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-2">Compare fares</h2>
+          <p className={`text-sm mb-6 ${muted}`}>
+            Fare = base fare of the vehicle + ₹{PER_KM} for every kilometre of your route.
+          </p>
+          <div className={`rounded-3xl border overflow-x-auto ${card}`}>
+            <table className="w-full text-sm text-left whitespace-nowrap">
+              <thead>
+                <tr className={`border-b text-xs text-slate-400 ${divider}`}>
+                  <th className="px-6 py-4">Vehicle</th>
+                  <th className="px-6 py-4">Seats</th>
+                  <th className="px-6 py-4">Base fare</th>
+                  {EXAMPLE_TRIPS.map((km) => (
+                    <th key={km} className="px-6 py-4">{km} km trip</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {FLEET.map((vehicle) => (
+                  <tr key={vehicle.name} className={`border-b last:border-b-0 ${divider}`}>
+                    <th className="px-6 py-4 font-bold">{vehicle.name}</th>
+                    <td className="px-6 py-4">{vehicle.seats}</td>
+                    <td className="px-6 py-4">₹{vehicle.baseFare}</td>
+                    {EXAMPLE_TRIPS.map((km) => (
+                      <td key={km} className="px-6 py-4 font-bold">₹{fareFor(vehicle, km)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* How a ride works */}
+        <section>
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-6">How a ride works</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {RIDE_STEPS.map(([icon, title, text]) => (
+              <div key={title} className={`p-6 rounded-3xl border ${card}`}>
+                <i className={`${icon} text-2xl text-amber-500`}></i>
+                <h3 className="text-lg font-bold mt-3 mb-1">{title}</h3>
+                <p className={`text-sm leading-relaxed ${muted}`}>{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
     </PageShell>
   );
 };

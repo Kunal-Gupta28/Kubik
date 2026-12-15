@@ -6,7 +6,6 @@ import RequireRide from "./RequireRide";
 import Redirect from "./Redirect";
 
 import Start from "../pages/marketing/Start";
-import RidePage from "../pages/marketing/RidePage";
 import CategoriesPage from "../pages/marketing/CategoriesPage";
 import DrivePage from "../pages/marketing/DrivePage";
 import SafetyPage from "../pages/marketing/SafetyPage";
@@ -14,7 +13,6 @@ import ArchitecturePage from "../pages/marketing/ArchitecturePage";
 import PrivacyPage from "../pages/legal/PrivacyPage";
 import AccessibilityPage from "../pages/legal/AccessibilityPage";
 import TermsPage from "../pages/legal/TermsPage";
-import AnalyticsDashboard from "../pages/admin/AnalyticsDashboard";
 import UserLogin from "../pages/auth/UserLogin";
 import UserSignUp from "../pages/auth/UserSignUp";
 import CaptainLogin from "../pages/auth/CaptainLogin";
@@ -37,15 +35,12 @@ const REDIRECTS = {
   "/captain/signup": "/captains/register",
   "/captains/signup": "/captains/register",
   "/captain-home": "/captains/home",
-  "/admin/dashboard": "/admin",
-  "/analytics": "/admin",
 };
 
 const AppRoutes = () => (
   <RememberedRoutes>
     {/* Public */}
     <Route path="/" element={<Start />} />
-    <Route path="/ride" element={<RidePage />} />
     <Route path="/categories" element={<CategoriesPage />} />
     <Route path="/drive" element={<DrivePage />} />
     <Route path="/safety" element={<SafetyPage />} />
@@ -53,7 +48,6 @@ const AppRoutes = () => (
     <Route path="/privacy" element={<PrivacyPage />} />
     <Route path="/accessibility" element={<AccessibilityPage />} />
     <Route path="/terms" element={<TermsPage />} />
-    <Route path="/admin" element={<AnalyticsDashboard />} />
 
     {/* Sign in and sign up */}
     <Route path="/users/login" element={<UserLogin />} />
