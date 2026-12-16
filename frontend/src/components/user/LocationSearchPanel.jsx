@@ -1,4 +1,5 @@
 import ListRow from "../ui/ListRow";
+import { History, MapPin } from "lucide-react";
 
 const POPULAR = [
   { name: "Connaught Place", address: "Connaught Place, New Delhi" },
@@ -21,7 +22,7 @@ const LocationSearchPanel = ({ suggestions, recent, onSelect }) => {
       <Section title="Suggestions">
         {suggestions.map((item) => {
           const address = item.label || item;
-          return <ListRow key={address} icon="ri-map-pin-line" title={address} onClick={() => onSelect(address)} />;
+          return <ListRow key={address} icon={MapPin} title={address} onClick={() => onSelect(address)} />;
         })}
       </Section>
     );
@@ -32,7 +33,7 @@ const LocationSearchPanel = ({ suggestions, recent, onSelect }) => {
       {recent.length > 0 && (
         <Section title="Recent">
           {recent.map((address) => (
-            <ListRow key={address} icon="ri-history-line" title={address} onClick={() => onSelect(address)} />
+            <ListRow key={address} icon={History} title={address} onClick={() => onSelect(address)} />
           ))}
         </Section>
       )}
@@ -40,7 +41,7 @@ const LocationSearchPanel = ({ suggestions, recent, onSelect }) => {
         {POPULAR.map((place) => (
           <ListRow
             key={place.name}
-            icon="ri-map-pin-line"
+            icon={MapPin}
             title={place.name}
             subtitle={place.address}
             onClick={() => onSelect(place.address)}

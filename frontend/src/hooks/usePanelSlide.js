@@ -1,31 +1,17 @@
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { useEffect } from "react";
+import { animate } from "framer-motion";
 
-// Slides a bottom sheet / popup in and out whenever isOpen changes.
-// fromBottom restarts the entrance from off-screen instead of the current position.
-export const usePanelSlide = (ref, isOpen, { duration, exitDuration, fromBottom = false }) => {
-  useGSAP(() => {
+export const usePanelSlide = (ref, isOpen, { duration = 0.5, exitDuration = 0.4 }) => {
+  useEffect(() => {
     const panel = ref.current;
     if (!panel) return;
 
     if (isOpen) {
-      gsap.set(panel, { display: "flex" });
-      const to = { y: "0%", opacity: 1, duration, ease: "power3.out" };
-      if (fromBottom) {
-        gsap.fromTo(panel, { y: "100%", opacity: 0 }, { ...to, force3D: true });
-      } else {
-        gsap.to(panel, to);
-      }
+      panel.style.display = "flex";
+      animate(panel, { y: "0%", opacity: 1 }, { duration, ease: [0.17, 0.55, 0.55, 1] });
     } else {
-      gsap.to(panel, {
-        y: "100%",
-        opacity: 0,
-        duration: exitDuration,
-        ease: "power3.in",
-        onComplete: () => {
-          gsap.set(panel, { display: "none" });
-        },
-      });
+      animate(panel, { y: "100%", opacity: 0 }, { duration: exitDuration, ease: [0.55, 0, 1, 0.45] })
+        .then(() => { panel.style.display = "none"; });
     }
   }, [isOpen]);
 };

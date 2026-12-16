@@ -6,7 +6,7 @@ const Avatar = ({ src, name = "", size = "md" }) => (
     {src ? (
       <img src={src} alt={name} className="w-full h-full object-cover" />
     ) : (
-      name.charAt(0).toUpperCase() || <i className="ri-user-3-line" />
+      name.charAt(0).toUpperCase() || <User size={18} />
     )}
   </span>
 );

@@ -4,6 +4,7 @@ import HighlightedTitle from "../common/HighlightedTitle";
 import { useTheme } from "../../context/ThemeContext";
 import PageShell from "../layout/PageShell";
 import { mutedText } from "../../lib/theme";
+import { ArrowUp, Check, Lightbulb } from "lucide-react";
 
 // Shared layout for privacy, terms and accessibility:
 // contents list, summary box and sections that fade in
@@ -78,12 +79,12 @@ const LegalPage = ({ eyebrow, title, subtitle, updated, summary = [], sections }
             {summary.length > 0 && (
               <motion.aside {...reveal} className="p-6 rounded-3xl border border-amber-400/40 bg-amber-400/10">
                 <h2 className="font-bold mb-3 flex items-center gap-2">
-                  <i className="ri-lightbulb-flash-line text-amber-500"></i> In short
+                  <Lightbulb className="text-amber-500" size={18} /> In short
                 </h2>
                 <ul className={`space-y-2 ${muted}`}>
                   {summary.map((line) => (
                     <li key={line} className="flex gap-2">
-                      <i className="ri-check-line text-amber-500"></i>
+                      <Check className="text-amber-500" size={18} />
                       <span>{line}</span>
                     </li>
                   ))}
@@ -92,7 +93,7 @@ const LegalPage = ({ eyebrow, title, subtitle, updated, summary = [], sections }
             )}
 
             {sections.map((section, index) => (
-              <motion.section key={section.id} id={section.id} {...reveal} className="space-y-3 scroll-mt-24">
+              <motion.section key={section.id} id={section.id} {...reveal} className="space-y-3 scroll-mt-24" style={{ contentVisibility: "auto", containIntrinsicSize: "0 400px" }}>
                 <h2 className="text-xl font-bold flex items-center gap-3">
                   <span className="w-8 h-8 shrink-0 rounded-full bg-amber-400 text-black text-sm font-black flex items-center justify-center">
                     {index + 1}
@@ -146,7 +147,7 @@ const LegalPage = ({ eyebrow, title, subtitle, updated, summary = [], sections }
                         whileHover={reducedMotion ? undefined : { y: -4 }}
                         className={`p-5 rounded-2xl border transition-shadow hover:shadow-lg ${card}`}
                       >
-                        <i className={`${item.icon} text-2xl text-amber-500 mb-2 block`}></i>
+                        {item.icon && <item.icon size={22} className="text-amber-500 mb-2" />}
                         <h3 className="font-bold text-base mb-1">{item.title}</h3>
                         <p className={`text-xs sm:text-sm ${muted}`}>{item.text}</p>
                       </motion.div>
@@ -172,7 +173,7 @@ const LegalPage = ({ eyebrow, title, subtitle, updated, summary = [], sections }
             onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" })}
             className="fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full bg-amber-400 text-black shadow-lg flex items-center justify-center cursor-pointer"
           >
-            <i className="ri-arrow-up-line text-xl"></i>
+            <ArrowUp size={20} />
           </motion.button>
         )}
       </AnimatePresence>

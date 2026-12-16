@@ -8,6 +8,7 @@ import { CaptainDataContext } from "../../context/CaptainContext";
 import { DEMO_ACCOUNTS } from "../../lib/auth";
 import { apiUrl } from "../../lib/api";
 import FeatureBullet from "./FeatureBullet";
+import { ArrowRight, Car, SteeringWheel, Zap } from "lucide-react";
 
 const AuthLeftHero = ({ role, onDemoLogin, onFillDemo }) => {
   const { isDarkMode } = useTheme();
@@ -111,7 +112,7 @@ const AuthLeftHero = ({ role, onDemoLogin, onFillDemo }) => {
           /* Captain / Driver Content */
           <>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 text-amber-400 border border-amber-400/30 text-xs font-bold mb-4">
-              <i className="ri-steering-2-line"></i> #1 Captain Partner Network
+              <SteeringWheel size={18} /> #1 Captain Partner Network
             </div>
 
             <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight leading-snug mb-3">
@@ -133,7 +134,7 @@ const AuthLeftHero = ({ role, onDemoLogin, onFillDemo }) => {
           /* User / Rider Content */
           <>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 text-amber-400 border border-amber-400/30 text-xs font-bold mb-4">
-              <i className="ri-taxi-fill"></i> #1 City Taxi Network
+              <Car size={18} /> #1 City Taxi Network
             </div>
 
             <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight leading-snug mb-3">
@@ -157,7 +158,7 @@ const AuthLeftHero = ({ role, onDemoLogin, onFillDemo }) => {
         <div className="auth-demo p-3 rounded-2xl bg-zinc-950/80 border border-amber-400/30 backdrop-blur-xl flex items-center justify-between gap-3 shadow-xl hover:border-amber-400/50 transition-all group">
           <div className="flex items-center space-x-3 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center shrink-0">
-              <i className="ri-flashlight-fill text-sm"></i>
+              <Zap size={14} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center space-x-2">
@@ -190,7 +191,7 @@ const AuthLeftHero = ({ role, onDemoLogin, onFillDemo }) => {
               className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-black transition-all flex items-center space-x-1 cursor-pointer shadow-md shadow-amber-400/15 active:scale-95"
             >
               <span>{demoLoading ? "..." : "Demo Login"}</span>
-              {!demoLoading && <i className="ri-arrow-right-line text-xs font-bold"></i>}
+              {!demoLoading && <ArrowRight className="font-bold" size={12} />}
             </button>
           </div>
         </div>

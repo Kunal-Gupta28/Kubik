@@ -1,7 +1,6 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import "remixicon/fonts/remixicon.css";
 import axios from "axios";
 
 // Components
@@ -18,6 +17,7 @@ import LocationSearchPanel from "../../components/user/LocationSearchPanel";
 import Vehicle from "../../components/user/Vehicle";
 import LookingForDriver from "../../components/user/LookingForDriver";
 import WaitingForDriver from "../../components/user/WaitingForDriver";
+import { Crosshair, Loader2 } from "lucide-react";
 
 // Contexts
 import { SocketContext } from "../../context/socketContext";
@@ -272,7 +272,7 @@ const Home = () => {
             {activeField === "pickup" && (
               <div className="px-2 pt-2">
                 <ListRow
-                  icon={locating ? "ri-loader-4-line animate-spin" : "ri-crosshair-2-line"}
+                  icon={locating ? Loader2 : Crosshair}
                   title="Use current location"
                   onClick={async () => {
                     if (await locateMe()) setActiveField("destination");
@@ -283,7 +283,7 @@ const Home = () => {
 
             {error && (
               <div className="px-5 pt-3">
-                <ErrorBanner message={error} className="px-4 py-3 border-red-500/30 text-sm" iconClassName="ri-error-warning-line" />
+                <ErrorBanner message={error} className="px-4 py-3 border-red-500/30 text-sm" />
               </div>
             )}
 
@@ -295,7 +295,7 @@ const Home = () => {
           <div className="px-5 pb-5 space-y-4">
             <RouteSummary pickup={pickup} destination={destination} />
             {error && (
-              <ErrorBanner message={error} className="px-4 py-3 border-red-500/30 text-sm" iconClassName="ri-error-warning-line" />
+              <ErrorBanner message={error} className="px-4 py-3 border-red-500/30 text-sm" />
             )}
             <Vehicle selected={vehicle?.vehicleType} onSelect={setVehicle} />
           </div>

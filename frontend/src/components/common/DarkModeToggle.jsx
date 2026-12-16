@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 const DarkModeToggle = () => {
@@ -33,7 +34,7 @@ const DarkModeToggle = () => {
             : 'bg-amber-400 text-zinc-950 shadow-sm shadow-amber-400/25'
         }`}
       >
-        <i aria-hidden="true" className={`text-sm ${isDarkMode ? 'ri-moon-clear-fill' : 'ri-sun-fill'}`} />
+        {isDarkMode ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
       </div>
       <span className="min-w-[2.5rem] text-left text-xs font-bold tracking-wide">
         {isDarkMode ? 'Dark' : 'Light'}

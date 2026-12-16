@@ -1,13 +1,14 @@
+import { Cloud, Database, Server, SteeringWheel, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTheme } from "../../../context/ThemeContext";
 
 // Positions are percentages of the stage, so it scales with the screen
 export const NODES = {
-  rider: { x: 13, y: 34, label: "Rider", icon: "ri-user-line" },
-  server: { x: 50, y: 34, label: "Server", icon: "ri-server-line" },
-  captain: { x: 87, y: 34, label: "Captain", icon: "ri-steering-2-line" },
-  database: { x: 33, y: 80, label: "Database", icon: "ri-database-2-line" },
-  services: { x: 67, y: 80, label: "Services", icon: "ri-cloud-line" },
+  rider: { x: 13, y: 34, label: "Rider", Icon: User },
+  server: { x: 50, y: 34, label: "Server", Icon: Server },
+  captain: { x: 87, y: 34, label: "Captain", Icon: SteeringWheel },
+  database: { x: 33, y: 80, label: "Database", Icon: Database },
+  services: { x: 67, y: 80, label: "Services", Icon: Cloud },
 };
 
 const LINKS = [
@@ -68,7 +69,7 @@ const Stage = ({ active = [], children }) => {
               active.includes(name) ? "bg-amber-400 border-amber-400 text-black" : idle
             }`}
           >
-            <i className={`${node.icon} text-xl sm:text-2xl`}></i>
+            <node.Icon size={22} />
             <span className="text-[10px] sm:text-xs font-extrabold">{node.label}</span>
           </motion.div>
         </div>

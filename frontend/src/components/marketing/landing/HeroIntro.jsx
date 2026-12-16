@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
+import { Lock, MapPin, Tag } from "lucide-react";
 import HighlightedTitle from "../../common/HighlightedTitle";
 import Eyebrow from "../Eyebrow";
 import { useTheme } from "../../../context/ThemeContext";
 import { mutedText } from "../../../lib/theme";
 
 const POINTS = [
-  { icon: "ri-price-tag-3-line", text: "See the fare before you book" },
-  { icon: "ri-map-pin-user-line", text: "Follow your captain live on the map" },
-  { icon: "ri-lock-password-line", text: "Trip starts only after your OTP" },
+  { Icon: Tag, text: "See the fare before you book" },
+  { Icon: MapPin, text: "Follow your captain live on the map" },
+  { Icon: Lock, text: "Trip starts only after your OTP" },
 ];
 
 // Left side of the landing page hero
@@ -44,9 +45,9 @@ const HeroIntro = () => {
       </div>
 
       <ul className={`space-y-3 pt-6 border-t text-sm font-semibold ${isDarkMode ? "border-zinc-800" : "border-slate-200"}`}>
-        {POINTS.map(({ icon, text }) => (
+        {POINTS.map(({ Icon, text }) => (
           <li key={text} className="flex items-center gap-3">
-            <i className={`${icon} text-amber-500 text-lg`}></i>
+            <Icon size={16} className="text-amber-500 shrink-0" />
             <span>{text}</span>
           </li>
         ))}

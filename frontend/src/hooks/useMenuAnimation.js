@@ -1,16 +1,10 @@
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { useEffect } from "react";
+import { animate } from "framer-motion";
 
-// Drops the menu in from the top when open, hides it when closed
 export const useMenuAnimation = (menuRef, isOpen) => {
-  useGSAP(() => {
-    if (menuRef.current) {
-      gsap.to(menuRef.current, {
-        opacity: isOpen ? 1 : 0,
-        y: isOpen ? 0 : -100,
-        duration: 0.3,
-        ease: "power2.out",
-      });
-    }
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+    animate(menu, { opacity: isOpen ? 1 : 0, y: isOpen ? 0 : -100 }, { duration: 0.3, ease: "easeOut" });
   }, [isOpen]);
 };

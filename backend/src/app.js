@@ -6,6 +6,7 @@ const connectedToDB = require("./config/database.config");
 const { corsOptions } = require("./config/cors.config");
 const blockForeignOrigins = require("./middlewares/origin.middleware");
 const notFound = require("./middlewares/notFound.middleware");
+const errorHandler = require("./middlewares/error.middleware");
 const routes = require("./routes");
 
 connectedToDB();
@@ -20,5 +21,6 @@ app.use(cookieParser());
 
 app.use(routes);
 app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;

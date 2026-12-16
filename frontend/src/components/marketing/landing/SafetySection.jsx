@@ -1,20 +1,21 @@
+import { Headphones, MapPin, ShieldCheck } from "lucide-react";
 import HighlightedTitle from "../../common/HighlightedTitle";
 import SafetyCard from "../SafetyCard";
 import { useTheme } from "../../../context/ThemeContext";
 
 const SAFETY_HIGHLIGHTS = [
   {
-    icon: 'ri-shield-check-fill',
+    icon: ShieldCheck,
     title: '100% Background Checks',
     text: 'All Captains must pass criminal background verification and vehicle safety inspections before taking trips.',
   },
   {
-    icon: 'ri-map-pin-user-fill',
+    icon: MapPin,
     title: 'Live GPS Trip Sharing',
     text: 'Share your live location and trip route with family or friends in real time so they know when you arrive safely.',
   },
   {
-    icon: 'ri-customer-service-2-fill',
+    icon: Headphones,
     title: '24/7 Safety Support',
     text: 'Access 24/7 dedicated safety support with emergency assistance built directly into the app.',
   },

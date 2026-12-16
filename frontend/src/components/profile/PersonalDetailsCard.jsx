@@ -1,10 +1,11 @@
+import { User } from "lucide-react";
 import EditableCard from "./EditableCard";
 import FieldCaption from "./FieldCaption";
 import { EDIT_INPUT } from "./editInput";
 
 // Name + phone card, identical for riders and captains apart from two labels
 const PersonalDetailsCard = ({ title, phoneLabel, fullname, formData, onChange, ...cardProps }) => (
-  <EditableCard icon="ri-user-line" title={title} {...cardProps}>
+  <EditableCard icon={User} title={title} {...cardProps}>
     <div>
       <FieldCaption>Full Name</FieldCaption>
       {cardProps.editing ? (

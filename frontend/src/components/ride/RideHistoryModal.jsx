@@ -5,6 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { apiUrl } from "../../lib/api";
 import { subtleText } from "../../lib/theme";
 import SummaryStat from "./SummaryStat";
+import { Car, Copy, FileText, History, Loader2, Printer, Search, ShieldCheck, X, XCircle } from "lucide-react";
 
 const mockUserRides = [
   {
@@ -223,7 +224,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
                 onClick={() => setInvoiceRide(null)}
                 className="p-2 rounded-xl bg-zinc-800/80 text-zinc-400 hover:text-white border border-zinc-700 cursor-pointer"
               >
-                <i className="ri-close-line text-lg font-bold"></i>
+                <X className="font-bold" size={18} />
               </button>
             </div>
 
@@ -287,7 +288,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
                 onClick={handlePrintInvoice}
                 className="flex-1 py-3 rounded-2xl bg-amber-400 text-black font-extrabold text-xs shadow-lg shadow-amber-400/25 flex items-center justify-center space-x-2 cursor-pointer active:scale-95"
               >
-                <i className="ri-printer-line text-base"></i>
+                <Printer size={16} />
                 <span>Print / Save PDF</span>
               </button>
               <button
@@ -311,7 +312,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
         }`}>
           <div className="flex items-center space-x-4">
             <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-black font-black shadow-lg shadow-amber-400/25">
-              <i className="ri-history-line text-2xl"></i>
+              <History size={24} />
             </div>
             <div>
               <div className="flex items-center space-x-2.5">
@@ -336,7 +337,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
                 : "bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900"
             }`}
           >
-            <i className="ri-close-line text-xl font-bold"></i>
+            <X className="font-bold" size={20} />
           </button>
         </div>
 
@@ -367,7 +368,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
         }`}>
           {/* Search Box */}
           <div className="relative w-full sm:w-72">
-            <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={14} />
             <input
               type="text"
               value={searchTerm}
@@ -382,7 +383,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
                 onClick={() => setSearchTerm("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
               >
-                <i className="ri-close-circle-fill text-xs"></i>
+                <XCircle size={12} />
               </button>
             )}
           </div>
@@ -441,12 +442,12 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
           {loading ? (
             <div className="py-20 text-center text-zinc-400 text-xs flex flex-col items-center gap-3">
-              <i className="ri-loader-4-line text-3xl animate-spin text-amber-400"></i>
+              <Loader2 className="animate-spin text-amber-400" size={30} />
               <span className="font-semibold">Loading encrypted trip logs...</span>
             </div>
           ) : filteredRides.length === 0 ? (
             <div className="py-20 text-center text-zinc-400 text-xs flex flex-col items-center gap-2">
-              <i className="ri-roadster-line text-5xl text-zinc-600 mb-2"></i>
+              <Car className="text-5xl text-zinc-600 mb-2" size={18} />
               <span className="font-bold text-base text-zinc-300">No Rides Found</span>
               <p className="text-zinc-500 max-w-sm">No trip logs match your selected search or status filter. Try clearing your search.</p>
             </div>
@@ -490,7 +491,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
                         className="text-[10px] font-mono text-zinc-500 hover:text-amber-400 transition-colors"
                         title="Copy Ride ID"
                       >
-                        #{ride._id.substring(0, 8)} <i className="ri-file-copy-line"></i>
+                        #{ride._id.substring(0, 8)} <Copy size={18} />
                       </button>
                     </div>
 
@@ -594,7 +595,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
                         onClick={(e) => handleOpenInvoice(ride, e)}
                         className="px-3.5 py-1.5 rounded-xl bg-amber-400 text-black font-extrabold text-[11px] transition-all flex items-center space-x-1.5 cursor-pointer shadow-md shadow-amber-400/20 hover:bg-amber-300 active:scale-95"
                       >
-                        <i className="ri-file-text-line text-sm"></i>
+                        <FileText size={14} />
                         <span>Receipt</span>
                       </button>
                     </div>
@@ -610,7 +611,7 @@ const RideHistoryModal = ({ isOpen, onClose, userType = "user" }) => {
           isDarkMode ? "border-zinc-800/80 bg-[#0c0f17] text-zinc-500" : "border-slate-100 bg-slate-50 text-slate-500"
         }`}>
           <div className="flex items-center space-x-2">
-            <i className="ri-shield-check-fill text-amber-400 text-base"></i>
+            <ShieldCheck className="text-amber-400" size={16} />
             <span>Encrypted Ledger Records • SSL Verified</span>
           </div>
           <span className="font-mono text-[10px] text-amber-400 font-bold">Kubik Enterprise v2.4</span>

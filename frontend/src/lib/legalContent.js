@@ -1,4 +1,5 @@
 import { PER_KM, vehiclesInOrder } from "./vehicles";
+import { AlertCircle, Gauge, Keyboard, Languages, Smartphone, SunMoon, Tag, Type } from "lucide-react";
 
 // Text of the privacy, terms and accessibility pages.
 // A section can hold: intro, points (a string, or [bold label, text]), cards, table and outro.
@@ -229,14 +230,14 @@ export const ACCESSIBILITY = {
       id: "features",
       title: "What we have in place",
       cards: [
-        { icon: "ri-contrast-2-line", title: "Light and dark themes", text: "Choose the one that is easier on your eyes. Kubik remembers your choice, and starts with your device's setting." },
-        { icon: "ri-text-spacing", title: "Resizable text", text: "Text sizes are set in relative units, so your browser's font size and zoom settings work." },
-        { icon: "ri-smartphone-line", title: "Works on any screen", text: "Pages adapt from small phones to wide desktop screens without sideways scrolling." },
-        { icon: "ri-keyboard-line", title: "Keyboard friendly controls", text: "Buttons, links, tabs and form fields are real HTML controls, so they can be reached with the keyboard." },
-        { icon: "ri-translate-2", title: "Page language", text: "Pages declare their language, which helps screen readers pronounce the text correctly." },
-        { icon: "ri-price-tag-3-line", title: "Labelled forms", text: "Form fields have text labels, and errors are shown as text." },
-        { icon: "ri-slow-down-line", title: "Reduced motion", text: "Animation on the Architecture, Privacy, Terms and Accessibility pages stops when your device is set to reduce motion." },
-        { icon: "ri-error-warning-line", title: "Information in text", text: "Fares, addresses, trip status and OTPs are written out, not only shown by colour or on the map." },
+        { icon: SunMoon, title: "Light and dark themes", text: "Choose the one that is easier on your eyes. Kubik remembers your choice, and starts with your device's setting." },
+        { icon: Type, title: "Resizable text", text: "Text sizes are set in relative units, so your browser's font size and zoom settings work." },
+        { icon: Smartphone, title: "Works on any screen", text: "Pages adapt from small phones to wide desktop screens without sideways scrolling." },
+        { icon: Keyboard, title: "Keyboard friendly controls", text: "Buttons, links, tabs and form fields are real HTML controls, so they can be reached with the keyboard." },
+        { icon: Languages, title: "Page language", text: "Pages declare their language, which helps screen readers pronounce the text correctly." },
+        { icon: Tag, title: "Labelled forms", text: "Form fields have text labels, and errors are shown as text." },
+        { icon: Gauge, title: "Reduced motion", text: "Animation on the Architecture, Privacy, Terms and Accessibility pages stops when your device is set to reduce motion." },
+        { icon: AlertCircle, title: "Information in text", text: "Fares, addresses, trip status and OTPs are written out, not only shown by colour or on the map." },
       ],
     },
     {

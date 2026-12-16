@@ -5,6 +5,7 @@ import { apiUrl } from "../../lib/api";
 import Button from "../ui/Button";
 import ErrorBanner from "../common/ErrorBanner";
 import { vehiclesInOrder } from "../../lib/vehicles";
+import { User } from "lucide-react";
 
 const OPTIONS = vehiclesInOrder("go", "moto", "premier", "auto");
 
@@ -43,7 +44,7 @@ const Vehicle = ({ selected, onSelect }) => {
         <ErrorBanner
           message="Could not get fares for this trip."
           className="px-4 py-3 border-red-500/30 text-sm"
-          iconClassName="ri-error-warning-line"
+         
         />
         <Button variant="secondary" onClick={loadFares}>Try again</Button>
       </div>
@@ -88,7 +89,7 @@ const Vehicle = ({ selected, onSelect }) => {
             <span className="block text-base font-semibold">
               {vehicle.vehicleType}
               <span className="ml-2 text-xs font-normal text-neutral-500">
-                <i className="ri-user-line" /> {vehicle.seats}
+                <User size={18} /> {vehicle.seats}
               </span>
             </span>
             <span className="block text-xs text-neutral-500 truncate">{vehicle.shortDesc}</span>

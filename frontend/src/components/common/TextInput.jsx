@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { fieldClass } from "./fieldClass";
 
@@ -27,7 +28,7 @@ const TextInput = ({ error, type = "text", className = "", errorClassName = "tex
             onClick={() => setShowPassword(!showPassword)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 p-0.5"
           >
-            <i className={showPassword ? "ri-eye-off-line text-sm" : "ri-eye-line text-sm"}></i>
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </div>
       ) : (

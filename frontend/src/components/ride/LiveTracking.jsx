@@ -11,11 +11,11 @@ import {
   Polyline,
   MarkerF,
 } from "@react-google-maps/api";
-import "remixicon/fonts/remixicon.css";
 import axios from "axios";
 import OsmMap from "./OsmMap";
 import { getVehicleIcon } from "./vehicleIcons";
 import { apiUrl } from "../../lib/api";
+import { Focus, Minus, Plus } from "lucide-react";
 
 const libraries = ["places"];
 
@@ -598,7 +598,7 @@ const MyMap = (props) => {
           className="w-11 h-11 rounded-full border transition-colors cursor-pointer flex items-center justify-center bg-white text-neutral-900 border-neutral-200 hover:bg-neutral-100 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 dark:hover:bg-neutral-800"
           title="Recenter Map"
         >
-          <i className="ri-focus-3-line text-xl font-bold"></i>
+          <Focus className="font-bold" size={20} />
         </button>
 
         {/* Zoom In Button */}
@@ -607,7 +607,7 @@ const MyMap = (props) => {
           className="w-11 h-11 rounded-full border transition-colors cursor-pointer flex items-center justify-center bg-white text-neutral-900 border-neutral-200 hover:bg-neutral-100 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 dark:hover:bg-neutral-800"
           title="Zoom In"
         >
-          <i className="ri-add-line text-xl font-bold"></i>
+          <Plus className="font-bold" size={20} />
         </button>
 
         {/* Zoom Out Button */}
@@ -616,7 +616,7 @@ const MyMap = (props) => {
           className="w-11 h-11 rounded-full border transition-colors cursor-pointer flex items-center justify-center bg-white text-neutral-900 border-neutral-200 hover:bg-neutral-100 dark:bg-neutral-900 dark:text-white dark:border-neutral-700 dark:hover:bg-neutral-800"
           title="Zoom Out"
         >
-          <i className="ri-subtract-line text-xl font-bold"></i>
+          <Minus className="font-bold" size={20} />
         </button>
       </div>
     </div>

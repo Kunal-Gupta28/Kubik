@@ -1,12 +1,13 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { SocketContext } from "../../context/socketContext";
 import { useRideContext } from "../../context/RideContext";
 import LiveTracking from "../../components/ride/LiveTracking";
 import RideDetails from "../../components/ride/RideDetails";
 import Payment from "../../components/user/Payment";
-import gsap from "gsap";
 import DragHandle from "../../components/common/DragHandle";
+import { CreditCard, Navigation, X } from "lucide-react";
 
 const Riding = () => {
   const location = useLocation();
@@ -15,13 +16,12 @@ const Riding = () => {
   const { setPickup, setDestination, setRide, ride, distance } = useRideContext();
 
   const [showHomeButton, setShowHomeButton] = useState(false);
-  const rideDetailsRef = useRef(null);
+  const [showDetails, setShowDetails] = useState(false);
 
   const state = location.state || {};
   const rideData = state.ride || null;
   const coordinates = state.coordinates || JSON.parse(localStorage.getItem("coordinates"));
 
-  // Set ride data on mount
   useEffect(() => {
     if (rideData) {
       setRide(rideData);
@@ -30,21 +30,15 @@ const Riding = () => {
     }
   }, [rideData, setRide, setPickup, setDestination]);
 
-  // Listen for ride end event
   useEffect(() => {
     const handleRideEnded = () => {
       resetRideState();
       navigate("/home");
     };
-
     socket?.on("ride-ended", handleRideEnded);
-
-    return () => {
-      socket?.off("ride-ended", handleRideEnded);
-    };
+    return () => { socket?.off("ride-ended", handleRideEnded); };
   }, [socket, navigate]);
 
-  // Reset ride state on unmount or end
   const resetRideState = () => {
     setDestination("");
     setPickup("");
@@ -54,22 +48,6 @@ const Riding = () => {
   const handleHomeClick = () => {
     resetRideState();
     navigate("/home");
-  };
-
-  const showRideDetails = () => {
-    gsap.to(rideDetailsRef.current, {
-      y: 0,
-      duration: 0.5,
-      ease: "power3.out",
-    });
-  };
-
-  const hideRideDetails = () => {
-    gsap.to(rideDetailsRef.current, {
-      y: "100%",
-      duration: 0.5,
-      ease: "power3.in",
-    });
   };
 
   return (
@@ -87,7 +65,7 @@ const Riding = () => {
 
       {/* Map Section */}
       <section className="w-full h-full relative">
-        <LiveTracking 
+        <LiveTracking
           coordinates={coordinates}
           pickup={ride?.pickup || ride?.pickupPoint}
           destination={ride?.destination}
@@ -98,7 +76,7 @@ const Riding = () => {
       <div className="day-panel fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-lg lg:max-w-xl z-40 p-4 sm:p-5 bg-white/95 dark:bg-[#0E131F]/95 backdrop-blur-2xl rounded-3xl border border-slate-200 dark:border-amber-400/20 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-2xl bg-[#06C167]/15 border border-[#06C167]/30 text-[#06C167] flex items-center justify-center text-lg">
-            <i className="ri-[#06C167] ri-navigation-fill animate-pulse"></i>
+            <Navigation className="animate-pulse" size={18} />
           </div>
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-400 block">Distance to Destination</span>
@@ -118,47 +96,46 @@ const Riding = () => {
             </button>
           ) : (
             <button
-              onClick={showRideDetails}
+              onClick={() => setShowDetails(true)}
               className="py-3 px-5 bg-amber-400 hover:bg-amber-300 rounded-2xl text-black font-black text-xs sm:text-sm shadow-lg shadow-amber-400/25 transition-all btn-shimmer btn-interactive active:scale-95 cursor-pointer flex items-center space-x-1.5"
             >
-              <i className="ri-bank-card-fill text-sm"></i>
+              <CreditCard size={14} />
               <span>Make Payment</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Ride Details & Payment Drawer Overlay */}
-      <div
-        ref={rideDetailsRef}
-        className="fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 bg-black/60 dark:bg-black/80 backdrop-blur-md translate-y-full transition-transform duration-500"
+      {/* Ride Details & Payment Drawer — Framer Motion */}
+      <motion.div
+        initial={{ y: "100%" }}
+        animate={{ y: showDetails ? "0%" : "100%" }}
+        transition={{ duration: 0.5, ease: [0.17, 0.55, 0.55, 1] }}
+        className="fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 bg-black/60 dark:bg-black/80 backdrop-blur-md"
       >
         <div className="w-full max-w-lg bg-white dark:bg-[#0E131F] border-t lg:border border-slate-200 dark:border-amber-400/20 shadow-2xl rounded-t-[2.5rem] lg:rounded-3xl p-6 sm:p-8 max-h-[90dvh] overflow-y-auto no-scrollbar relative space-y-4">
           <DragHandle className="w-12 h-1 bg-slate-300 dark:bg-zinc-700 -mt-2 mb-1 lg:hidden" />
 
-          {/* Minimal Header */}
           <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-white/10">
             <div className="flex items-center space-x-2">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Trip Details & Payment
-              </h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">Trip Details & Payment</h2>
             </div>
             <button
-              onClick={hideRideDetails}
+              onClick={() => setShowDetails(false)}
               className="w-7 h-7 rounded-full bg-slate-100 dark:bg-[#181820] hover:bg-slate-200 dark:hover:bg-zinc-800 text-slate-500 dark:text-zinc-400 flex items-center justify-center transition-colors cursor-pointer"
             >
-              <i className="ri-close-line text-base"></i>
+              <X size={16} />
             </button>
           </div>
 
           <RideDetails userType="user" ride={ride} />
 
           <div className="pt-1">
-            <Payment hideRideDetails={hideRideDetails} setShowHomeButton={setShowHomeButton} />
+            <Payment hideRideDetails={() => setShowDetails(false)} setShowHomeButton={setShowHomeButton} />
           </div>
         </div>
-      </div>
+      </motion.div>
     </main>
   );
 };

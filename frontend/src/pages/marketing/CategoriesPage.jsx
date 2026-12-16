@@ -4,14 +4,15 @@ import PageShell from "../../components/layout/PageShell";
 import { mutedText } from "../../lib/theme";
 import Eyebrow from "../../components/marketing/Eyebrow";
 import { PER_KM, vehiclesInOrder } from "../../lib/vehicles";
+import { Check, Lock, MapPin, Tag } from "lucide-react";
 
 const FLEET = vehiclesInOrder("moto", "auto", "go", "premier");
 const EXAMPLE_TRIPS = [5, 10, 20]; // km
 
 const RIDE_STEPS = [
-  ["ri-map-pin-line", "Enter your trip", "Choose where you are and where you want to go."],
-  ["ri-price-tag-3-line", "Compare fares", "Every vehicle shows its fare for your route before you confirm."],
-  ["ri-lock-password-line", "Share your OTP", "Your trip starts only after the captain enters your OTP."],
+  [MapPin, "Enter your trip", "Choose where you are and where you want to go."],
+  [Tag, "Compare fares", "Every vehicle shows its fare for your route before you confirm."],
+  [Lock, "Share your OTP", "Your trip starts only after the captain enters your OTP."],
 ];
 
 const fareFor = (vehicle, km) => vehicle.baseFare + km * PER_KM;
@@ -67,7 +68,7 @@ const CategoriesPage = () => {
               <ul className="space-y-2 text-sm">
                 {vehicle.bestFor.map((use) => (
                   <li key={use} className="flex items-center gap-2">
-                    <i className="ri-check-line text-amber-500"></i>
+                    <Check className="text-amber-500" size={18} />
                     <span>{use}</span>
                   </li>
                 ))}
@@ -114,9 +115,9 @@ const CategoriesPage = () => {
         <section>
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-6">How a ride works</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {RIDE_STEPS.map(([icon, title, text]) => (
+            {RIDE_STEPS.map(([Icon, title, text]) => (
               <div key={title} className={`p-6 rounded-3xl border ${card}`}>
-                <i className={`${icon} text-2xl text-amber-500`}></i>
+                <Icon size={22} className="text-amber-500" />
                 <h3 className="text-lg font-bold mt-3 mb-1">{title}</h3>
                 <p className={`text-sm leading-relaxed ${muted}`}>{text}</p>
               </div>

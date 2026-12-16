@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { useEffect, useId, useRef, useState } from 'react';
+import { Pause, Play, Route } from 'lucide-react';
 
 import { advanceTraffic, createTraffic, crossings, pedestrians, riderPosition, signalColor, traffic, trips, walkerPositions } from './cityTraffic';
 
@@ -157,7 +158,7 @@ function CityMapHero({ isDarkMode, recovery = false }) {
     <div ref={scene} className="city-map-hero" data-theme={isDarkMode ? 'dark' : 'light'}>
       <div className="city-map-hero__topline">
         <span className="city-map-hero__eyebrow"><span /> A CITY IN MOTION</span>
-        {!reducedMotion && <button type="button" className="city-map-hero__pause" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Play city animation' : 'Pause city animation'} aria-pressed={paused}><i aria-hidden="true" className={paused ? 'ri-play-fill' : 'ri-pause-line'} /></button>}
+        {!reducedMotion && <button type="button" className="city-map-hero__pause" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Play city animation' : 'Pause city animation'} aria-pressed={paused}>{paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}</button>}
       </div>
       <svg className="city-map-hero__map" viewBox="0 0 900 560" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Animated overhead city map: people request rides outside a café and a park, cabs, autos, motorbikes, bicycles and trucks obey traffic lights and yield to people at zebra crossings; two cabs stop for pickups.">
         <defs>
@@ -242,7 +243,7 @@ function CityMapHero({ isDarkMode, recovery = false }) {
       </svg>
       <div className="city-map-hero__vignette" />
       <div className="city-map-hero__copy">
-        <div className="city-map-hero__metadata"><span><i className="ri-route-line" aria-hidden="true" /> {isDarkMode ? 'FROM YOUR CORNER TO EVERYWHERE' : 'CITY TRAFFIC'}</span><span className="city-map-hero__demo" data-signal-label>Signals on · Pedestrians wait</span></div>
+        <div className="city-map-hero__metadata"><span><Route size={12} aria-hidden="true" /> {isDarkMode ? 'FROM YOUR CORNER TO EVERYWHERE' : 'CITY TRAFFIC'}</span><span className="city-map-hero__demo" data-signal-label>Signals on · Pedestrians wait</span></div>
         <h3>{recovery ? "The city keeps moving." : "Your city. Your ride."}<br /><span>{recovery ? "Let’s find your way." : "Connected in a moment."}</span></h3>
         <p>{recovery ? "Your next journey is just around the corner." : "A few taps. A nearby captain. And you’re on your way."}</p>
       </div>

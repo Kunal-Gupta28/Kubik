@@ -5,6 +5,7 @@ import { useUserContext } from "../../context/UserContext";
 import { useTheme } from "../../context/ThemeContext";
 import { toast } from "react-hot-toast";
 import { apiUrl } from "../../lib/api";
+import { ArrowRight, Loader2 } from "lucide-react";
 
 const Payment = ({ hideRideDetails, setShowHomeButton }) => {
   const { fare, ride } = useRideContext();
@@ -142,7 +143,7 @@ const Payment = ({ hideRideDetails, setShowHomeButton }) => {
       >
         {isLoading ? (
           <span className="flex items-center space-x-2.5">
-            <i className="ri-loader-4-line text-lg animate-spin"></i>
+            <Loader2 className="animate-spin" size={18} />
             <span>Opening Razorpay...</span>
           </span>
         ) : (
@@ -150,7 +151,7 @@ const Payment = ({ hideRideDetails, setShowHomeButton }) => {
             <span>Proceed to Pay</span>
             <span className="opacity-40">•</span>
             <span className="font-mono text-base font-black">₹{currentFare}</span>
-            <i className="ri-arrow-right-line text-lg font-bold group-hover:translate-x-1 transition-transform"></i>
+            <ArrowRight className="font-bold group-hover:translate-x-1 transition-transform" size={18} />
           </span>
         )}
       </button>

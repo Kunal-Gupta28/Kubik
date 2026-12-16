@@ -44,6 +44,7 @@ const LoginForm = ({
     return Object.keys(newErrors).length === 0;
   };
 
+  // login logic
   const login = async (credentials) => {
     const response = await axios.post(
       apiUrl(endpoint),
@@ -56,6 +57,7 @@ const LoginForm = ({
     }
   };
 
+  // form submit handler
   const formHandler = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;

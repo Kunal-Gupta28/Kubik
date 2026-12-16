@@ -7,6 +7,7 @@ import AuthFooterLink from "./AuthFooterLink";
 import { useTheme } from "../../context/ThemeContext";
 import { subtleText } from "../../lib/theme";
 import ErrorBanner from "../common/ErrorBanner";
+import { ArrowLeft } from "lucide-react";
 
 // Shared page shell for every login / signup screen
 const AuthLayout = ({ title, subtitle, role, mode, error, footer, heroProps, children }) => {
@@ -27,7 +28,7 @@ const AuthLayout = ({ title, subtitle, role, mode, error, footer, heroProps, chi
               : "bg-white/90 border-slate-200 text-slate-700 hover:text-slate-900"
           }`}
         >
-          <i className="ri-arrow-left-line text-sm text-amber-500"></i>
+          <ArrowLeft className="text-amber-500" size={14} />
           <span>Home</span>
         </button>
 
@@ -63,7 +64,7 @@ const AuthLayout = ({ title, subtitle, role, mode, error, footer, heroProps, chi
 
             {/* Error Banner */}
             {error && (
-              <ErrorBanner message={error} className="mb-4 px-3.5 py-2.5 border-red-500/20 text-xs font-medium" iconClassName="ri-error-warning-line text-base shrink-0" />
+              <ErrorBanner message={error} className="mb-4 px-3.5 py-2.5 border-red-500/20 text-xs font-medium" />
             )}
 
             {children}

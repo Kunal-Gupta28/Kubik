@@ -4,27 +4,28 @@ import { useTheme } from "../../context/ThemeContext";
 import PageShell from "../../components/layout/PageShell";
 import { mutedText } from "../../lib/theme";
 import Eyebrow from "../../components/marketing/Eyebrow";
+import { AlertTriangle, Check, CreditCard, History, Key, Lock, MapPin, ShieldAlert, UserSearch } from "lucide-react";
 
 const PILLARS = [
   {
     title: "OTP before the trip starts",
     desc: "The rider gets a 6 digit OTP. The trip can start only after the captain enters it, so both sides know they have met the right person.",
-    icon: "ri-lock-password-line",
+    icon: Lock,
   },
   {
     title: "Know your captain",
     desc: "Once a captain accepts, the rider sees their name, vehicle colour, vehicle type and number plate before getting in.",
-    icon: "ri-user-search-line",
+    icon: UserSearch,
   },
   {
     title: "Live map",
     desc: "The map shows the pickup, the drop and the route of the trip, so you can follow where you are going.",
-    icon: "ri-map-pin-line",
+    icon: MapPin,
   },
   {
     title: "Ride history",
     desc: "Past trips stay in your account with their route, fare and date, useful when you need to look one up.",
-    icon: "ri-history-line",
+    icon: History,
   },
 ];
 
@@ -63,9 +64,9 @@ const CAPTAIN_TIPS = [
 ];
 
 const SECURITY = [
-  ["ri-key-2-line", "Passwords", "Passwords are stored in hashed form, never as plain text."],
-  ["ri-shield-keyhole-line", "Sign in", "Your sign-in is kept in a cookie that page scripts cannot read, and it ends after one day."],
-  ["ri-bank-card-line", "Payments", "Online payments go through Razorpay, and each one is verified on the server."],
+  [Key, "Passwords", "Passwords are stored in hashed form, never as plain text."],
+  [ShieldAlert, "Sign in", "Your sign-in is kept in a cookie that page scripts cannot read, and it ends after one day."],
+  [CreditCard, "Payments", "Online payments go through Razorpay, and each one is verified on the server."],
 ];
 
 const SafetyPage = () => {
@@ -78,7 +79,7 @@ const SafetyPage = () => {
     <ul className={`space-y-3 text-sm leading-relaxed ${muted}`}>
       {points.map((point) => (
         <li key={point} className="flex gap-2">
-          <i className="ri-check-line text-amber-500"></i>
+          <Check className="text-amber-500" size={18} />
           <span>{point}</span>
         </li>
       ))}
@@ -124,9 +125,9 @@ const SafetyPage = () => {
         <section>
           <h2 className={heading}>Your account and payments</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {SECURITY.map(([icon, title, text]) => (
+            {SECURITY.map(([Icon, title, text]) => (
               <div key={title} className={`p-6 rounded-3xl border ${card}`}>
-                <i className={`${icon} text-2xl text-amber-500`}></i>
+                <Icon size={22} className="text-amber-500" />
                 <h3 className="text-lg font-bold mt-3 mb-1">{title}</h3>
                 <p className={`text-sm leading-relaxed ${muted}`}>{text}</p>
               </div>
@@ -135,7 +136,7 @@ const SafetyPage = () => {
         </section>
 
         <section className={`p-6 sm:p-8 rounded-3xl border text-center ${card}`}>
-          <i className="ri-alarm-warning-line text-3xl text-red-500"></i>
+          <AlertTriangle className="text-red-500" size={30} />
           <h2 className="text-2xl font-black tracking-tight mt-2 mb-2">In an emergency</h2>
           <p className={`max-w-xl mx-auto ${muted}`}>
             Call <a href="tel:112" className="font-bold text-red-500 underline">112</a>, India's emergency number.

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import KubikLogoIcon from '../common/KubikLogoIcon';
 import { useTheme } from '../../context/ThemeContext';
 import { vehiclesInOrder } from '../../lib/vehicles';
+import { ArrowRight, ArrowUp } from "lucide-react";
 
 const FLEET = vehiclesInOrder("moto", "auto", "go", "premier");
 
@@ -48,7 +49,7 @@ const Footer = () => {
               to="/home"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-bold text-sm transition-colors"
             >
-              Book a ride <i className="ri-arrow-right-line"></i>
+              Book a ride <ArrowRight size={18} />
             </Link>
           </div>
 
@@ -64,7 +65,7 @@ const Footer = () => {
             {FLEET.map((vehicle) => (
               <li key={vehicle.id}>
                 <Link to="/categories" className={`${linkClass} flex items-center gap-2`}>
-                  <i className={`${vehicle.icon} text-base`}></i>
+                  <vehicle.icon size={16} />
                   <span className="whitespace-nowrap">{vehicle.name}</span>
                   <span className="text-xs opacity-70 whitespace-nowrap">from ₹{vehicle.baseFare}</span>
                 </Link>
@@ -88,7 +89,7 @@ const Footer = () => {
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="inline-flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
           >
-            Back to top <i className="ri-arrow-up-line"></i>
+            Back to top <ArrowUp size={18} />
           </button>
         </div>
       </div>

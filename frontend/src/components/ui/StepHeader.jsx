@@ -19,7 +19,7 @@ const StepHeader = ({ step, total, title, subtitle, onBack }) => (
           aria-label="Back"
           className="w-9 h-9 -ml-1 rounded-full flex items-center justify-center cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-900"
         >
-          <i className="ri-arrow-left-line text-lg" />
+          <ArrowLeft size={18} />
         </button>
       )}
       <div className="min-w-0">

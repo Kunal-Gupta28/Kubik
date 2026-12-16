@@ -12,6 +12,7 @@ import { EDIT_INPUT } from "../../components/profile/editInput";
 import { uploadProfileImage } from "../../lib/uploadProfileImage";
 import { useProfileForm } from "../../hooks/useProfileForm";
 import { apiUrl, logout } from "../../lib/api";
+import { Car, CreditCard, Settings, Star, Wallet } from "lucide-react";
 
 const toFormData = (user) => ({
   firstname: user?.fullname?.firstname || "",
@@ -88,21 +89,21 @@ const UserProfile = () => {
       name={<>{user?.fullname?.firstname} {user?.fullname?.lastname}</>}
       badge={
         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
-          <i className="ri-taxi-fill"></i> Kubik Rider
+          <Car size={18} /> Kubik Rider
         </span>
       }
       email={user?.email}
       onLogout={handleLogout}
       stats={
         <>
-          <StatCard icon={<i className="ri-taxi-line"></i>} label="Total Rides">
+          <StatCard icon={<Car size={18} />} label="Total Rides">
             {user?.totalRides || 0}
           </StatCard>
-          <StatCard icon={<i className="ri-star-fill"></i>} label="Rider Rating">
+          <StatCard icon={<Star size={18} />} label="Rider Rating">
             4.9 ★
           </StatCard>
           <StatCard
-            icon={<i className="ri-wallet-3-fill"></i>}
+            icon={<Wallet size={18} />}
             label="Payment"
             valueClassName="text-xs sm:text-sm font-bold mt-1 truncate"
           >
@@ -124,7 +125,7 @@ const UserProfile = () => {
       />
 
       <EditableCard
-        icon="ri-settings-4-line"
+        icon={Settings}
         title="Ride Preferences"
         editing={editingField === "preference"}
         onEdit={() => setEditingField("preference")}
@@ -146,7 +147,7 @@ const UserProfile = () => {
             </select>
           ) : (
             <p className="font-semibold mt-0.5 flex items-center gap-2 text-amber-600 dark:text-amber-400">
-              <i className="ri-bank-card-fill"></i>
+              <CreditCard size={18} />
               {formData.preferredPayment}
             </p>
           )}

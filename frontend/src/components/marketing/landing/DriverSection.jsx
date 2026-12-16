@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import HighlightedTitle from "../../common/HighlightedTitle";
 import { useTheme } from "../../../context/ThemeContext";
+import { Check, IndianRupee } from "lucide-react";
 
 const EARNING_PERKS = [
   ['Instant Cashout', 'Direct bank transfers whenever you request.'],
@@ -55,7 +56,7 @@ const DriverSection = () => {
             : 'bg-white border-slate-200 text-[#0F172A] shadow-[0_20px_50px_rgba(15,23,42,0.06)]'
         }`}>
           <h3 className="text-2xl font-bold mb-6 flex items-center space-x-3">
-            <i className="ri-money-rupee-circle-fill text-amber-500 text-3xl"></i>
+            <IndianRupee className="text-amber-500" size={30} />
             <span>Driver Earnings Guarantee</span>
           </h3>
           <ul className={`space-y-5 text-base ${
@@ -63,7 +64,7 @@ const DriverSection = () => {
           }`}>
             {EARNING_PERKS.map(([title, text]) => (
               <li key={title} className="flex items-start space-x-3">
-                <i className="ri-check-line text-amber-500 font-extrabold text-xl"></i>
+                <Check className="text-amber-500 font-extrabold" size={20} />
                 <span><strong className={isDarkMode ? 'text-white' : 'text-[#0F172A]'}>{title}:</strong> {text}</span>
               </li>
             ))}

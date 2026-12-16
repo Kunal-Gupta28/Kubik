@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { AlertCircle, ChevronRight, Copy, Home, RefreshCw } from "lucide-react";
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -55,7 +56,7 @@ class ErrorBoundary extends Component {
           <div className="relative z-10 max-w-lg w-full bg-[#0E131F]/90 border border-zinc-800/90 rounded-3xl p-6 sm:p-8 backdrop-blur-2xl shadow-2xl space-y-6 text-center">
             {/* Warning Icon Badge */}
             <div className="w-16 h-16 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 mx-auto flex items-center justify-center text-3xl shadow-lg shadow-red-500/10">
-              <i className="ri-error-warning-fill"></i>
+              <AlertCircle size={18} />
             </div>
 
             {/* Error Message */}
@@ -78,7 +79,7 @@ class ErrorBoundary extends Component {
                 onClick={this.handleReload}
                 className="w-full py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm text-black bg-amber-400 hover:bg-amber-300 shadow-lg shadow-amber-400/20 transition-all cursor-pointer flex items-center justify-center space-x-2 active:scale-95"
               >
-                <i className="ri-[#090a0c] ri-refresh-line text-base font-bold"></i>
+                <RefreshCw className="font-bold" size={16} />
                 <span>Reload Page</span>
               </button>
 
@@ -86,7 +87,7 @@ class ErrorBoundary extends Component {
                 onClick={this.handleReset}
                 className="w-full py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm text-zinc-300 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 transition-all cursor-pointer flex items-center justify-center space-x-2 active:scale-95"
               >
-                <i className="ri-home-4-line text-base"></i>
+                <Home size={16} />
                 <span>Go to Home</span>
               </button>
             </div>
@@ -101,9 +102,7 @@ class ErrorBoundary extends Component {
                   }
                   className="text-[11px] font-bold text-zinc-400 hover:text-amber-400 transition-colors flex items-center space-x-1.5 cursor-pointer"
                 >
-                  <i
-                    className={`ri-arrow-right-s-line text-sm transition-transform ${this.state.showDetails ? "rotate-90" : ""}`}
-                  ></i>
+                  <ChevronRight size={14} className={`transition-transform ${this.state.showDetails ? "rotate-90" : ""}`} />
                   <span>
                     {this.state.showDetails
                       ? "Hide Technical Details"
@@ -117,7 +116,7 @@ class ErrorBoundary extends Component {
                     onClick={this.copyStackTrace}
                     className="text-[10px] font-bold text-amber-400 hover:underline flex items-center space-x-1"
                   >
-                    <i className="ri-file-copy-line text-xs"></i>
+                    <Copy size={12} />
                     <span>Copy Log</span>
                   </button>
                 )}

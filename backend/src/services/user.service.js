@@ -1,68 +1,75 @@
 const userModel = require("../models/user.model");
+const blacklistTokenModel = require("../models/blacklistToken.model");
 
-// user registation logic
+// Only these fields go to the frontend (no password, no __v)
+const toResponseUser = (user) => ({
+  _id: user._id,
+  fullname: user.fullname,
+  email: user.email,
+});
+
+// user registration logic
 module.exports.register = async ({ fullname, email, password }) => {
   if (!fullname || !email || !password) {
-    throw new Error("All fields are required");
+    const e = new Error("All fields are required"); e.status = 400; throw e;
   }
 
   const isUserAlreadyExists = await userModel.findOne({ email });
   if (isUserAlreadyExists) {
-    return res.status(400).json({ message: "User already exists" });
+    const e = new Error("User already exists"); e.status = 409; throw e;
   }
 
-  try {
-    const hashedPassword = await userModel.hashedPassword(password);
+  const hashedPassword = await userModel.hashedPassword(password);
 
-    const user = await userModel.create({
+  const user = await userModel.create({
+    fullname: {
       firstname: fullname.firstname,
       lastname: fullname.lastname,
-      email,
-      password: hashedPassword,
-    });
-    return user;
+    },
+    email,
+    password: hashedPassword,
+  });
 
-  } catch (error) {
-    console.error("Error during user registration:", error);
-    next(error);
-  }
+  const token = user.generateAuthToken();
+
+  return { user: toResponseUser(user), token };
 };
 
 // login logic
-module.exports.login = async (email, password) => {
-  try {
-    const user = await userModel.findOne({ email }).select("+password");
+module.exports.login = async ({ email, password }) => {
+  const user = await userModel.findOne({ email }).select("+password");
 
-    if (!user) {
-      return res.status(401).json({ message: "Invalid username or password" });
-    }
-
-    const isPasswordValid = await user.comparePassword(password);
-
-    if (!isPasswordValid) {
-      return res.status(401).json({ message: "Invalid username or password" });
-    }
-
-    const token = user.generateAuthToken();
-
-    setAuthCookie(res, token);
-  } catch (error) {
-    console.error("Error during user login:", error);
+  if (!user) {
+    const e = new Error("Invalid username or password"); e.status = 401; throw e;
   }
+
+  const isPasswordValid = await user.comparePassword(password);
+
+  if (!isPasswordValid) {
+    const e = new Error("Invalid username or password"); e.status = 401; throw e;
+  }
+
+  const token = user.generateAuthToken();
+
+  return { user: toResponseUser(user), token };
+};
+
+// logout: the token is saved in the blacklist so it cannot be used again
+module.exports.logout = async (token) => {
+  if (!token) return;
+  await blacklistTokenModel.updateOne({ token }, { token }, { upsert: true });
 };
 
 module.exports.updateProfileImage = async (userId, file) => {
   if (!file || !userId) {
-    throw new Error("File and userId are required");
+    const e = new Error("File and userId are required"); e.status = 400; throw e;
   }
-  try {
-    const updatedUser = await userModel.findByIdAndUpdate(
-      userId,
-      { image: file.path },
-      { new: true, select: "-password" },
-    );
-    return updatedUser;
-  } catch (error) {
-    throw new Error(`Error updating user profile: ${error.message}`);
-  }
+
+  const updatedUser = await userModel.findByIdAndUpdate(
+    userId,
+    { image: file.path },
+    { new: true, select: "-password" },
+  );
+
+  return updatedUser;
 };

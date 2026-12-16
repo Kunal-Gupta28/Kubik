@@ -5,6 +5,7 @@ import PageShell from "../../components/layout/PageShell";
 import { mutedText } from "../../lib/theme";
 import Eyebrow from "../../components/marketing/Eyebrow";
 import { PER_KM, VEHICLES, vehiclesInOrder } from "../../lib/vehicles";
+import { Bell, Car, History, Lock, Map, Smartphone, User } from "lucide-react";
 
 const FLEET = vehiclesInOrder("moto", "auto", "go", "premier");
 const EXAMPLE_KM = 10;
@@ -13,22 +14,22 @@ const BENEFITS = [
   {
     title: "Requests on your screen",
     desc: "New ride requests appear with pickup, drop and fare, so you know the trip before you accept it.",
-    icon: "ri-notification-3-line",
+    icon: Bell,
   },
   {
     title: "Live map",
     desc: "Your position updates on the map while you drive, and the route of the trip is drawn for you.",
-    icon: "ri-map-2-line",
+    icon: Map,
   },
   {
     title: "OTP protected trips",
     desc: "A trip starts only after you enter the rider's OTP, so you always pick up the right person.",
-    icon: "ri-lock-password-line",
+    icon: Lock,
   },
   {
     title: "Trip history",
     desc: "Look back at your past rides with their route, fare and date whenever you need them.",
-    icon: "ri-history-line",
+    icon: History,
   },
 ];
 
@@ -40,9 +41,9 @@ const TRIP_STEPS = [
 ];
 
 const REQUIREMENTS = [
-  ["ri-user-line", "Your details", "Name, email address and a password of at least 6 characters."],
-  ["ri-car-line", "Your vehicle", "Its type, colour, number plate and seating capacity."],
-  ["ri-smartphone-line", "A phone or laptop", "With a modern browser, internet and location access turned on."],
+  [User, "Your details", "Name, email address and a password of at least 6 characters."],
+  [Car, "Your vehicle", "Its type, colour, number plate and seating capacity."],
+  [Smartphone, "A phone or laptop", "With a modern browser, internet and location access turned on."],
 ];
 
 const FAQ_GROUPS = [
@@ -152,9 +153,9 @@ const DrivePage = () => {
         <section>
           <h2 className={heading}>What you need</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {REQUIREMENTS.map(([icon, title, text]) => (
+            {REQUIREMENTS.map(([Icon, title, text]) => (
               <div key={title} className={`p-6 rounded-3xl border ${card}`}>
-                <i className={`${icon} text-2xl text-amber-500`}></i>
+                <Icon size={22} className="text-amber-500" />
                 <h3 className="text-lg font-bold mt-3 mb-1">{title}</h3>
                 <p className={`text-sm leading-relaxed ${muted}`}>{text}</p>
               </div>

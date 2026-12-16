@@ -10,7 +10,7 @@ const SubmitButton = ({ loading, loadingText, className = "mt-2", children }) =>
   >
     <span>{loading ? loadingText : children}</span>
     {!loading && (
-      <i className="ri-arrow-right-line text-base font-bold group-hover:translate-x-1.5 transition-transform duration-200"></i>
+      <ArrowRight className="font-bold group-hover:translate-x-1.5 transition-transform duration-200" size={16} />
     )}
   </button>
 );

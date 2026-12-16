@@ -4,6 +4,7 @@ import { useTheme } from "../../context/ThemeContext";
 import RideHistoryModal from "../ride/RideHistoryModal";
 import { subtleText } from "../../lib/theme";
 import StatTile from "./StatTile";
+import { Activity, AlertTriangle, Car, CreditCard, Flame, History, Star, Volume2, Zap } from "lucide-react";
 
 const CaptainDetails = ({ captain }) => {
   const { isDarkMode } = useTheme();
@@ -84,7 +85,7 @@ const CaptainDetails = ({ captain }) => {
                 <p className={`text-xs font-semibold flex items-center space-x-1.5 mt-0.5 ${
                   isDarkMode ? "text-zinc-400" : "text-slate-500"
                 }`}>
-                  <i className="ri-car-fill text-amber-400"></i>
+                  <Car className="text-amber-400" size={18} />
                   <span className="uppercase">{vehicleType}</span>
                   <span>•</span>
                   <span className="font-mono text-amber-400/90">{vehiclePlate}</span>
@@ -140,7 +141,7 @@ const CaptainDetails = ({ captain }) => {
               onClick={handleCashout}
               className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black text-xs font-black transition-all shadow-md shadow-amber-400/20 cursor-pointer active:scale-95 flex items-center space-x-1.5"
             >
-              <i className="ri-bank-card-line text-sm"></i>
+              <CreditCard size={14} />
               <span>Instant Payout</span>
             </button>
           </div>
@@ -162,7 +163,7 @@ const CaptainDetails = ({ captain }) => {
 
           <StatTile label="Rating">
             <span className="text-lg font-black font-mono text-amber-400 flex items-center justify-center gap-0.5">
-              {stats.rating} <i className="ri-star-fill text-xs"></i>
+              {stats.rating} <Star size={12} />
             </span>
           </StatTile>
         </div>
@@ -171,7 +172,7 @@ const CaptainDetails = ({ captain }) => {
         <div>
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <i className="ri-fire-fill text-sm"></i> High Surge Zones Nearby
+              <Flame size={14} /> High Surge Zones Nearby
             </span>
             <span className="text-[10px] text-zinc-400 font-bold">Live Demand</span>
           </div>
@@ -212,7 +213,7 @@ const CaptainDetails = ({ captain }) => {
 
           <div className="flex items-center justify-between text-xs">
             <span className={`font-semibold flex items-center gap-1.5 ${isDarkMode ? "text-zinc-300" : "text-slate-700"}`}>
-              <i className="ri-flashlight-line text-amber-400"></i> Auto-Accept Trips
+              <Zap className="text-amber-400" size={18} /> Auto-Accept Trips
             </span>
             <button
               onClick={() => setAutoAccept(!autoAccept)}
@@ -228,7 +229,7 @@ const CaptainDetails = ({ captain }) => {
 
           <div className="flex items-center justify-between text-xs">
             <span className={`font-semibold flex items-center gap-1.5 ${isDarkMode ? "text-zinc-300" : "text-slate-700"}`}>
-              <i className="ri-volume-up-line text-amber-400"></i> Audio Voice Prompts
+              <Volume2 className="text-amber-400" size={18} /> Audio Voice Prompts
             </span>
             <button
               onClick={() => setAudioPrompt(!audioPrompt)}
@@ -244,7 +245,7 @@ const CaptainDetails = ({ captain }) => {
 
           <div className="flex items-center justify-between text-xs">
             <span className={`font-semibold flex items-center gap-1.5 ${isDarkMode ? "text-zinc-300" : "text-slate-700"}`}>
-              <i className="ri-pulse-line text-amber-400"></i> Surge Priority Matching
+              <Activity className="text-amber-400" size={18} /> Surge Priority Matching
             </span>
             <button
               onClick={() => setSurgePriority(!surgePriority)}
@@ -267,7 +268,7 @@ const CaptainDetails = ({ captain }) => {
               isDarkMode ? "bg-[#111622] border-zinc-800 text-amber-400 hover:border-amber-400/40" : "bg-white border-slate-200 text-amber-600 hover:bg-slate-100"
             }`}
           >
-            <i className="ri-history-line text-sm"></i>
+            <History size={14} />
             <span>View Trip History</span>
           </button>
 
@@ -275,7 +276,7 @@ const CaptainDetails = ({ captain }) => {
             onClick={handleSOS}
             className="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-500 font-extrabold text-xs transition-all flex items-center space-x-1 cursor-pointer active:scale-95 shrink-0"
           >
-            <i className="ri-alarm-warning-line text-sm"></i>
+            <AlertTriangle size={14} />
             <span>SOS</span>
           </button>
         </div>

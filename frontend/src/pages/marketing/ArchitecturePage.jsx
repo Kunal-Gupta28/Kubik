@@ -1,12 +1,13 @@
 import HighlightedTitle from "../../components/common/HighlightedTitle";
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import RideSimulator from "../../components/marketing/architecture/RideSimulator";
+const RideSimulator = lazy(() => import("../../components/marketing/architecture/RideSimulator"));
 import Stage, { Packet } from "../../components/marketing/architecture/Stage";
 import { useTheme } from '../../context/ThemeContext';
 import PageShell from "../../components/layout/PageShell";
 import FeatureCard from "../../components/marketing/FeatureCard";
 import { mutedText } from "../../lib/theme";
+import { AppWindow, ArrowRight, Check, Clipboard, Code2, Database, Radar, Route, ShieldUser, Workflow } from "lucide-react";
 import {
   AUTH_POINTS,
   DB_MODELS,
@@ -19,12 +20,12 @@ import {
 } from "../../lib/architectureContent";
 
 const TABS = [
-  ["overview", "Overview", "ri-flow-chart"],
-  ["ride", "Ride Flow", "ri-route-line"],
-  ["auth", "Sign In", "ri-shield-user-line"],
-  ["events", "Socket Events", "ri-radar-line"],
-  ["models", "Data Models", "ri-database-2-line"],
-  ["frontend", "Frontend", "ri-window-line"],
+  ["overview", "Overview", Workflow],
+  ["ride", "Ride Flow", Route],
+  ["auth", "Sign In", ShieldUser],
+  ["events", "Socket Events", Radar],
+  ["models", "Data Models", Database],
+  ["frontend", "Frontend", AppWindow],
 ];
 
 const SUMMARY = `Kubik: full stack ride booking app
@@ -65,7 +66,7 @@ const ArchitecturePage = () => {
         <div className="w-full flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex-1 text-center md:text-left">
             <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 bg-amber-500/15 text-amber-500 border border-amber-500/30">
-              <i className="ri-code-s-slash-line text-base"></i>
+              <Code2 size={16} />
               <span>Engineering Recruiter Showcase</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight mb-4 leading-tight">
@@ -85,7 +86,7 @@ const ArchitecturePage = () => {
                   : (isDarkMode ? 'bg-zinc-900 border-zinc-800 text-white hover:bg-zinc-800' : 'bg-slate-100 border-slate-200 text-slate-800 hover:bg-slate-200')
               }`}
             >
-              <i className={copied ? 'ri-check-line text-lg' : 'ri-clipboard-line text-lg'}></i>
+              {copied ? <Check size={16} /> : <Clipboard size={16} />}
               <span>{copied ? 'Copied to Clipboard!' : 'Copy Summary for Recruiter'}</span>
             </button>
           </div>
@@ -97,7 +98,7 @@ const ArchitecturePage = () => {
         <div className={`flex flex-wrap gap-2 p-1.5 rounded-2xl border ${
           isDarkMode ? "bg-[#090A0C] border-zinc-800" : "bg-slate-200/70 border-slate-300/80"
         }`}>
-          {TABS.map(([id, label, icon]) => (
+          {TABS.map(([id, label, Icon]) => (
             <button
               key={id}
               type="button"
@@ -109,7 +110,7 @@ const ArchitecturePage = () => {
                   : (isDarkMode ? "text-zinc-400 hover:text-white" : "text-slate-600 hover:text-slate-900")
               }`}
             >
-              <i className={`${icon} text-lg`}></i>
+              <Icon size={16} />
               <span>{label}</span>
             </button>
           ))}
@@ -179,7 +180,7 @@ const ArchitecturePage = () => {
               <ul className={`space-y-2 ${text}`}>
                 {NEXT_STEPS.map((step) => (
                   <li key={step} className="flex gap-2">
-                    <i className="ri-arrow-right-line text-amber-500"></i>
+                    <ArrowRight className="text-amber-500" size={18} />
                     <span>{step}</span>
                   </li>
                 ))}
@@ -188,7 +189,7 @@ const ArchitecturePage = () => {
           </div>
         )}
 
-        {activeTab === "ride" && <RideSimulator />}
+        {activeTab === "ride" && <Suspense fallback={<div className="h-40" />}><RideSimulator /></Suspense>}
 
         {activeTab === "auth" && (
           <section className={panel}>

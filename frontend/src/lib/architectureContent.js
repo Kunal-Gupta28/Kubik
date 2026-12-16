@@ -1,5 +1,6 @@
 // Text shown on the Architecture page. Keep it in step with the backend when routes,
 // socket events or models change.
+import { Folder, Map, Share2, SunMoon } from "lucide-react";
 
 export const TECH_STACK = [
   ["Frontend", "React 18, Vite, React Router, Tailwind CSS, Context API, GSAP, Framer Motion"],
@@ -267,22 +268,22 @@ export const FRONTEND_NOTES = [
   {
     title: "Folder structure",
     desc: "pages hold screens, components hold UI pieces, and context, hooks, lib, routes and styles hold everything they share.",
-    icon: "ri-folder-3-line",
+    icon: Folder,
   },
   {
     title: "Shared state",
     desc: "Separate contexts hold the rider, the captain, the socket, the current ride, and the theme.",
-    icon: "ri-share-circle-line",
+    icon: Share2,
   },
   {
     title: "Maps with a fallback",
     desc: "Google Maps is used when its key works. If the key is missing or rejected, the app switches to OpenStreetMap.",
-    icon: "ri-map-2-line",
+    icon: Map,
   },
   {
     title: "Light and dark themes",
     desc: "Tailwind utilities with class based dark mode. Shared theme rules are kept as utility presets in the styles folder.",
-    icon: "ri-contrast-2-line",
+    icon: SunMoon,
   },
 ];
 

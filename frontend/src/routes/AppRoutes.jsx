@@ -1,29 +1,36 @@
+import { lazy, Suspense } from "react";
 import { Route } from "react-router-dom";
 
 import RememberedRoutes from "../components/common/RememberedRoutes";
 import RequireAuth from "./RequireAuth";
 import RequireRide from "./RequireRide";
 import Redirect from "./Redirect";
+import NotFound from "../pages/NotFound";
+import PageLoader from "../components/ui/PageLoader";
+
+const AuthShell = lazy(() => import("./AuthShell"));
 
 import Start from "../pages/marketing/Start";
-import CategoriesPage from "../pages/marketing/CategoriesPage";
-import DrivePage from "../pages/marketing/DrivePage";
-import SafetyPage from "../pages/marketing/SafetyPage";
-import ArchitecturePage from "../pages/marketing/ArchitecturePage";
-import PrivacyPage from "../pages/legal/PrivacyPage";
-import AccessibilityPage from "../pages/legal/AccessibilityPage";
-import TermsPage from "../pages/legal/TermsPage";
-import UserLogin from "../pages/auth/UserLogin";
-import UserSignUp from "../pages/auth/UserSignUp";
-import CaptainLogin from "../pages/auth/CaptainLogin";
-import CaptainSignUp from "../pages/auth/CaptainSignUp";
-import Home from "../pages/user/Home";
-import Riding from "../pages/user/Riding";
-import UserProfile from "../pages/user/UserProfile";
-import CaptainHome from "../pages/captain/CaptainHome";
-import CaptainRiding from "../pages/captain/CaptainRiding";
-import CaptainProfile from "../pages/captain/CaptainProfile";
-import NotFound from "../pages/NotFound";
+
+const CategoriesPage    = lazy(() => import("../pages/marketing/CategoriesPage"));
+const DrivePage         = lazy(() => import("../pages/marketing/DrivePage"));
+const SafetyPage        = lazy(() => import("../pages/marketing/SafetyPage"));
+const ArchitecturePage  = lazy(() => import("../pages/marketing/ArchitecturePage"));
+const PrivacyPage       = lazy(() => import("../pages/legal/PrivacyPage"));
+const AccessibilityPage = lazy(() => import("../pages/legal/AccessibilityPage"));
+const TermsPage         = lazy(() => import("../pages/legal/TermsPage"));
+const UserLogin         = lazy(() => import("../pages/auth/UserLogin"));
+const UserSignUp        = lazy(() => import("../pages/auth/UserSignUp"));
+const CaptainLogin      = lazy(() => import("../pages/auth/CaptainLogin"));
+const CaptainSignUp     = lazy(() => import("../pages/auth/CaptainSignUp"));
+
+const Home          = lazy(() => import("../pages/user/Home"));
+const Riding        = lazy(() => import("../pages/user/Riding"));
+const UserProfile   = lazy(() => import("../pages/user/UserProfile"));
+
+const CaptainHome    = lazy(() => import("../pages/captain/CaptainHome"));
+const CaptainRiding  = lazy(() => import("../pages/captain/CaptainRiding"));
+const CaptainProfile = lazy(() => import("../pages/captain/CaptainProfile"));
 
 // Old or alternative URLs -> the one real URL of that page
 const REDIRECTS = {
@@ -41,35 +48,38 @@ const AppRoutes = () => (
   <RememberedRoutes>
     {/* Public */}
     <Route path="/" element={<Start />} />
-    <Route path="/categories" element={<CategoriesPage />} />
-    <Route path="/drive" element={<DrivePage />} />
-    <Route path="/safety" element={<SafetyPage />} />
-    <Route path="/architecture" element={<ArchitecturePage />} />
-    <Route path="/privacy" element={<PrivacyPage />} />
-    <Route path="/accessibility" element={<AccessibilityPage />} />
-    <Route path="/terms" element={<TermsPage />} />
+    <Route path="/categories"   element={<Suspense fallback={<PageLoader />}><CategoriesPage /></Suspense>} />
+    <Route path="/drive"        element={<Suspense fallback={<PageLoader />}><DrivePage /></Suspense>} />
+    <Route path="/safety"       element={<Suspense fallback={<PageLoader />}><SafetyPage /></Suspense>} />
+    <Route path="/architecture" element={<Suspense fallback={<PageLoader />}><ArchitecturePage /></Suspense>} />
+    <Route path="/privacy"      element={<Suspense fallback={<PageLoader />}><PrivacyPage /></Suspense>} />
+    <Route path="/accessibility" element={<Suspense fallback={<PageLoader />}><AccessibilityPage /></Suspense>} />
+    <Route path="/terms"        element={<Suspense fallback={<PageLoader />}><TermsPage /></Suspense>} />
 
     {/* Sign in and sign up */}
-    <Route path="/users/login" element={<UserLogin />} />
-    <Route path="/users/register" element={<UserSignUp />} />
-    <Route path="/captains/login" element={<CaptainLogin />} />
-    <Route path="/captains/register" element={<CaptainSignUp />} />
+    <Route path="/users/login"      element={<Suspense fallback={<PageLoader />}><UserLogin /></Suspense>} />
+    <Route path="/users/register"   element={<Suspense fallback={<PageLoader />}><UserSignUp /></Suspense>} />
+    <Route path="/captains/login"   element={<Suspense fallback={<PageLoader />}><CaptainLogin /></Suspense>} />
+    <Route path="/captains/register" element={<Suspense fallback={<PageLoader />}><CaptainSignUp /></Suspense>} />
 
-    {/* Rider only. The keys make each role run its own sign in check */}
-    <Route element={<RequireAuth key="user" role="user" />}>
-      <Route path="/home" element={<Home />} />
-      <Route path="/users/profile" element={<UserProfile />} />
-      <Route element={<RequireRide home="/home" />}>
-        <Route path="/users/riding" element={<Riding />} />
+    {/* Rider + Captain — socket.io & RideContext only inside here */}
+    <Route element={<AuthShell />}>
+      {/* Rider only */}
+      <Route element={<RequireAuth key="user" role="user" />}>
+        <Route path="/home"          element={<Suspense fallback={<PageLoader />}><Home /></Suspense>} />
+        <Route path="/users/profile" element={<Suspense fallback={<PageLoader />}><UserProfile /></Suspense>} />
+        <Route element={<RequireRide home="/home" />}>
+          <Route path="/users/riding" element={<Suspense fallback={<PageLoader />}><Riding /></Suspense>} />
+        </Route>
       </Route>
-    </Route>
 
-    {/* Captain only */}
-    <Route element={<RequireAuth key="captain" role="captain" />}>
-      <Route path="/captains/home" element={<CaptainHome />} />
-      <Route path="/captains/profile" element={<CaptainProfile />} />
-      <Route element={<RequireRide home="/captains/home" />}>
-        <Route path="/captains/riding" element={<CaptainRiding />} />
+      {/* Captain only */}
+      <Route element={<RequireAuth key="captain" role="captain" />}>
+        <Route path="/captains/home"    element={<Suspense fallback={<PageLoader />}><CaptainHome /></Suspense>} />
+        <Route path="/captains/profile" element={<Suspense fallback={<PageLoader />}><CaptainProfile /></Suspense>} />
+        <Route element={<RequireRide home="/captains/home" />}>
+          <Route path="/captains/riding" element={<Suspense fallback={<PageLoader />}><CaptainRiding /></Suspense>} />
+        </Route>
       </Route>
     </Route>
 

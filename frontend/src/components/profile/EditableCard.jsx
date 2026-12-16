@@ -1,9 +1,9 @@
 // Detail card with an Edit button that turns into Save / Cancel
-const EditableCard = ({ icon, title, editing, onEdit, onSave, onCancel, children }) => (
+const EditableCard = ({ icon: Icon, title, editing, onEdit, onSave, onCancel, children }) => (
   <div className="p-6 rounded-2xl bg-gray-50/80 dark:bg-[#1c1c22] border border-gray-200/60 dark:border-zinc-800 space-y-4">
     <div className="flex items-center justify-between border-b border-gray-200 dark:border-zinc-800 pb-3">
       <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
-        <i className={`${icon} text-amber-500`}></i>
+        {Icon && <Icon size={16} className="text-amber-500" />}
         {title}
       </h3>
       {!editing ? (

@@ -1,5 +1,6 @@
 // The one place that describes Kubik's vehicles.
 // vehicleType and baseFare must match getFare in backend/src/services/ride.service.js
+import { Bike, Car, CarFront, Truck } from "lucide-react";
 export const PER_KM = 10;
 
 export const VEHICLES = {
@@ -8,7 +9,7 @@ export const VEHICLES = {
     vehicleType: "MOTO",
     name: "Kubik Moto",
     image: "/images/UberMoto.webp",
-    icon: "ri-motorbike-line",
+    icon: Bike,
     seats: 1,
     baseFare: 15,
     ac: false,
@@ -27,7 +28,7 @@ export const VEHICLES = {
     vehicleType: "KUberAuto",
     name: "Kubik Auto",
     image: "/images/UberAuto.webp",
-    icon: "ri-taxi-line",
+    icon: Car,
     seats: 3,
     baseFare: 50,
     ac: false,
@@ -46,7 +47,7 @@ export const VEHICLES = {
     vehicleType: "KUberGo",
     name: "Kubik Go",
     image: "/images/UberSelect-White.webp",
-    icon: "ri-car-fill",
+    icon: Car,
     seats: 4,
     baseFare: 100,
     ac: true,
@@ -65,7 +66,7 @@ export const VEHICLES = {
     vehicleType: "Premier",
     name: "Premier Sedan",
     image: "/images/UberComfort-Premium.webp",
-    icon: "ri-car-washing-line",
+    icon: CarFront,
     seats: 4,
     baseFare: 200,
     ac: true,

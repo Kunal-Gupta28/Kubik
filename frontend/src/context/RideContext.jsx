@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 
 // Create the context
-export const RideContext = createContext();
+const RideContext = createContext();
 
 // Helper to split address
 const splitAddress = (address) => {

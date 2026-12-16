@@ -9,6 +9,7 @@ import TextInput from "../../components/common/TextInput";
 import SelectInput from "../../components/common/SelectInput";
 import { EMAIL_REGEX } from "../../lib/auth";
 import { apiUrl } from "../../lib/api";
+import { Car } from "lucide-react";
 
 const CaptainSignUp = () => {
   const navigate = useNavigate();
@@ -159,7 +160,7 @@ const CaptainSignUp = () => {
         {/* Vehicle Section */}
         <div className="pt-3.5 border-t border-zinc-800/80">
           <div className="flex items-center space-x-1.5 mb-3 text-xs font-extrabold text-amber-500 uppercase tracking-wider">
-            <i className="ri-car-fill text-sm"></i>
+            <Car size={14} />
             <span>Vehicle Registration</span>
           </div>
 

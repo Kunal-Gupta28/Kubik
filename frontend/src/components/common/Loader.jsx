@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import KubikLogoIcon from './KubikLogoIcon';
+import { MapPin } from "lucide-react";
 
 const Loader = ({ message }) => {
   return createPortal(
@@ -40,7 +41,7 @@ export const MapLoader = ({ message }) => {
       <div className="relative w-14 h-14 mb-2 flex items-center justify-center">
         <div className="absolute inset-0 rounded-full border-3 border-transparent border-t-amber-500 border-r-amber-400 animate-spin" />
         <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-md">
-          <i className="ri-map-pin-2-fill text-sm animate-bounce"></i>
+          <MapPin className="animate-bounce" size={14} />
         </div>
       </div>
       {message && (

@@ -8,6 +8,7 @@ import { toast } from "react-hot-toast";
 import { useRideContext } from "../../context/RideContext";
 import { apiUrl } from "../../lib/api";
 import DragHandle from "../common/DragHandle";
+import { Loader2, X } from "lucide-react";
 
 const ConfirmRidePopUpPanel = ({
   setRidePopUpPanel,
@@ -85,7 +86,7 @@ const ConfirmRidePopUpPanel = ({
           onClick={() => setConfirmRidePopUpPanel(false)}
           className="w-7 h-7 rounded-full bg-slate-100 dark:bg-[#181820] hover:bg-slate-200 dark:hover:bg-zinc-800 text-slate-500 dark:text-zinc-400 flex items-center justify-center transition-colors cursor-pointer"
         >
-          <i className="ri-close-line text-base"></i>
+          <X size={16} />
         </button>
       </div>
 
@@ -180,7 +181,7 @@ const ConfirmRidePopUpPanel = ({
           >
             {isLoading ? (
               <span className="flex items-center gap-2">
-                <i className="ri-loader-4-line animate-spin text-base"></i>
+                <Loader2 className="animate-spin" size={16} />
                 Starting...
               </span>
             ) : (

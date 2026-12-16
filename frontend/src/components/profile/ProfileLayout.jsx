@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
+import { ArrowLeft, Camera, LogOut, Mail, Moon, Sun } from "lucide-react";
 
 // Card shell shared by the rider and captain profile pages
 const ProfileLayout = ({
@@ -33,7 +34,7 @@ const ProfileLayout = ({
               onClick={() => navigate(backTo)}
               className="relative z-10 flex items-center gap-2 px-4 py-2 rounded-2xl bg-black/80 hover:bg-black text-white text-xs sm:text-sm font-semibold transition-all duration-200 shadow-md hover:scale-105"
             >
-              <i className="ri-arrow-left-line"></i>
+              <ArrowLeft size={18} />
               <span>{backLabel}</span>
             </button>
 
@@ -44,9 +45,9 @@ const ProfileLayout = ({
                 aria-label="Toggle theme"
               >
                 {isDarkMode ? (
-                  <i className="ri-sun-line text-amber-400"></i>
+                  <Sun className="text-amber-400" size={18} />
                 ) : (
-                  <i className="ri-moon-line text-yellow-300"></i>
+                  <Moon className="text-yellow-300" size={18} />
                 )}
               </button>
             </div>
@@ -71,7 +72,7 @@ const ProfileLayout = ({
                   className="absolute -bottom-1 -right-1 w-8 h-8 flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-300 text-black font-bold shadow-md transition-transform hover:scale-110 border-2 border-white dark:border-[#16161a]"
                   title="Upload Photo"
                 >
-                  <i className="ri-camera-fill text-sm"></i>
+                  <Camera size={14} />
                 </button>
                 <input
                   type="file"
@@ -89,7 +90,7 @@ const ProfileLayout = ({
                   {badge}
                 </div>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 flex items-center justify-center sm:justify-start gap-1.5">
-                  <i className="ri-mail-fill text-amber-500"></i>
+                  <Mail className="text-amber-500" size={18} />
                   {email}
                 </p>
               </div>
@@ -98,7 +99,7 @@ const ProfileLayout = ({
                 onClick={onLogout}
                 className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 text-xs font-bold transition-all"
               >
-                <i className="ri-logout-box-r-line"></i>
+                <LogOut size={18} />
                 Sign Out
               </button>
             </div>

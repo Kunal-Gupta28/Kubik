@@ -11,7 +11,7 @@ const Button = ({ variant = "primary", loading = false, disabled, className = ""
     disabled={disabled || loading}
     className={`w-full h-12 rounded-xl text-base font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
   >
-    {loading && <i className="ri-loader-4-line animate-spin" />}
+    {loading && <Loader2 className="animate-spin" size={18} />}
     {children}
   </button>
 );

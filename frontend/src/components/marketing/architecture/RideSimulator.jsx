@@ -4,6 +4,7 @@ import { useTheme } from "../../../context/ThemeContext";
 import { mutedText } from "../../../lib/theme";
 import { RIDE_STEPS } from "../../../lib/architectureContent";
 import Stage, { NODES, Packet } from "./Stage";
+import { Check, Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 
 const HOP_MS = 1600;
 const STATUSES = ["pending", "accepted", "ongoing", "complete"];
@@ -76,14 +77,14 @@ const RideSimulator = () => {
 
         <div className="flex justify-center gap-2 mt-4">
           <button type="button" className={button} onClick={() => goTo(step - 1)} disabled={step === 0}>
-            <i className="ri-skip-back-line"></i> Back
+            <SkipBack size={18} /> Back
           </button>
           <button type="button" className={`${button} !bg-amber-400 !border-amber-400 text-black`} onClick={togglePlay}>
-            <i className={finished ? "ri-restart-line" : playing ? "ri-pause-line" : "ri-play-line"}></i>
+            {finished ? <RotateCcw size={16} /> : playing ? <Pause size={16} /> : <Play size={16} />}
             {finished ? "Replay" : playing ? "Pause" : "Play"}
           </button>
           <button type="button" className={button} onClick={() => goTo(step + 1)} disabled={step === RIDE_STEPS.length - 1}>
-            Next <i className="ri-skip-forward-line"></i>
+            Next <SkipForward size={18} />
           </button>
         </div>
       </section>
@@ -104,7 +105,7 @@ const RideSimulator = () => {
                   index <= step ? "bg-amber-400 text-black" : `border ${soft}`
                 }`}
               >
-                {index < step ? <i className="ri-check-line"></i> : index + 1}
+                {index < step ? <Check size={18} /> : index + 1}
               </span>
               <span className="min-w-0">
                 <span className="block font-extrabold">{item.title}</span>

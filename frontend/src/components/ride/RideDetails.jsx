@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useRideContext } from "../../context/RideContext";
+import { ShieldCheck } from "lucide-react";
 
 const RideDetails = ({ userType, ride }) => {
   const {
@@ -121,7 +122,7 @@ const RideDetails = ({ userType, ride }) => {
       {/* Minimal Safety Indicator */}
       {userType !== "captain" && (
         <div className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#181820] border border-slate-200/80 dark:border-white/5 text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
-          <i className="ri-shield-check-line text-emerald-500 text-sm flex-shrink-0"></i>
+          <ShieldCheck className="text-emerald-500 flex-shrink-0" size={14} />
           <span>SafeRide™ OTP encryption & 24/7 GPS protection enabled.</span>
         </div>
       )}

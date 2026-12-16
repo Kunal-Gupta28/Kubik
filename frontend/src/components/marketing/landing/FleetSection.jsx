@@ -2,6 +2,7 @@ import HighlightedTitle from "../../common/HighlightedTitle";
 import Eyebrow from "../Eyebrow";
 import { useTheme } from "../../../context/ThemeContext";
 import { vehiclesInOrder } from "../../../lib/vehicles";
+import { Zap } from "lucide-react";
 
 const FLEET = vehiclesInOrder("auto", "go", "premier", "moto");
 
@@ -44,7 +45,7 @@ const FleetSection = () => {
                     ? 'bg-zinc-800 text-amber-400 border-zinc-700'
                     : 'bg-slate-100 text-slate-800 border-slate-200'
                 }`}>
-                  <i className={v.icon}></i>
+                  <v.icon size={22} />
                 </div>
 
                 <span className={`text-[11px] font-extrabold px-3 py-1 rounded-full border ${
@@ -66,7 +67,7 @@ const FleetSection = () => {
 
             <div className="pt-4 border-t border-slate-200/80 dark:border-zinc-800/80 flex items-center justify-between text-xs">
               <span className="font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                <i className="ri-flashlight-fill"></i> {v.tag}
+                <Zap size={18} /> {v.tag}
               </span>
               <span className="font-bold text-slate-600 dark:text-zinc-300 bg-slate-100 dark:bg-zinc-800/90 px-2.5 py-1 rounded-xl border border-slate-200/80 dark:border-zinc-700/80">
                 {v.time}

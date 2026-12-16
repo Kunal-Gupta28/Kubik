@@ -13,6 +13,7 @@ import { EDIT_INPUT } from "../../components/profile/editInput";
 import { uploadProfileImage } from "../../lib/uploadProfileImage";
 import { useProfileForm } from "../../hooks/useProfileForm";
 import { apiUrl, logout } from "../../lib/api";
+import { Car, Star, SteeringWheel } from "lucide-react";
 
 const toFormData = (captain) => ({
   firstname: captain?.fullname?.firstname || "",
@@ -92,7 +93,7 @@ const CaptainProfile = () => {
       name={<>{captain?.fullname?.firstname} {captain?.fullname?.lastname}</>}
       badge={
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-black shadow-sm">
-          <i className="ri-steering-2-fill"></i> Captain Partner
+          <SteeringWheel size={18} /> Captain Partner
         </span>
       }
       email={captain?.email}
@@ -107,10 +108,10 @@ const CaptainProfile = () => {
           >
             ₹{captain?.totalEarnings ?? "—"}
           </StatCard>
-          <StatCard icon={<i className="ri-star-fill"></i>} label="Rating">
+          <StatCard icon={<Star size={18} />} label="Rating">
             {captain?.averageRating ?? "—"} ★
           </StatCard>
-          <StatCard icon={<i className="ri-taxi-fill"></i>} label="Trips Completed">
+          <StatCard icon={<Car size={18} />} label="Trips Completed">
             {captain?.totalTrips ?? "—"}
           </StatCard>
         </>
@@ -129,7 +130,7 @@ const CaptainProfile = () => {
       />
 
       <EditableCard
-        icon="ri-car-line"
+        icon={Car}
         title="Registered Vehicle"
         editing={editingField === "vehicle"}
         onEdit={() => setEditingField("vehicle")}

@@ -8,6 +8,7 @@ import Avatar from "../ui/Avatar";
 
 import { logout } from "../../lib/api";
 import RideHistoryModal from "../ride/RideHistoryModal";
+import { History, LogOut, Moon, Sun, User } from "lucide-react";
 
 const SidebarHeader = ({ userType = "user" }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -58,7 +59,7 @@ const SidebarHeader = ({ userType = "user" }) => {
 
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => setIsHistoryOpen(true)} title="Ride history" className={iconButton}>
-            <i className="ri-history-line"></i>
+            <History size={18} />
           </button>
           <button
             type="button"
@@ -66,7 +67,7 @@ const SidebarHeader = ({ userType = "user" }) => {
             title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
             className={iconButton}
           >
-            <i className={isDarkMode ? "ri-sun-line" : "ri-moon-line"}></i>
+            {isDarkMode ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           <div className="relative ml-1">
@@ -93,10 +94,10 @@ const SidebarHeader = ({ userType = "user" }) => {
                   </p>
                 </div>
                 <button type="button" onClick={handleProfileClick} className={menuItem}>
-                  <i className="ri-user-line"></i> Profile
+                  <User size={18} /> Profile
                 </button>
                 <button type="button" onClick={handleLogout} className={`${menuItem} text-red-600 dark:text-red-400`}>
-                  <i className="ri-logout-box-r-line"></i> Log out
+                  <LogOut size={18} /> Log out
                 </button>
               </div>
             )}

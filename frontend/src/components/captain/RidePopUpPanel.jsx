@@ -3,6 +3,7 @@ import RideDetails from "../ride/RideDetails";
 import { motion } from "framer-motion";
 import { SLIDE_UP_MOTION, PASSENGER_PLACEHOLDER } from "./popUpShared";
 import DragHandle from "../common/DragHandle";
+import { Check, MapPin, X } from "lucide-react";
 
 const RidePopUpPanel = ({
   setRidePopUpPanel,
@@ -35,7 +36,7 @@ const RidePopUpPanel = ({
           onClick={() => setRidePopUpPanel(false)}
           className="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
         >
-          <i className="ri-close-line text-lg"></i>
+          <X size={18} />
         </button>
       </div>
 
@@ -57,7 +58,7 @@ const RidePopUpPanel = ({
               {ride?.user?.fullname?.firstname || "Rider"} {ride?.user?.fullname?.lastname || ""}
             </h3>
             <p className="text-xs text-amber-500 dark:text-amber-400 font-extrabold flex items-center gap-1 mt-0.5">
-              <i className="ri-map-pin-2-fill text-xs"></i>
+              <MapPin size={12} />
               <span>Nearby • Pickup requested</span>
             </p>
           </div>
@@ -85,7 +86,7 @@ const RidePopUpPanel = ({
           onClick={() => setRidePopUpPanel(false)}
           className="flex-1 py-3.5 px-4 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 rounded-2xl text-slate-700 dark:text-zinc-300 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700/60 active:scale-95 cursor-pointer"
         >
-          <i className="ri-close-line text-base"></i>
+          <X size={16} />
           <span>Decline</span>
         </button>
 
@@ -94,7 +95,7 @@ const RidePopUpPanel = ({
           onClick={confirmRide}
           className="flex-1 py-3.5 px-4 bg-amber-400 hover:bg-amber-300 rounded-2xl text-black font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 btn-shimmer btn-interactive shadow-lg shadow-amber-400/25 active:scale-95 cursor-pointer"
         >
-          <i className="ri-check-line text-base font-extrabold"></i>
+          <Check className="font-extrabold" size={16} />
           <span>{accepting ? "Accepting…" : "Accept & go to pickup"}</span>
         </button>
       </div>

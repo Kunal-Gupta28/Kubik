@@ -12,7 +12,7 @@ export const traffic = [
 ];
 const junctions = [450, 670].flatMap((x) => [60, 220, 400].map((y) => ({ x, y })));
 
-export const vehicleSizes = { car: [25, 14], auto: [21, 13], truck: [34, 15], bike: [17, 9], cycle: [17, 8] };
+const vehicleSizes = { car: [25, 14], auto: [21, 13], truck: [34, 15], bike: [17, 9], cycle: [17, 8] };
 export const crossings = [
   { x: 450, y: 168 }, { x: 670, y: 168 },
   { x: 450, y: 348 }, { x: 670, y: 348 },
@@ -127,7 +127,7 @@ function inside(point, junction) {
   // Stop far enough back that the whole 50×28 cab clears crossing traffic.
   return point.visible && Math.abs(point.x - junction.x) < 80 && Math.abs(point.y - junction.y) < 80;
 }
-export function overlaps(a, b, gap = 3) {
+function overlaps(a, b, gap = 3) {
   if (!a.visible || !b.visible) return false;
   const extent = (p) => ({ x: Math.abs(Math.cos(p.angle)) * (p.halfLength ?? 25) + Math.abs(Math.sin(p.angle)) * (p.halfWidth ?? 14), y: Math.abs(Math.sin(p.angle)) * (p.halfLength ?? 25) + Math.abs(Math.cos(p.angle)) * (p.halfWidth ?? 14) });
   const ea = extent(a); const eb = extent(b);
