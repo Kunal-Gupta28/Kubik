@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+
 const SubmitButton = ({ loading, loadingText, className = "mt-2", children }) => (
   <button
     type="submit"

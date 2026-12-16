@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { memo, useState, useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import KubikLogoIcon from "../common/KubikLogoIcon";
@@ -205,4 +205,4 @@ const AuthLeftHero = ({ role, onDemoLogin, onFillDemo }) => {
   );
 };
 
-export default AuthLeftHero;
+export default memo(AuthLeftHero);

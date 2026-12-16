@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import AuthLayout from "./AuthLayout";
@@ -22,74 +22,62 @@ const LoginForm = ({
   footer,
 }) => {
   const navigate = useNavigate();
-
-  // states variables
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // Uncontrolled refs — no re-render on typing
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
+  // Only loading + errors cause re-renders (on submit only)
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
-  // form validation
   const validateForm = () => {
+    const email = emailRef.current?.value || "";
+    const password = passwordRef.current?.value || "";
     const newErrors = {};
-
     if (!email.trim()) newErrors.email = "Email is required.";
-    else if (!EMAIL_REGEX.test(email))
-      newErrors.email = "Invalid email address.";
-
+    else if (!EMAIL_REGEX.test(email)) newErrors.email = "Invalid email address.";
     const passwordError = getPasswordError(password);
     if (passwordError) newErrors.password = passwordError;
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  // login logic
   const login = async (credentials) => {
-    const response = await axios.post(
-      apiUrl(endpoint),
-      credentials
-    );
-
+    const response = await axios.post(apiUrl(endpoint), credentials);
     if (response.status === 200) {
       onSuccess(response.data);
       navigate(redirectTo);
     }
   };
 
-  // form submit handler
   const formHandler = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-
+    const email = emailRef.current?.value || "";
+    const password = passwordRef.current?.value || "";
     setLoading(true);
-
     try {
       await login({ email, password });
     } catch (error) {
       console.error("Login failed:", error.response);
-      if (error.response?.data?.message === "Invalid username or password") {
-        setErrors({
-          general: "Invalid email or password.",
-        });
-      } else {
-        setErrors({ general: error.response?.data?.message || "Invalid credentials or network error." });
-      }
+      setErrors({
+        general: error.response?.data?.message === "Invalid username or password"
+          ? "Invalid email or password."
+          : error.response?.data?.message || "Invalid credentials or network error.",
+      });
     } finally {
       setLoading(false);
     }
   };
 
-  const handleFillDemo = () => {
-    setEmail(DEMO_ACCOUNTS[role].email);
-    setPassword(DEMO_ACCOUNTS[role].password);
-  };
+  const handleFillDemo = useCallback(() => {
+    if (emailRef.current) emailRef.current.value = DEMO_ACCOUNTS[role].email;
+    if (passwordRef.current) passwordRef.current.value = DEMO_ACCOUNTS[role].password;
+  }, [role]);
 
-  const handleDemoLogin = async (e) => {
+  const handleDemoLogin = useCallback(async (e) => {
     if (e) e.preventDefault();
     handleFillDemo();
     setLoading(true);
-
     try {
       await login(DEMO_ACCOUNTS[role]);
     } catch (error) {
@@ -98,7 +86,12 @@ const LoginForm = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [role, handleFillDemo]);
+
+  const heroProps = useMemo(
+    () => ({ role, onDemoLogin: handleDemoLogin, onFillDemo: handleFillDemo }),
+    [role, handleDemoLogin, handleFillDemo]
+  );
 
   return (
     <AuthLayout
@@ -108,16 +101,16 @@ const LoginForm = ({
       mode="login"
       error={errors.general}
       footer={footer}
-      heroProps={{ role, onDemoLogin: handleDemoLogin, onFillDemo: handleFillDemo }}
+      heroProps={heroProps}
     >
       <form onSubmit={formHandler} className="space-y-4">
         <div>
           <FieldLabel htmlFor="email">{emailLabel}</FieldLabel>
           <TextInput
             id="email"
+            ref={emailRef}
             type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            defaultValue=""
             placeholder={emailPlaceholder}
             error={errors.email}
           />
@@ -127,9 +120,9 @@ const LoginForm = ({
           <FieldLabel htmlFor="password">Password</FieldLabel>
           <TextInput
             id="password"
+            ref={passwordRef}
             type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            defaultValue=""
             placeholder="••••••••"
             error={errors.password}
           />

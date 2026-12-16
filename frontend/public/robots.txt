@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /home
+Disallow: /captain-home
+Disallow: /riding
+Disallow: /captain-riding
+
+Sitemap: https://kubik.app/sitemap.xml

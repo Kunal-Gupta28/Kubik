@@ -244,7 +244,7 @@ function CityMapHero({ isDarkMode, recovery = false }) {
       <div className="city-map-hero__vignette" />
       <div className="city-map-hero__copy">
         <div className="city-map-hero__metadata"><span><Route size={12} aria-hidden="true" /> {isDarkMode ? 'FROM YOUR CORNER TO EVERYWHERE' : 'CITY TRAFFIC'}</span><span className="city-map-hero__demo" data-signal-label>Signals on · Pedestrians wait</span></div>
-        <h3>{recovery ? "The city keeps moving." : "Your city. Your ride."}<br /><span>{recovery ? "Let’s find your way." : "Connected in a moment."}</span></h3>
+        <h2>{recovery ? "The city keeps moving." : "Your city. Your ride."}<br /><span>{recovery ? "Let’s find your way." : "Connected in a moment."}</span></h2>
         <p>{recovery ? "Your next journey is just around the corner." : "A few taps. A nearby captain. And you’re on your way."}</p>
       </div>
     </div>

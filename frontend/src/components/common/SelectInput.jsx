@@ -2,13 +2,14 @@ import { useTheme } from "../../context/ThemeContext";
 import { fieldClass } from "./fieldClass";
 
 // options: [value, label] pairs. showError={false} keeps only the red border.
-const SelectInput = ({ error, showError = true, placeholder, options, ...props }) => {
+const SelectInput = ({ error, showError = true, placeholder, options, 'aria-label': ariaLabel, ...props }) => {
   const { isDarkMode } = useTheme();
 
   return (
     <>
       <select
         {...props}
+        aria-label={ariaLabel}
         className={`w-full text-xs font-semibold py-2.5 px-3 rounded-xl border outline-none select-custom transition-all cursor-pointer ${fieldClass(isDarkMode, error)}`}
       >
         <option value="" disabled>{placeholder}</option>

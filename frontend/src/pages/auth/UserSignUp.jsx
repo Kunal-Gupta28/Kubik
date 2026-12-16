@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { useContext, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { UserDataContext } from "../../context/UserContext";
@@ -10,52 +10,50 @@ import { EMAIL_REGEX, getPasswordError } from "../../lib/auth";
 import { apiUrl } from "../../lib/api";
 
 const UserSignUp = () => {
-  const [firstName, setFirstName] = useState("");
-  const [lastname, setLastname] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { setUser } = useContext(UserDataContext);
+  // Uncontrolled refs — no re-render on typing
+  const firstNameRef = useRef(null);
+  const lastNameRef = useRef(null);
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
+  // Only these two cause re-renders (on submit only)
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
 
-  // validation
   const validate = () => {
+    const firstName = firstNameRef.current?.value || "";
+    const email = emailRef.current?.value || "";
+    const password = passwordRef.current?.value || "";
     const newErrors = {};
-
     if (!firstName.trim()) newErrors.firstName = "First name is required.";
     if (!email.trim()) newErrors.email = "Email is required.";
     else if (!EMAIL_REGEX.test(email)) newErrors.email = "Invalid email address.";
-
     const passwordError = getPasswordError(password);
     if (passwordError) newErrors.password = passwordError;
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  // from submit handler 
   const formHandler = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-
     setLoading(true);
-    const newUserData = {
-      fullname: { firstname: firstName, lastname },
-      email,
-      password,
-    };
-
     try {
       const response = await axios.post(
         apiUrl("/users/register"),
-        newUserData,
+        {
+          fullname: {
+            firstname: firstNameRef.current?.value || "",
+            lastname: lastNameRef.current?.value || "",
+          },
+          email: emailRef.current?.value || "",
+          password: passwordRef.current?.value || "",
+        },
         { headers: { "Content-Type": "application/json" } }
       );
-
       if (response.status === 201) {
-        const data = response.data;
-        setUser(data.user);
+        setUser(response.data.user);
         navigate("/home");
       }
     } catch (error) {
@@ -83,34 +81,29 @@ const UserSignUp = () => {
         <div>
           <FieldLabel>Full Name</FieldLabel>
           <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <TextInput
-                type="text"
-                placeholder="First Name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                error={errors.firstName}
-              />
-            </div>
-
-            <div>
-              <TextInput
-                type="text"
-                placeholder="Last Name"
-                value={lastname}
-                onChange={(e) => setLastname(e.target.value)}
-              />
-            </div>
+            <TextInput
+              ref={firstNameRef}
+              type="text"
+              defaultValue=""
+              placeholder="First Name"
+              error={errors.firstName}
+            />
+            <TextInput
+              ref={lastNameRef}
+              type="text"
+              defaultValue=""
+              placeholder="Last Name"
+            />
           </div>
         </div>
 
         <div>
           <FieldLabel htmlFor="email">Email Address</FieldLabel>
           <TextInput
-            type="email"
+            ref={emailRef}
             id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            defaultValue=""
             placeholder="rider@kubik.com"
             error={errors.email}
           />
@@ -119,10 +112,10 @@ const UserSignUp = () => {
         <div>
           <FieldLabel htmlFor="password">Password</FieldLabel>
           <TextInput
-            type="password"
+            ref={passwordRef}
             id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            defaultValue=""
             placeholder="Min 6 characters"
             error={errors.password}
           />

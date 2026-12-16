@@ -67,7 +67,7 @@ const Footer = () => {
                 <Link to="/categories" className={`${linkClass} flex items-center gap-2`}>
                   <vehicle.icon size={16} />
                   <span className="whitespace-nowrap">{vehicle.name}</span>
-                  <span className="text-xs opacity-70 whitespace-nowrap">from ₹{vehicle.baseFare}</span>
+                  <span className="text-xs opacity-90 whitespace-nowrap">from ₹{vehicle.baseFare}</span>
                 </Link>
               </li>
             ))}

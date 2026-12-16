@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
 import { Car, SteeringWheel } from "lucide-react";
@@ -39,4 +40,4 @@ const RoleSwitcher = ({ role, mode }) => {
   );
 };
 
-export default RoleSwitcher;
+export default memo(RoleSwitcher);
