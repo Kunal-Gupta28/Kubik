@@ -54,6 +54,6 @@ const rideSchema = new mongoose.Schema({
     },
 }, { timestamps: true });
 
-const Ride = mongoose.models.Ride || mongoose.model('Ride', rideSchema);
+const Ride = mongoose.model('Ride', rideSchema);
 
 module.exports = Ride;

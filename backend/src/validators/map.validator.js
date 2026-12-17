@@ -12,9 +12,12 @@ module.exports.addressCoordinates = [
 ];
 
 module.exports.reverseGeocode = [
-  query("userCoordinates")
-    .isString()
-    .withMessage("userCoordinates must be a string like 'latitude,longitude'"),
+  query("lat")
+    .notEmpty().withMessage("lat is required")
+    .isFloat({ min: -90, max: 90 }).withMessage("lat must be a number between -90 and 90"),
+  query("lng")
+    .notEmpty().withMessage("lng is required")
+    .isFloat({ min: -180, max: 180 }).withMessage("lng must be a number between -180 and 180"),
 ];
 
 module.exports.distanceTime = [

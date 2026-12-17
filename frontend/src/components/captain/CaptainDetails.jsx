@@ -1,46 +1,61 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { useTheme } from "../../context/ThemeContext";
 import RideHistoryModal from "../ride/RideHistoryModal";
-import { subtleText } from "../../lib/theme";
 import StatTile from "./StatTile";
-import { Activity, AlertTriangle, Car, CreditCard, Flame, History, Star, Volume2, Zap } from "lucide-react";
+import { Activity, AlertTriangle, Car, Clock, History, MapPin, Volume2, Zap } from "lucide-react";
 
-const CaptainDetails = ({ captain }) => {
+const DispatchToggle = ({ icon: Icon, label, enabled, onToggle, isDarkMode }) => (
+  <div className="flex items-center justify-between text-xs py-1">
+    <span className={`font-medium flex items-center gap-2.5 ${isDarkMode ? "text-zinc-300" : "text-slate-700"}`}>
+      <Icon className="text-amber-400" size={15} /> {label}
+    </span>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={enabled}
+      onClick={onToggle}
+      className={`w-10 h-5.5 rounded-full p-0.5 transition-colors cursor-pointer flex items-center ${
+        enabled ? "bg-amber-400 justify-end" : isDarkMode ? "bg-zinc-700 justify-start" : "bg-slate-300 justify-start"
+      }`}
+    >
+      <motion.div
+        layout
+        transition={{ type: "spring", stiffness: 500, damping: 32 }}
+        className="w-4 h-4 rounded-full bg-black shadow-xs"
+      />
+    </button>
+  </div>
+);
+
+const cardEnter = (delay = 0) => ({
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.25, delay, ease: [0.22, 1, 0.36, 1] },
+});
+
+const CaptainDetails = ({
+  captain,
+  isOnline = true,
+  setIsOnline,
+  stats = { totalTrips: 0, totalEarnings: 0, todayEarnings: 0 },
+  recentRides = [],
+  historyLoading = false,
+}) => {
   const { isDarkMode } = useTheme();
-  const [isOnline, setIsOnline] = useState(true);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [autoAccept, setAutoAccept] = useState(true);
   const [audioPrompt, setAudioPrompt] = useState(true);
   const [surgePriority, setSurgePriority] = useState(true);
 
-  const firstName = captain?.fullname?.firstname || "Alex";
-  const lastName = captain?.fullname?.lastname || "Captain";
-  const vehicleType = captain?.vehicle?.vehicleType || "KUberGo";
-  const vehiclePlate = captain?.vehicle?.plate || "KA-01-KB-2026";
-
-  const earnings = 254.20;
-  const dailyGoal = 500.00;
-  const goalPercent = Math.min(100, Math.round((earnings / dailyGoal) * 100));
-
-  const stats = {
-    onlineHours: "10.2h",
-    rating: "4.8",
-    trips: "14",
-  };
-
-  const surgeZones = [
-    { name: "Indiranagar 100ft Rd", surge: "+₹120", distance: "1.2 km", demand: "Very High" },
-    { name: "Koramangala 5th Block", surge: "+₹150", distance: "2.8 km", demand: "High" },
-    { name: "MG Road Metro Hub", surge: "+₹80", distance: "3.4 km", demand: "Moderate" },
-  ];
-
-  const handleCashout = () => {
-    toast.success("₹254.20 transferred to your linked UPI VPA!");
-  };
+  const firstName = captain?.fullname?.firstname || "Captain";
+  const lastName = captain?.fullname?.lastname || "";
+  const vehicleType = captain?.vehicle?.vehicleType;
+  const vehiclePlate = captain?.vehicle?.plate;
 
   const handleSOS = () => {
-    toast.error("🚨 SOS Emergency Alert Sent to Kubik Safety Command!");
+    toast.error("SOS Emergency Alert Sent to Kubik Safety Command");
   };
 
   return (
@@ -48,238 +63,198 @@ const CaptainDetails = ({ captain }) => {
       isDarkMode ? "bg-[#090A0C]/95 text-white" : "day-captain bg-slate-50/95 text-slate-900"
     }`}>
       <div className="space-y-4">
-        {/* 1. Top Profile Header Bar */}
-        <div className={`p-3.5 rounded-2xl border transition-all ${
-          isDarkMode ? "bg-[#111622]/90 border-zinc-800/90 shadow-md" : "bg-white border-slate-200 shadow-sm"
-        }`}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="relative">
+        {/* 1. Captain Identity & Online Status */}
+        <motion.div
+          {...cardEnter(0)}
+          className={`p-4 rounded-2xl border transition-colors ${
+            isDarkMode ? "bg-[#11141c]/90 border-zinc-800/90" : "bg-white border-slate-200 shadow-sm"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative shrink-0">
                 {captain?.image ? (
                   <img
                     src={captain.image}
-                    alt="Profile"
-                    className="w-12 h-12 rounded-xl object-cover border-2 border-amber-400/60 shadow-md"
+                    alt={firstName}
+                    className="w-12 h-12 rounded-2xl object-cover border-2 border-amber-400/60"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 text-black font-black text-lg flex items-center justify-center shadow-md">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-black font-black text-lg flex items-center justify-center">
                     {firstName.charAt(0).toUpperCase()}
                   </div>
                 )}
                 <span className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 ${
-                  isDarkMode ? "border-[#111622]" : "border-white"
-                } ${isOnline ? "bg-emerald-400 shadow-xs shadow-emerald-400/50" : "bg-zinc-500"}`} />
+                  isDarkMode ? "border-[#11141c]" : "border-white"
+                } ${isOnline ? "bg-emerald-400" : "bg-zinc-500"}`} />
               </div>
 
-              <div>
-                <div className="flex items-center space-x-2">
-                  <h2 className={`font-bold text-base tracking-tight ${
-                    isDarkMode ? "text-white" : "text-slate-900"
-                  }`}>
-                    {firstName} {lastName}
-                  </h2>
-                  <span className="px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase bg-amber-400/15 text-amber-400 border border-amber-400/30">
-                    PRO
-                  </span>
-                </div>
-                <p className={`text-xs font-semibold flex items-center space-x-1.5 mt-0.5 ${
+              <div className="min-w-0">
+                <h2 className={`font-bold text-base tracking-tight truncate ${
+                  isDarkMode ? "text-white" : "text-slate-900"
+                }`}>
+                  {firstName} {lastName}
+                </h2>
+                <p className={`text-xs font-medium flex items-center gap-1.5 mt-0.5 truncate ${
                   isDarkMode ? "text-zinc-400" : "text-slate-500"
                 }`}>
-                  <Car className="text-amber-400" size={18} />
-                  <span className="uppercase">{vehicleType}</span>
-                  <span>•</span>
-                  <span className="font-mono text-amber-400/90">{vehiclePlate}</span>
+                  <Car className="text-amber-400 shrink-0" size={14} />
+                  {vehicleType || vehiclePlate ? (
+                    <>
+                      {vehicleType && <span className="uppercase">{vehicleType}</span>}
+                      {vehicleType && vehiclePlate && <span>•</span>}
+                      {vehiclePlate && <span className="font-mono text-amber-400/90">{vehiclePlate}</span>}
+                    </>
+                  ) : (
+                    <span>Vehicle details pending</span>
+                  )}
                 </p>
               </div>
             </div>
 
-            {/* Interactive Online Status Button */}
-            <button
-              onClick={() => setIsOnline(!isOnline)}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all flex items-center space-x-1.5 shadow-sm cursor-pointer active:scale-95 ${
-                isOnline
-                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25"
-                  : isDarkMode
-                  ? "bg-zinc-800 border-zinc-700 text-zinc-400 hover:bg-zinc-700"
-                  : "bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200"
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full ${isOnline ? "bg-emerald-400 animate-pulse" : "bg-zinc-400"}`} />
-              <span>{isOnline ? "ONLINE" : "OFFLINE"}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 2. Daily Earnings & Goal Progress Card */}
-        <div className={`p-4 rounded-2xl border transition-all ${
-          isDarkMode 
-            ? "bg-gradient-to-br from-[#161B26] via-[#111622] to-[#0D111A] border-amber-400/20 shadow-lg shadow-black/40" 
-            : "bg-gradient-to-br from-white via-slate-50 to-amber-50/30 border-slate-200 shadow-md"
-        }`}>
-          <div className="flex items-center justify-between mb-2">
-            <span className={`text-xs font-bold uppercase tracking-wider ${subtleText(isDarkMode)}`}>
-              Daily Payout Goal (₹{dailyGoal})
-            </span>
-            <span className="text-xs font-black text-amber-400 font-mono tracking-tight">{goalPercent}% Achieved</span>
-          </div>
-
-          <div className="w-full bg-zinc-800/80 rounded-full h-2.5 mb-3.5 overflow-hidden p-0.5 border border-zinc-700/50">
-            <div
-              className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 h-1.5 rounded-full transition-all duration-500 shadow-xs shadow-amber-400/50"
-              style={{ width: `${goalPercent}%` }}
-            />
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-[10px] text-zinc-400 uppercase font-extrabold tracking-wider block">Today's Balance</span>
-              <span className={`text-2xl font-black font-mono tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>
-                ₹{earnings.toFixed(2)}
-              </span>
-            </div>
-            <button
-              onClick={handleCashout}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black text-xs font-black transition-all shadow-md shadow-amber-400/20 cursor-pointer active:scale-95 flex items-center space-x-1.5"
-            >
-              <CreditCard size={14} />
-              <span>Instant Payout</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 3. 3-Stat Performance Summary Grid */}
-        <div className="grid grid-cols-3 gap-2">
-          <StatTile label="Trips">
-            <span className={`text-lg font-black font-mono ${isDarkMode ? "text-white" : "text-slate-900"}`}>
-              {stats.trips}
-            </span>
-          </StatTile>
-
-          <StatTile label="Online">
-            <span className={`text-lg font-black font-mono ${isDarkMode ? "text-white" : "text-slate-900"}`}>
-              {stats.onlineHours}
-            </span>
-          </StatTile>
-
-          <StatTile label="Rating">
-            <span className="text-lg font-black font-mono text-amber-400 flex items-center justify-center gap-0.5">
-              {stats.rating} <Star size={12} />
-            </span>
-          </StatTile>
-        </div>
-
-        {/* 4. Live High-Demand Surge Zones */}
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <Flame size={14} /> High Surge Zones Nearby
-            </span>
-            <span className="text-[10px] text-zinc-400 font-bold">Live Demand</span>
-          </div>
-
-          <div className="space-y-1.5">
-            {surgeZones.map((zone, idx) => (
-              <div
-                key={idx}
-                className={`p-2.5 rounded-xl border flex items-center justify-between text-xs transition-all ${
-                  isDarkMode
-                    ? "bg-[#111622]/90 border-zinc-800/90 hover:border-amber-400/40"
-                    : "bg-white border-slate-200 hover:border-amber-400/40"
+            {setIsOnline && (
+              <motion.button
+                whileTap={{ scale: 0.94 }}
+                onClick={() => setIsOnline(!isOnline)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                  isOnline
+                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25"
+                    : isDarkMode
+                    ? "bg-zinc-800 border-zinc-700 text-zinc-400 hover:bg-zinc-700"
+                    : "bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200"
                 }`}
               >
-                <div>
-                  <div className={`font-bold ${isDarkMode ? "text-zinc-200" : "text-slate-800"}`}>
-                    {zone.name}
-                  </div>
-                  <div className="text-[10px] text-zinc-400 font-medium">
-                    {zone.distance} away • <span className="text-amber-400 font-bold">{zone.demand}</span>
-                  </div>
-                </div>
-                <span className="px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-400 font-extrabold font-mono text-xs">
-                  {zone.surge}
-                </span>
-              </div>
-            ))}
+                <span className={`w-2 h-2 rounded-full ${isOnline ? "bg-emerald-400 animate-pulse" : "bg-zinc-400"}`} />
+                <span>{isOnline ? "ONLINE" : "OFFLINE"}</span>
+              </motion.button>
+            )}
           </div>
-        </div>
+        </motion.div>
 
-        {/* 5. Driver Dispatch Preferences Toggles */}
-        <div className={`p-3.5 rounded-2xl border space-y-2.5 transition-all ${
-          isDarkMode ? "bg-[#111622] border-zinc-800/90" : "bg-white border-slate-200 shadow-xs"
-        }`}>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 block mb-0.5">
+        {/* 2. Real Earnings & Trips Summary */}
+        <motion.div {...cardEnter(0.05)} className="grid grid-cols-3 gap-2.5">
+          <StatTile label="Today">
+            <span className="text-base sm:text-lg font-black font-mono tabular-nums text-emerald-500 dark:text-emerald-400">
+              ₹{stats.todayEarnings.toFixed(0)}
+            </span>
+          </StatTile>
+
+          <StatTile label="Total Earned">
+            <span className={`text-base sm:text-lg font-black font-mono tabular-nums ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+              ₹{stats.totalEarnings.toFixed(0)}
+            </span>
+          </StatTile>
+
+          <StatTile label="Trips">
+            <span className={`text-base sm:text-lg font-black font-mono tabular-nums ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+              {stats.totalTrips}
+            </span>
+          </StatTile>
+        </motion.div>
+
+        {/* 3. Recent Trips (from real backend history) */}
+        <motion.div {...cardEnter(0.1)}>
+          <div className="flex items-center justify-between mb-2 px-0.5">
+            <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+              isDarkMode ? "text-zinc-400" : "text-slate-500"
+            }`}>
+              <Clock size={13} className="text-amber-400" /> Recent Trips
+            </span>
+            {recentRides.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsHistoryOpen(true)}
+                className="text-[11px] font-bold text-amber-500 dark:text-amber-400 hover:underline cursor-pointer"
+              >
+                See all
+              </button>
+            )}
+          </div>
+
+          {historyLoading ? (
+            <div className="space-y-2">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-14 rounded-2xl bg-zinc-800/40 animate-pulse" />
+              ))}
+            </div>
+          ) : recentRides.length > 0 ? (
+            <div className="space-y-2">
+              {recentRides.map((trip, idx) => (
+                <motion.div
+                  key={trip._id || idx}
+                  whileHover={{ x: 2 }}
+                  className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-xs transition-colors ${
+                    isDarkMode
+                      ? "bg-[#11141c]/90 border-zinc-800/90 hover:border-amber-400/30"
+                      : "bg-white border-slate-200 hover:border-amber-400/40"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-8 h-8 rounded-xl bg-amber-400/10 text-amber-400 flex items-center justify-center shrink-0">
+                      <MapPin size={14} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className={`font-semibold truncate ${isDarkMode ? "text-zinc-100" : "text-slate-800"}`}>
+                        {trip.destination || "Completed ride"}
+                      </p>
+                      <p className="text-[11px] text-zinc-400 capitalize mt-0.5">
+                        {trip.status || "complete"}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="font-mono font-bold tabular-nums text-amber-500 dark:text-amber-400 shrink-0">
+                    ₹{Number(trip.fare || 0).toFixed(0)}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+          ) : (
+            <div className={`p-4 rounded-2xl border text-center text-xs ${
+              isDarkMode ? "bg-[#11141c]/60 border-zinc-800/80 text-zinc-400" : "bg-white border-slate-200 text-slate-500"
+            }`}>
+              No trips completed yet. Stay online to receive incoming ride requests.
+            </div>
+          )}
+        </motion.div>
+
+        {/* 4. Driver Dispatch Preferences Toggles */}
+        <motion.div
+          {...cardEnter(0.15)}
+          className={`p-4 rounded-2xl border space-y-2 transition-colors ${
+            isDarkMode ? "bg-[#11141c]/90 border-zinc-800/90" : "bg-white border-slate-200 shadow-xs"
+          }`}
+        >
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 block mb-1">
             Dispatch Preferences
           </span>
 
-          <div className="flex items-center justify-between text-xs">
-            <span className={`font-semibold flex items-center gap-1.5 ${isDarkMode ? "text-zinc-300" : "text-slate-700"}`}>
-              <Zap className="text-amber-400" size={18} /> Auto-Accept Trips
-            </span>
-            <button
-              onClick={() => setAutoAccept(!autoAccept)}
-              className={`w-9 h-5 rounded-full p-0.5 transition-all cursor-pointer ${
-                autoAccept ? "bg-amber-400" : "bg-zinc-700"
-              }`}
-            >
-              <div className={`w-4 h-4 rounded-full bg-black transition-transform ${
-                autoAccept ? "translate-x-4" : "translate-x-0"
-              }`} />
-            </button>
-          </div>
+          <DispatchToggle icon={Zap} label="Auto-Accept Trips" enabled={autoAccept} onToggle={() => setAutoAccept(!autoAccept)} isDarkMode={isDarkMode} />
+          <DispatchToggle icon={Volume2} label="Audio Voice Prompts" enabled={audioPrompt} onToggle={() => setAudioPrompt(!audioPrompt)} isDarkMode={isDarkMode} />
+          <DispatchToggle icon={Activity} label="Surge Priority Matching" enabled={surgePriority} onToggle={() => setSurgePriority(!surgePriority)} isDarkMode={isDarkMode} />
+        </motion.div>
 
-          <div className="flex items-center justify-between text-xs">
-            <span className={`font-semibold flex items-center gap-1.5 ${isDarkMode ? "text-zinc-300" : "text-slate-700"}`}>
-              <Volume2 className="text-amber-400" size={18} /> Audio Voice Prompts
-            </span>
-            <button
-              onClick={() => setAudioPrompt(!audioPrompt)}
-              className={`w-9 h-5 rounded-full p-0.5 transition-all cursor-pointer ${
-                audioPrompt ? "bg-amber-400" : "bg-zinc-700"
-              }`}
-            >
-              <div className={`w-4 h-4 rounded-full bg-black transition-transform ${
-                audioPrompt ? "translate-x-4" : "translate-x-0"
-              }`} />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between text-xs">
-            <span className={`font-semibold flex items-center gap-1.5 ${isDarkMode ? "text-zinc-300" : "text-slate-700"}`}>
-              <Activity className="text-amber-400" size={18} /> Surge Priority Matching
-            </span>
-            <button
-              onClick={() => setSurgePriority(!surgePriority)}
-              className={`w-9 h-5 rounded-full p-0.5 transition-all cursor-pointer ${
-                surgePriority ? "bg-amber-400" : "bg-zinc-700"
-              }`}
-            >
-              <div className={`w-4 h-4 rounded-full bg-black transition-transform ${
-                surgePriority ? "translate-x-4" : "translate-x-0"
-              }`} />
-            </button>
-          </div>
-        </div>
-
-        {/* 6. Trip History & Safety SOS Button */}
-        <div className="pt-1 flex items-center gap-2">
-          <button
+        {/* 5. Trip History & Safety SOS Button */}
+        <motion.div {...cardEnter(0.2)} className="pt-1 flex items-center gap-2">
+          <motion.button
+            whileTap={{ scale: 0.98 }}
             onClick={() => setIsHistoryOpen(true)}
-            className={`flex-1 p-2.5 rounded-xl border text-xs flex items-center justify-center gap-1.5 font-extrabold transition-all cursor-pointer ${
-              isDarkMode ? "bg-[#111622] border-zinc-800 text-amber-400 hover:border-amber-400/40" : "bg-white border-slate-200 text-amber-600 hover:bg-slate-100"
+            className={`flex-1 py-3 px-4 rounded-2xl border text-xs flex items-center justify-center gap-2 font-bold transition-colors cursor-pointer ${
+              isDarkMode ? "bg-[#11141c] border-zinc-800 text-amber-400 hover:border-amber-400/40" : "bg-white border-slate-200 text-amber-600 hover:bg-slate-100"
             }`}
           >
-            <History size={14} />
+            <History size={15} />
             <span>View Trip History</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            whileTap={{ scale: 0.95 }}
             onClick={handleSOS}
-            className="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-500 font-extrabold text-xs transition-all flex items-center space-x-1 cursor-pointer active:scale-95 shrink-0"
+            className="px-4 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-500 font-extrabold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
           >
-            <AlertTriangle size={14} />
+            <AlertTriangle size={15} />
             <span>SOS</span>
-          </button>
-        </div>
+          </motion.button>
+        </motion.div>
       </div>
 
       <RideHistoryModal

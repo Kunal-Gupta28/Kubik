@@ -81,23 +81,26 @@ const RidePopUpPanel = ({
 
       {/* Action Buttons */}
       <div className="flex gap-3 pt-1">
-        <button
+        <motion.button
+          whileTap={{ scale: 0.97 }}
           disabled={accepting}
           onClick={() => setRidePopUpPanel(false)}
-          className="flex-1 py-3.5 px-4 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 rounded-2xl text-slate-700 dark:text-zinc-300 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700/60 active:scale-95 cursor-pointer"
+          className="flex-1 py-3.5 px-4 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 rounded-2xl text-slate-700 dark:text-zinc-300 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700/60 cursor-pointer"
         >
           <X size={16} />
           <span>Decline</span>
-        </button>
+        </motion.button>
 
-        <button
+        <motion.button
+          whileHover={accepting ? undefined : { y: -1 }}
+          whileTap={accepting ? undefined : { scale: 0.97 }}
           disabled={accepting}
           onClick={confirmRide}
-          className="flex-1 py-3.5 px-4 bg-amber-400 hover:bg-amber-300 rounded-2xl text-black font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 btn-shimmer btn-interactive shadow-lg shadow-amber-400/25 active:scale-95 cursor-pointer"
+          className="flex-1 py-3.5 px-4 bg-amber-400 hover:bg-amber-300 rounded-2xl text-black font-black text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 btn-shimmer btn-interactive shadow-lg shadow-amber-400/25 cursor-pointer"
         >
           <Check className="font-extrabold" size={16} />
           <span>{accepting ? "Accepting…" : "Accept & go to pickup"}</span>
-        </button>
+        </motion.button>
       </div>
     </motion.div>
   );

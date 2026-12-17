@@ -1,222 +1,211 @@
 const axios = require("axios");
 const captainModel = require("../models/captain.model");
 
-// Returns the configured Google Maps key, or null when it is unset or a placeholder
+// Returns the configured key, or null when unset / placeholder
 const getGoogleApiKey = () => {
-  const apiKey = process.env.GOOGLE_MAP_API_KEY;
-  return apiKey && apiKey !== "your_google_maps_api_key_here" ? apiKey : null;
+  const k = process.env.GOOGLE_MAP_API_KEY;
+  return k && k !== "your_google_maps_api_key_here" ? k : null;
 };
 
-// Request to the free OpenStreetMap Nominatim API
+const getOlaApiKey = () => {
+  const k = process.env.OLA_MAPS_API_KEY;
+  return k && k !== "your_ola_maps_api_key_here" ? k : null;
+};
+
+// Free OpenStreetMap Nominatim — last resort
 const queryNominatim = (path) =>
   axios.get(`https://nominatim.openstreetmap.org/${path}`, {
     headers: { "User-Agent": "Kubik-Mobility-App/1.0" },
     timeout: 5000,
   });
 
-// Function to get geocode (Latitude and Longitude) from address
+// ─── Geocode (address → coordinates) ────────────────────────────────────────
+
 module.exports.getAddressCoordinates = async (address) => {
-  const apiKey = getGoogleApiKey();
-
-  if (apiKey) {
-    const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
-      address
-    )}&key=${apiKey}`;
-
+  // 1. Google
+  const googleKey = getGoogleApiKey();
+  if (googleKey) {
     try {
-      const response = await axios.get(url);
-      const data = response.data;
-
+      const { data } = await axios.get(
+        `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${googleKey}`
+      );
       if (data.status === "OK" && data.results?.[0]) {
-        const result = data.results[0];
-        return {
-          latitude: result.geometry.location.lat,
-          longitude: result.geometry.location.lng,
-        };
+        const loc = data.results[0].geometry.location;
+        return { latitude: loc.lat, longitude: loc.lng };
       }
-    } catch (error) {
-      console.error("Google Geocoding API Error, falling back to Nominatim:", error.message);
+    } catch (e) {
+      console.error("Google Geocoding error:", e.message);
     }
   }
 
-  // Fallback to free OpenStreetMap Nominatim
+  // 2. Ola Maps
+  const olaKey = getOlaApiKey();
+  if (olaKey) {
+    try {
+      const { data } = await axios.get(
+        `https://api.olamaps.io/places/v1/geocode?address=${encodeURIComponent(address)}&api_key=${olaKey}`,
+        { timeout: 5000 }
+      );
+      const loc = data.geocodingResults?.[0]?.geometry?.location;
+      if (loc) return { latitude: loc.lat, longitude: loc.lng };
+    } catch (e) {
+      console.error("Ola Maps Geocoding error:", e.message);
+    }
+  }
+
+  // 3. Nominatim
   try {
-    const response = await queryNominatim(`search?format=json&q=${encodeURIComponent(address)}`);
-    if (response.data && response.data.length > 0) {
-      return {
-        latitude: parseFloat(response.data[0].lat),
-        longitude: parseFloat(response.data[0].lon),
-      };
-    }
-  } catch (osmError) {
-    console.error("Nominatim Geocoding Error:", osmError.message);
+    const { data } = await queryNominatim(`search?format=json&q=${encodeURIComponent(address)}`);
+    if (data?.length) return { latitude: parseFloat(data[0].lat), longitude: parseFloat(data[0].lon) };
+  } catch (e) {
+    console.error("Nominatim Geocoding error:", e.message);
   }
 
-  // Default Delhi coordinates fallback
-  return { latitude: 28.6139, longitude: 77.2090 };
+  return { latitude: 28.6139, longitude: 77.2090 }; // Delhi fallback
 };
 
-// Service to get address from coordinates using Google Maps or OpenStreetMap
-module.exports.getReverseGeocode = async (userCoordinates) => {
-  const apiKey = getGoogleApiKey();
+// ─── Reverse geocode (coordinates → address) ─────────────────────────────────
 
-  if (apiKey) {
-    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${encodeURIComponent(
-      userCoordinates
-    )}&key=${apiKey}`;
+module.exports.getReverseGeocode = async (lat, lng) => {
+  // 1. Google
+  const googleKey = getGoogleApiKey();
+  if (googleKey) {
     try {
-      const response = await axios.get(url);
-      const data = response.data;
-
-      if (data.status === "OK" && data.results?.[0]) {
-        return data.results[0].formatted_address;
-      }
-    } catch (error) {
-      console.error("Google Reverse Geocoding Error, trying Nominatim fallback:", error.message);
+      const { data } = await axios.get(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${googleKey}`,
+        { timeout: 5000 }
+      );
+      if (data.status === "OK" && data.results?.[0]) return data.results[0].formatted_address;
+    } catch (e) {
+      console.error("Google Reverse Geocoding error:", e.message);
     }
   }
 
-  // Fallback to OpenStreetMap Nominatim reverse geocoding
+  // 2. Ola Maps — accurate for Indian localities
+  const olaKey = getOlaApiKey();
+  if (olaKey) {
+    try {
+      const { data } = await axios.get(
+        `https://api.olamaps.io/places/v1/reverse-geocode?latlng=${lat},${lng}&api_key=${olaKey}`,
+        { timeout: 5000 }
+      );
+      const address = data.results?.[0]?.formatted_address;
+      if (address) return address;
+    } catch (e) {
+      console.error("Ola Maps Reverse Geocoding error:", e.message);
+    }
+  }
+
+  // 3. Nominatim
   try {
-    const coordsParts = userCoordinates.split(",");
-    const lat = coordsParts[0]?.trim();
-    const lon = coordsParts[1]?.trim();
-    if (lat && lon) {
-      const response = await queryNominatim(`reverse?format=json&lat=${lat}&lon=${lon}`);
-
-      const addr = response.data?.address;
-      if (addr) {
-        // Only what OpenStreetMap knows about this point, without repeats
-        const parts = [
-          addr.house_number || addr.building || addr.office || addr.amenity,
-          addr.road || addr.pedestrian,
-          addr.neighbourhood || addr.residential,
-          addr.suburb,
-          addr.city || addr.town || addr.village || addr.state_district,
-          addr.state,
-          addr.postcode,
-        ].filter(Boolean);
-        if (parts.length) return [...new Set(parts)].join(", ");
-      }
-      if (response.data?.display_name) return response.data.display_name;
+    const { data } = await queryNominatim(`reverse?format=json&lat=${lat}&lon=${lng}`);
+    const addr = data?.address;
+    if (addr) {
+      const landmark = addr.amenity || addr.building || addr.office || addr.shop || addr.tourism;
+      const street   = addr.road || addr.pedestrian || addr.footway;
+      const area     = addr.neighbourhood || addr.residential || addr.suburb;
+      const city     = addr.city || addr.city_district || addr.town || addr.village;
+      const parts    = [landmark, street, area, city].filter(Boolean);
+      if (parts.length) return [...new Set(parts)].join(", ");
     }
-  } catch (osmError) {
-    console.error("Nominatim Reverse Geocoding Error:", osmError.message);
+    if (data?.display_name) return data.display_name;
+  } catch (e) {
+    console.error("Nominatim Reverse Geocoding error:", e.message);
   }
 
-  return null; // the rider types the address instead of getting a made up one
+  return null;
 };
 
-// Function to calculate distance and time between pickupPoint and destination
+// ─── Distance & time ──────────────────────────────────────────────────────────
+
 module.exports.getDistanceTime = async (pickupPoint, destination) => {
-  if (!pickupPoint || !destination) {
-    throw new Error("Origin and destination are required");
-  }
+  if (!pickupPoint || !destination) throw new Error("Origin and destination are required");
 
-  const apiKey = getGoogleApiKey();
-
-  if (apiKey) {
-    const url = `https://maps.googleapis.com/maps/api/distancematrix/json?origins=${encodeURIComponent(
-      pickupPoint
-    )}&destinations=${encodeURIComponent(destination)}&key=${apiKey}`;
-
+  // 1. Google Distance Matrix
+  const googleKey = getGoogleApiKey();
+  if (googleKey) {
     try {
-      const response = await axios.get(url);
-      const data = response.data;
-
-      if (data.status === "OK" && data.rows.length > 0) {
-        const elements = data.rows[0].elements[0];
-        if (elements.status === "OK") {
-          return {
-            distance: elements.distance.text,
-            duration: elements.duration.text,
-          };
-        }
+      const { data } = await axios.get(
+        `https://maps.googleapis.com/maps/api/distancematrix/json?origins=${encodeURIComponent(pickupPoint)}&destinations=${encodeURIComponent(destination)}&key=${googleKey}`
+      );
+      if (data.status === "OK") {
+        const el = data.rows[0]?.elements[0];
+        if (el?.status === "OK") return { distance: el.distance.text, duration: el.duration.text };
       }
-    } catch (error) {
-      console.error("Google Distance Matrix Error:", error.message);
+    } catch (e) {
+      console.error("Google Distance Matrix error:", e.message);
     }
   }
 
-  // Fallback distance calculation
+  // 2. Haversine fallback
   try {
-    const originCoords = await this.getAddressCoordinates(pickupPoint);
-    const destCoords = await this.getAddressCoordinates(destination);
-
-    const R = 6371; // Earth radius in km
-    const dLat = (destCoords.latitude - originCoords.latitude) * (Math.PI / 180);
-    const dLon = (destCoords.longitude - originCoords.longitude) * (Math.PI / 180);
+    const o = await module.exports.getAddressCoordinates(pickupPoint);
+    const d = await module.exports.getAddressCoordinates(destination);
+    const R = 6371;
+    const dLat = (d.latitude  - o.latitude)  * (Math.PI / 180);
+    const dLon = (d.longitude - o.longitude) * (Math.PI / 180);
     const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(originCoords.latitude * (Math.PI / 180)) *
-        Math.cos(destCoords.latitude * (Math.PI / 180)) *
-        Math.sin(dLon / 2) *
-        Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    const distKm = (R * c * 1.3).toFixed(1); // 1.3 road multiplier
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(o.latitude * (Math.PI / 180)) * Math.cos(d.latitude * (Math.PI / 180)) *
+      Math.sin(dLon / 2) ** 2;
+    const distKm    = (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 1.3).toFixed(1);
     const durationMin = Math.round(distKm * 2.5);
-
-    return {
-      distance: `${distKm} km`,
-      duration: `${durationMin} mins`,
-    };
-  } catch (err) {
-    console.error("Fallback distance estimation error:", err.message);
-    return {
-      distance: "8.5 km",
-      duration: "20 mins",
-    };
+    return { distance: `${distKm} km`, duration: `${durationMin} mins` };
+  } catch (e) {
+    console.error("Haversine fallback error:", e.message);
+    return { distance: "8.5 km", duration: "20 mins" };
   }
 };
+
+// ─── Autocomplete ─────────────────────────────────────────────────────────────
 
 module.exports.getAutoCompleteSuggestion = async (input) => {
-  if (!input) {
-    throw new Error("query is required");
-  }
+  if (!input) throw new Error("query is required");
 
-  const apiKey = getGoogleApiKey();
-
-  if (apiKey) {
-    const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(
-      input
-    )}&key=${apiKey}`;
-
+  // 1. Google Places Autocomplete
+  const googleKey = getGoogleApiKey();
+  if (googleKey) {
     try {
-      const response = await axios.get(url);
-      const data = response.data;
-
-      if (data.status === "OK") {
-        return data.predictions.map((prediction) => prediction.description);
-      }
-    } catch (error) {
-      console.error("Google Autocomplete Error:", error.message);
+      const { data } = await axios.get(
+        `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&key=${googleKey}`
+      );
+      if (data.status === "OK") return data.predictions.map((p) => p.description);
+    } catch (e) {
+      console.error("Google Autocomplete error:", e.message);
     }
   }
 
-  // Fallback to OpenStreetMap Nominatim search
-  try {
-    const response = await queryNominatim(`search?format=json&q=${encodeURIComponent(input)}&limit=5`);
-    if (response.data && response.data.length > 0) {
-      return response.data.map((place) => place.display_name);
+  // 2. Ola Maps Autocomplete
+  const olaKey = getOlaApiKey();
+  if (olaKey) {
+    try {
+      const { data } = await axios.get(
+        `https://api.olamaps.io/places/v1/autocomplete?input=${encodeURIComponent(input)}&api_key=${olaKey}`,
+        { timeout: 5000 }
+      );
+      if (data.predictions?.length) return data.predictions.map((p) => p.description);
+    } catch (e) {
+      console.error("Ola Maps Autocomplete error:", e.message);
     }
-  } catch (osmError) {
-    console.error("Nominatim Autocomplete Error:", osmError.message);
+  }
+
+  // 3. Nominatim
+  try {
+    const { data } = await queryNominatim(`search?format=json&q=${encodeURIComponent(input)}&limit=5`);
+    if (data?.length) return data.map((p) => p.display_name);
+  } catch (e) {
+    console.error("Nominatim Autocomplete error:", e.message);
   }
 
   return [];
 };
 
+// ─── Captains in range ────────────────────────────────────────────────────────
+
 module.exports.getCaptainInRange = async (ltd, lng, radius = 50) => {
   try {
-    // Find active captains connected with valid socketId
-    let captains = await captainModel.find({
-      socketId: { $ne: null },
-    });
-
-    if (!captains || captains.length === 0) {
-      captains = await captainModel.find({});
-    }
-
+    let captains = await captainModel.find({ socketId: { $ne: null } });
+    if (!captains?.length) captains = await captainModel.find({});
     return captains;
   } catch (error) {
     console.error("Error fetching captains:", error);

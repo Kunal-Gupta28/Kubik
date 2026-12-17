@@ -1,74 +1,33 @@
 const mapService = require("../services/map.service");
+const asyncHandler = require("../utils/asyncHandler");
 
-// Controller to get coordinates for a given address
-module.exports.getAddressCoordinate = async (req, res) => {
+module.exports.getAddressCoordinate = asyncHandler(async (req, res) => {
   const { pickup, destination } = req.query;
 
-  try {
-    const result = {};
-
-    if (pickup) {
-      result.pickup = await mapService.getAddressCoordinates(pickup);
-    }
-
-    if (destination) {
-      result.destination = await mapService.getAddressCoordinates(destination);
-    }
-
-    if (!pickup && !destination) {
-      return res.status(400).json({ message: "No address provided" });
-    }
-
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({ message: "Error retrieving coordinates", error: error.message });
+  if (!pickup && !destination) {
+    return res.status(400).json({ message: "No address provided" });
   }
-};
 
-// Controller to handle reverse geocoding based on coordinates
-module.exports.getReverseGeocode = async (req, res) => {
-  const { userCoordinates } = req.query;
+  const result = {};
+  if (pickup) result.pickup = await mapService.getAddressCoordinates(pickup);
+  if (destination) result.destination = await mapService.getAddressCoordinates(destination);
 
-  try {
+  res.status(200).json(result);
+});
 
-    const place = await mapService.getReverseGeocode(userCoordinates);
+module.exports.getReverseGeocode = asyncHandler(async (req, res) => {
+  const { lat, lng } = req.query;
+  const place = await mapService.getReverseGeocode(parseFloat(lat), parseFloat(lng));
+  res.status(200).json({ address: place });
+});
 
-
-    return res.status(200).json({ address: place });
-  } catch (error) {
-
-    console.error("Reverse Geocode Error:", error);
-    return res.status(500).json({ message: 'Error retrieving place', error: error.message });
-  }
-};
-
-// Controller to get distance and time between two locations
-module.exports.getDistanceTime = async (req, res) => {
+module.exports.getDistanceTime = asyncHandler(async (req, res) => {
   const { pickupPoint, destination } = req.query;
+  const distance_time = await mapService.getDistanceTime(pickupPoint, destination);
+  res.status(200).json(distance_time);
+});
 
-  try {
-    let distance_time = await mapService.getDistanceTime(
-      pickupPoint,
-      destination
-    );
-    res.status(200).json(distance_time);
-  } catch (error) {
-    res.status(404).json({ message: "Data not found", error: error.message });
-  }
-};
-
-// Controller to get address suggestions
-module.exports.getAutoCompleteSuggestion = async (req, res) => {
-  const input = req.query.input;
-
-  try {
-    const suggestion = await mapService.getAutoCompleteSuggestion(input);
-    res.status(200).json(suggestion);
-  } catch (error) {
-    console.error("Error fetching address suggestions:", error.message);
-    res
-      .status(500)
-      .json({ message: "Internal server error", error: error.message });
-  }
-};
-     
+module.exports.getAutoCompleteSuggestion = asyncHandler(async (req, res) => {
+  const suggestion = await mapService.getAutoCompleteSuggestion(req.query.input);
+  res.status(200).json(suggestion);
+});

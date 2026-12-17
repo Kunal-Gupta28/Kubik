@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
 import { useUserContext } from "../../context/UserContext";
 import { useCaptainContext } from "../../context/CaptainContext";
@@ -46,61 +47,94 @@ const SidebarHeader = ({ userType = "user" }) => {
     navigate(userType === "user" ? "/users/profile" : "/captains/profile");
   };
 
-  const menuItem = "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800";
-  const iconButton = "w-10 h-10 rounded-full flex items-center justify-center text-lg cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-900";
+  const menuItem = "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-colors";
+  const iconButton = "w-9 h-9 rounded-xl flex items-center justify-center text-neutral-600 dark:text-neutral-300 cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors";
 
   return (
     <>
-      <div className="w-full px-5 py-3 flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 relative z-40">
-        <button type="button" onClick={() => navigate("/")} className="flex items-center gap-2 cursor-pointer">
+      <div className="w-full px-5 py-3.5 flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800/80 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-xl relative z-40">
+        <motion.button
+          type="button"
+          onClick={() => navigate("/")}
+          whileTap={{ scale: 0.97 }}
+          className="flex items-center gap-2.5 cursor-pointer"
+        >
           <KubikLogoIcon size={28} />
-          <span className="text-lg font-semibold tracking-tight">Kubik</span>
-        </button>
+          <span className="text-lg font-bold tracking-tight">Kubik</span>
+        </motion.button>
 
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setIsHistoryOpen(true)} title="Ride history" className={iconButton}>
-            <History size={18} />
-          </button>
-          <button
+        <div className="flex items-center gap-1.5">
+          <motion.button
+            type="button"
+            onClick={() => setIsHistoryOpen(true)}
+            title="Ride history"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.94 }}
+            className={iconButton}
+          >
+            <History size={17} />
+          </motion.button>
+          <motion.button
             type="button"
             onClick={toggleTheme}
             title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.94 }}
             className={iconButton}
           >
-            {isDarkMode ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={isDarkMode ? "sun" : "moon"}
+                initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+                transition={{ duration: 0.18 }}
+                className="flex items-center justify-center"
+              >
+                {isDarkMode ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} />}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
 
           <div className="relative ml-1">
-            <button
+            <motion.button
               type="button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Account menu"
-              className="sidebar-avatar-btn flex rounded-full cursor-pointer"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.95 }}
+              className="sidebar-avatar-btn flex rounded-full cursor-pointer ring-2 ring-transparent hover:ring-amber-400/50 transition-all"
             >
               <Avatar src={profileImage} name={firstName} size="sm" />
-            </button>
+            </motion.button>
 
-            {isMenuOpen && (
-              <div
-                ref={menuRef}
-                className="kb-raised absolute right-0 top-11 w-60 rounded-xl p-2 z-50 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
-              >
-                <div className="px-3 py-2 mb-1 border-b border-neutral-200 dark:border-neutral-800">
-                  <p className="text-sm font-semibold truncate">
-                    {firstName} {lastName}
-                  </p>
-                  <p className="text-xs text-neutral-500 truncate">
-                    {email || (userType === "user" ? "Rider account" : "Captain account")}
-                  </p>
-                </div>
-                <button type="button" onClick={handleProfileClick} className={menuItem}>
-                  <User size={18} /> Profile
-                </button>
-                <button type="button" onClick={handleLogout} className={`${menuItem} text-red-600 dark:text-red-400`}>
-                  <LogOut size={18} /> Log out
-                </button>
-              </div>
-            )}
+            <AnimatePresence>
+              {isMenuOpen && (
+                <motion.div
+                  ref={menuRef}
+                  initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                  className="kb-raised absolute right-0 top-12 w-60 rounded-2xl p-2 z-50 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-xl border border-neutral-200/80 dark:border-neutral-800 shadow-2xl"
+                >
+                  <div className="px-3 py-2.5 mb-1 border-b border-neutral-200/80 dark:border-neutral-800">
+                    <p className="text-sm font-semibold truncate">
+                      {firstName} {lastName}
+                    </p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+                      {email || (userType === "user" ? "Rider account" : "Captain account")}
+                    </p>
+                  </div>
+                  <button type="button" onClick={handleProfileClick} className={menuItem}>
+                    <User size={16} /> Profile
+                  </button>
+                  <button type="button" onClick={handleLogout} className={`${menuItem} text-red-600 dark:text-red-400`}>
+                    <LogOut size={16} /> Log out
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

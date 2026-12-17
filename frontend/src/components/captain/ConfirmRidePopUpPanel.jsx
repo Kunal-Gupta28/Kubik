@@ -163,21 +163,24 @@ const ConfirmRidePopUpPanel = ({
 
         {/* Minimal Action Buttons */}
         <div className="flex gap-2.5 pt-1">
-          <button
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             type="button"
             onClick={() => {
               setRidePopUpPanel(false);
               setConfirmRidePopUpPanel(false);
             }}
-            className="flex-1 py-3 px-4 bg-slate-100 dark:bg-[#181820] hover:bg-slate-200 dark:hover:bg-[#22222C] rounded-xl text-slate-700 dark:text-zinc-300 font-semibold text-xs sm:text-sm transition-all border border-slate-200/80 dark:border-white/5 active:scale-[0.98] cursor-pointer"
+            className="flex-1 py-3 px-4 bg-slate-100 dark:bg-[#181820] hover:bg-slate-200 dark:hover:bg-[#22222C] rounded-xl text-slate-700 dark:text-zinc-300 font-semibold text-xs sm:text-sm transition-colors border border-slate-200/80 dark:border-white/5 cursor-pointer"
           >
             Back to pickup
-          </button>
+          </motion.button>
           
-          <button
+          <motion.button
+            whileHover={isLoading ? undefined : { y: -1 }}
+            whileTap={isLoading ? undefined : { scale: 0.97 }}
             type="submit"
             disabled={isLoading}
-            className="flex-1 py-3 px-4 bg-amber-400 hover:bg-amber-300 rounded-xl text-black font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98] cursor-pointer"
+            className="flex-1 py-3 px-4 bg-amber-400 hover:bg-amber-300 rounded-xl text-black font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-lg shadow-amber-400/20"
           >
             {isLoading ? (
               <span className="flex items-center gap-2">
@@ -187,7 +190,7 @@ const ConfirmRidePopUpPanel = ({
             ) : (
               <span>Start Trip Now</span>
             )}
-          </button>
+          </motion.button>
         </div>
       </form>
     </motion.div>

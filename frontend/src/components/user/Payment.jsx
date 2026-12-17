@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import axios from "axios";
 import { useRideContext } from "../../context/RideContext";
 import { useUserContext } from "../../context/UserContext";
-import { useTheme } from "../../context/ThemeContext";
 import { toast } from "react-hot-toast";
 import { apiUrl } from "../../lib/api";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -10,7 +10,6 @@ import { ArrowRight, Loader2 } from "lucide-react";
 const Payment = ({ hideRideDetails, setShowHomeButton }) => {
   const { fare, ride } = useRideContext();
   const { user } = useUserContext();
-  const { isDarkMode } = useTheme();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -136,10 +135,12 @@ const Payment = ({ hideRideDetails, setShowHomeButton }) => {
   return (
     <div className="w-full pt-1">
       {/* Premium Minimal Single Action Button */}
-      <button
+      <motion.button
+        whileHover={isLoading ? undefined : { y: -1 }}
+        whileTap={isLoading ? undefined : { scale: 0.98 }}
         onClick={handlePayment}
         disabled={isLoading}
-        className="w-full py-4 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base shadow-[0_10px_30px_-5px_rgba(245,158,11,0.35)] hover:shadow-[0_15px_35px_-5px_rgba(245,158,11,0.5)] transition-all duration-300 flex items-center justify-center space-x-2.5 active:scale-[0.98] cursor-pointer disabled:opacity-75 group"
+        className="w-full py-4 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base shadow-[0_10px_30px_-5px_rgba(245,158,11,0.35)] hover:shadow-[0_15px_35px_-5px_rgba(245,158,11,0.5)] transition-colors duration-200 flex items-center justify-center space-x-2.5 cursor-pointer disabled:opacity-75 group"
       >
         {isLoading ? (
           <span className="flex items-center space-x-2.5">
@@ -150,11 +151,11 @@ const Payment = ({ hideRideDetails, setShowHomeButton }) => {
           <span className="flex items-center space-x-2">
             <span>Proceed to Pay</span>
             <span className="opacity-40">•</span>
-            <span className="font-mono text-base font-black">₹{currentFare}</span>
+            <span className="font-mono text-base font-black tabular-nums">₹{currentFare}</span>
             <ArrowRight className="font-bold group-hover:translate-x-1 transition-transform" size={18} />
           </span>
         )}
-      </button>
+      </motion.button>
 
       {error && (
         <p className="mt-2 text-red-500 text-xs font-semibold text-center">
